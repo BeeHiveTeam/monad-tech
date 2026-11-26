@@ -162,6 +162,7 @@ export default function ValidatorDetailPage() {
             <Link href="/validators" style={{ color: 'var(--gold-dim)', textDecoration: 'none' }}>
               ← Validators
             </Link>
+            <Link href={`/validators/registry?network=${network}&q=${encodeURIComponent(address)}`} style={{ marginLeft: 16, color: 'var(--gold)' }}>MonadInfra records →</Link>
           </div>
 
           {loading ? (

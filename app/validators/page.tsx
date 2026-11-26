@@ -430,6 +430,7 @@ function ValidatorsPageInner() {
 
           <div style={{ marginBottom: 20, display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
             <span className="badge-gold">{NETWORKS[network].name}</span>
+            <Link href={`/validators/registry?network=${network}`} style={{ color: 'var(--gold)', fontSize: 13 }}>MonadInfra registry →</Link>
             {data && !data.building && (
               <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>
                 Sampled last {data.sampleSize.toLocaleString('en-US')} blocks · {data.totalValidators} validators

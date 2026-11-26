@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import HexBg from '@/components/HexBg';
 import SiteHeader from '@/components/SiteHeader';
@@ -84,6 +85,7 @@ export default function BeeHivePage() {
         />
         <main className="site-main">
           <TabNav />
+          <Link href="/validators/registry?network=testnet&q=BeeHive" style={{ display: 'inline-block', marginBottom: 12, color: 'var(--gold)' }}>BeeHive in the testnet registry →</Link>
 
           {/* HERO */}
           <div className="card beehive-hero" style={{
