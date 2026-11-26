@@ -21,6 +21,8 @@ export interface ChainValidatorData {
   activeStakeMon?: number;
   /** Consensus stake (MON) — current consensus weight. Slot 6. */
   consensusStakeMon?: number;
+  /** Commission applied to block rewards during the current consensus epoch. */
+  consensusCommissionPct?: number;
   /** Flags bitfield from precompile. Slot 1. */
   flags?: number;
 }
@@ -133,10 +135,8 @@ function decodeValidatorResult(raw: string): ChainValidatorData | null {
   //   10 secpPubkey (offset)
   //   11 blsPubkey (offset)
   //
-  // We display `snapshotStake` (slot 8) as the validator's stake because it's
-  // the value used to determine active-set membership at epoch boundary. The
-  // older comment called this "totalStake (self + delegated)" — that name was
-  // misleading; semantically the value is correct for our use case.
+  // Preserve the historical stakeMon response field as the epoch snapshot.
+  // Participation and voting-power metrics use the distinct consensus slot.
   if (slots.length < 10) return null;
 
   const authAddress = '0x' + slots[0].slice(24);
@@ -152,6 +152,7 @@ function decodeValidatorResult(raw: string): ChainValidatorData | null {
     commissionPct: Number(commissionRaw) / 1e18 * 100,
     activeStakeMon: Number(activeStakeWei) / 1e18,
     consensusStakeMon: Number(consensusStakeWei) / 1e18,
+    consensusCommissionPct: Number(BigInt('0x' + slots[7])) / 1e18 * 100,
     flags,
   };
 }

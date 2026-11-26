@@ -6,6 +6,8 @@
  * a repeat of the participationPct LIST/DETAIL divergence we caught in May.
  */
 
+import { computeTotalActiveStake } from './validatorMetrics';
+
 export interface NakamotoEntry {
   n: number;        // min validators whose cumulative stake exceeds threshold
   cumPct: number;   // their combined % of total stake
@@ -61,15 +63,6 @@ export function giniCoefficient(stakes: number[]): number {
 }
 
 /**
- * Default stake threshold for the "is this validator in the active set"
- * fallback heuristic when canonical consensusIds aren't loaded yet. Mirrors
- * the value in validatorMetrics.ts:computeTotalActiveStake — kept in sync
- * here so concentration math and per-validator math don't drift apart
- * (see [[feedback_extract_helper_before_second_copy]]).
- */
-export const ACTIVE_SET_STAKE_FALLBACK_MON = 10_000_000;
-
-/**
  * Roll up per-validator-ID stakes into per-operator (per authAddress) stakes.
  * Multi-ID operators (e.g. Category Labs running 4 IDs under one auth) are
  * collapsed to a single entry with summed stake and all validatorIds listed.
@@ -78,36 +71,35 @@ export const ACTIVE_SET_STAKE_FALLBACK_MON = 10_000_000;
  * the Lorenz curve. `monikerFn` should resolve auth address → moniker.
  */
 export function operatorRollup(
-  chainData: Map<number, { authAddress: string; stakeMon: number }>,
+  chainData: Map<number, { authAddress: string; consensusStakeMon?: number }>,
   consensusIds: Set<number>,
   monikerFn: (addr: string) => string | null,
-): { operators: OperatorEntry[]; totalStake: number } {
-  const useCanonical = consensusIds.size > 0;
+): { operators: OperatorEntry[]; totalStake: number } | null {
+  const totalStake = computeTotalActiveStake(chainData, consensusIds);
+  if (totalStake == null || totalStake <= 0) return null;
   const byAuth = new Map<string, { stakeMon: number; validatorIds: number[] }>();
   for (const [id, data] of chainData) {
-    const inSet = useCanonical ? consensusIds.has(id) : (data.stakeMon ?? 0) >= ACTIVE_SET_STAKE_FALLBACK_MON;
-    if (!inSet) continue;
+    if (!consensusIds.has(id) || data.consensusStakeMon == null) continue;
     const auth = data.authAddress.toLowerCase();
     const entry = byAuth.get(auth) ?? { stakeMon: 0, validatorIds: [] };
-    entry.stakeMon += data.stakeMon ?? 0;
+    entry.stakeMon += data.consensusStakeMon;
     entry.validatorIds.push(id);
     byAuth.set(auth, entry);
   }
-  const totalStake = [...byAuth.values()].reduce((s, e) => s + e.stakeMon, 0);
   const sorted = [...byAuth.entries()]
     .map(([authAddress, e]) => ({
       authAddress,
       moniker: monikerFn(authAddress),
       stakeMon: e.stakeMon,
       validatorIds: [...e.validatorIds].sort((a, b) => a - b),
-      sharePct: totalStake > 0 ? round2((e.stakeMon / totalStake) * 100) : 0,
+      sharePct: round2((e.stakeMon / totalStake) * 100),
       cumulativeSharePct: 0,
     }))
     .sort((a, b) => b.stakeMon - a.stakeMon);
   let cum = 0;
   for (const op of sorted) {
-    cum += op.sharePct;
-    op.cumulativeSharePct = round2(cum);
+    cum += op.stakeMon;
+    op.cumulativeSharePct = round2((cum / totalStake) * 100);
   }
   return { operators: sorted, totalStake };
 }

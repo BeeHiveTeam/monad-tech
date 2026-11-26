@@ -230,7 +230,7 @@ async function computeValidators(network: NetworkId) {
         windowSeconds,
         totalBlocks: blocks.length,
         producersInWindow: numValidators,
-        stakeMon,
+        stakeMon: auth.consensusStakeMon,
         isActiveSet,
         totalActiveStake,
         cumulativeBlocksObserved: null,
@@ -241,9 +241,9 @@ async function computeValidators(network: NetworkId) {
       // Delegator APR is what someone delegating to this validator earns net of
       // commission. See computeRealizedApr JSDoc + memory [[validator-realized-apr]].
       const apr = computeRealizedApr({
-        stakeMon,
+        stakeMon: auth.consensusStakeMon,
         totalActiveStake,
-        commissionPct: info?.commissionPct ?? null,
+        commissionPct: auth.consensusCommissionPct,
         participationPct: m.participationPct,
         participationLong: m.participationLong,
         isActiveSet,
@@ -254,6 +254,8 @@ async function computeValidators(network: NetworkId) {
         moniker: info?.moniker ?? null,
         stakeMon,
         currentStakeMon: auth.currentStakeMon,
+        consensusStakeMon: auth.consensusStakeMon,
+        consensusCommissionPct: auth.consensusCommissionPct,
         validatorIds: auth.validatorIds,           // every ID under this auth (1 for single-ID operators)
         activeValidatorIdsCount: auth.activeIds.length,
         commissionPct: info?.commissionPct ?? null,
@@ -336,7 +338,7 @@ async function computeValidators(network: NetworkId) {
     registeredCount,
     totalValidators: validators.length,             // legacy / backwards-compat
     totalKnown: validators.length,                  // explicit name
-    totalActiveStakeMon: Math.round(totalActiveStake),
+    totalActiveStakeMon: totalActiveStake == null ? null : Math.round(totalActiveStake),
     windowSeconds,
     expectedGapSeconds: Math.round(expectedGap * 10) / 10,
     // Cumulative stream stats — supports the long-window participation values

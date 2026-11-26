@@ -27,9 +27,9 @@ export interface ValidatorMetricsInput {
   windowSeconds: number;      // max(1, newestTs - oldestTs)
   totalBlocks: number;        // sample size (e.g. 500)
   producersInWindow: number;  // distinct miners observed in the sample
-  stakeMon: number | null;
+  stakeMon: number | null;          // consensus weight of the active IDs owned by this operator
   isActiveSet: boolean;
-  totalActiveStake: number;
+  totalActiveStake: number | null;
   // Long-window (cumulative WS aggregator since process start). Pass 0/0 if
   // the caller doesn't have aggregator data — participationLong will be null.
   cumulativeBlocksObserved: number | null;  // aggregateState.totalBlocks
@@ -100,7 +100,7 @@ export function computeValidatorMetrics(input: ValidatorMetricsInput): Validator
     ? Math.min(activeWindowSeconds / windowSeconds, 1)
     : 1;
 
-  const stakeShare = (isActiveSet && stakeMon != null && totalActiveStake > 0)
+  const stakeShare = (isActiveSet && stakeMon != null && totalActiveStake != null && totalActiveStake > 0)
     ? stakeMon / totalActiveStake
     : 0;
 
@@ -155,65 +155,59 @@ export function computeValidatorMetrics(input: ValidatorMetricsInput): Validator
   };
 }
 
-/**
- * Sum snapshotStake across the canonical active set. **Iterates per-ID
- * chain data** (not auth-deduped registry entries) — multi-ID operators
- * contribute each ID's stake separately. Reading from the auth-deduped
- * registry would systematically undercount totalActiveStake by ~25-40% on
- * mainnet-like topologies (every multi-ID operator's "extra" IDs would be
- * lost to Map.set deduplication).
- *
- * Falls back to stake-threshold heuristic during cold-start when
- * getConsensusValidatorSet() hasn't yet returned.
- */
+/** A missing consensus ID or weight leaves the network denominator unknown. */
 export function computeTotalActiveStake(
-  chainDataById: Map<number, { authAddress: string; stakeMon: number; activeStakeMon?: number }>,
-  consensusIds: Set<number>,
-  fallbackThreshold = 10_000_000,
-): number {
-  const useCanonical = consensusIds.size > 0;
+  chainDataById: ReadonlyMap<number, { consensusStakeMon?: number }>,
+  consensusIds: ReadonlySet<number>,
+): number | null {
+  if (!consensusIds.size) return null;
   let total = 0;
-  for (const [id, data] of chainDataById) {
-    const inSet = useCanonical
-      ? consensusIds.has(id)
-      : (data.stakeMon ?? 0) >= fallbackThreshold;
-    if (inSet) total += data.stakeMon ?? 0;
+  for (const id of consensusIds) {
+    const weight = chainDataById.get(id)?.consensusStakeMon;
+    if (weight == null) return null;
+    total += weight;
   }
   return total;
 }
 
-/**
- * Auth-level aggregate: snapshot stake summed across every validator ID owned
- * by the given authAddress, plus the list of IDs (for UI surfacing
- * "N validator IDs" annotations).
- *
- * This is the correct denominator/numerator basis for participation when
- * blocks are attributed at the authAddress level (LIST behaviour). Using
- * a single ID's stake while attributing blocks across all IDs causes
- * 4-5× over-reporting for operators like Category Labs (4 IDs under one
- * auth, blocksProduced is summed but stakeMon was a single ID's slice).
- */
+/** Roll up execution and snapshot stake across all IDs, voting weight only across consensus IDs. */
 export function computeAuthStake(
   authAddress: string,
-  chainDataById: Map<number, { authAddress: string; stakeMon: number; activeStakeMon?: number }>,
-  consensusIds: Set<number>,
-): { stakeMon: number; currentStakeMon: number | null; validatorIds: number[]; activeIds: number[] } {
+  chainDataById: ReadonlyMap<number, {
+    authAddress: string; stakeMon: number; activeStakeMon?: number;
+    consensusStakeMon?: number; consensusCommissionPct?: number;
+  }>,
+  consensusIds: ReadonlySet<number>,
+) {
   const target = authAddress.toLowerCase();
   let stakeMon = 0;
   let currentStakeMon: number | null = 0;
+  let consensusStakeMon: number | null = consensusIds.size ? 0 : null;
+  let weightedCommission: number | null = 0;
   const validatorIds: number[] = [];
   const activeIds: number[] = [];
   for (const [id, data] of chainDataById) {
     if (data.authAddress.toLowerCase() !== target) continue;
     validatorIds.push(id);
-    stakeMon += data.stakeMon ?? 0;
+    stakeMon += data.stakeMon;
     currentStakeMon = currentStakeMon != null && data.activeStakeMon != null
       ? currentStakeMon + data.activeStakeMon : null;
-    if (consensusIds.has(id)) activeIds.push(id);
+    if (!consensusIds.has(id)) continue;
+    activeIds.push(id);
+    const weight = data.consensusStakeMon;
+    consensusStakeMon = consensusStakeMon != null && weight != null ? consensusStakeMon + weight : null;
+    weightedCommission = weightedCommission != null && weight != null && data.consensusCommissionPct != null
+      ? weightedCommission + weight * data.consensusCommissionPct : null;
   }
   validatorIds.sort((a, b) => a - b);
   activeIds.sort((a, b) => a - b);
-  return { stakeMon, currentStakeMon: validatorIds.length ? currentStakeMon : null, validatorIds, activeIds };
+  return {
+    stakeMon, currentStakeMon: validatorIds.length ? currentStakeMon : null,
+    consensusStakeMon: validatorIds.length ? consensusStakeMon : null,
+    consensusCommissionPct: consensusStakeMon && weightedCommission != null
+      ? weightedCommission / consensusStakeMon : null,
+    validatorIds, activeIds,
+  };
 }
 
 /**
@@ -285,7 +279,7 @@ function round1(x: number): number {
  */
 export interface RealizedAprInput {
   stakeMon: number | null;
-  totalActiveStake: number;
+  totalActiveStake: number | null;
   commissionPct: number | null;     // 0..100
   participationPct: number | null;  // 500-block window, may be > 100 for lucky validators
   participationLong: number | null; // long-window, more stable
@@ -308,7 +302,7 @@ export function computeRealizedApr(input: RealizedAprInput): RealizedAprOutput |
   if (!input.isActiveSet) return null;
   if (input.commissionPct == null || (input.participationLong == null && input.participationPct == null)) return null;
   if (!input.stakeMon || input.stakeMon <= 0) return null;
-  if (input.totalActiveStake <= 0) return null;
+  if (input.totalActiveStake == null || input.totalActiveStake <= 0) return null;
   const stakeShare = input.stakeMon / input.totalActiveStake;
   const blocksPerYearExpected = stakeShare * BLOCKS_PER_YEAR;
   // Prefer long-window participation; fall back to short-window; default 100%
@@ -350,7 +344,7 @@ export interface CompositeScoreInput {
   personalGapSeconds: number;
   // Production / decentralization
   stakeMon: number | null;
-  totalActiveStake: number;
+  totalActiveStake: number | null;
   isActiveSet: boolean;
   registered: boolean;
   // Ops maturity
@@ -438,7 +432,7 @@ export function computeCompositeScore(input: CompositeScoreInput): CompositeScor
   //    validators, artificially inflating composite scores for brand-new or
   //    de-registered validators — fixed per audit H5.
   let decentralization: number;
-  if (!input.isActiveSet || !input.stakeMon || input.totalActiveStake <= 0) {
+  if (!input.isActiveSet || !input.stakeMon || input.totalActiveStake == null || input.totalActiveStake <= 0) {
     decentralization = 50;
   } else {
     const sharePct = (input.stakeMon / input.totalActiveStake) * 100;

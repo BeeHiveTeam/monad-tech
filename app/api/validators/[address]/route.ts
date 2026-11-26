@@ -177,7 +177,7 @@ export async function GET(
       windowSeconds,
       totalBlocks,
       producersInWindow,
-      stakeMon,
+      stakeMon: auth.consensusStakeMon,
       isActiveSet,
       totalActiveStake,
       cumulativeBlocksObserved: null,
@@ -203,9 +203,9 @@ export async function GET(
     // for any external consumers; adds `compositeScore.{composite,axes}` for
     // the new view. See computeCompositeScore JSDoc for axis semantics.
     const realizedApr = computeRealizedApr({
-      stakeMon,
+      stakeMon: auth.consensusStakeMon,
       totalActiveStake,
-      commissionPct: info?.commissionPct ?? null,
+      commissionPct: auth.consensusCommissionPct,
       participationPct: participationPctFinal,
       participationLong: m.participationLong,
       isActiveSet,
@@ -217,7 +217,7 @@ export async function GET(
       participationLong: m.participationLong,
       ageSeconds: ageSecondsFinal,
       personalGapSeconds: m.personalGapSeconds,
-      stakeMon,
+      stakeMon: auth.consensusStakeMon,
       totalActiveStake,
       isActiveSet,
       registered: info != null,
@@ -250,6 +250,8 @@ export async function GET(
       info,
       stakeMon,
       currentStakeMon: auth.currentStakeMon,
+      consensusStakeMon: auth.consensusStakeMon,
+      consensusCommissionPct: auth.consensusCommissionPct,
       validatorIds: auth.validatorIds,
       activeValidatorIdsCount: auth.activeIds.length,
       commissionPct: info?.commissionPct ?? null,

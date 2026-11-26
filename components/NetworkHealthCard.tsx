@@ -25,7 +25,7 @@ interface NetworkHealth {
     nakamoto: { threshold33: NakamotoEntry; threshold50: NakamotoEntry; threshold66: NakamotoEntry };
     top10SharePct: number;
     topValidators: TopValidator[];
-  };
+  } | null;
   clientVersion: {
     rpc: string | null;
     fetchedAt: number | null;
@@ -153,18 +153,18 @@ export default function NetworkHealthCard() {
         />
         <Metric
           label="Nakamoto (33%)"
-          value={dc.nakamoto.threshold33.n}
+          value={dc?.nakamoto.threshold33.n ?? '—'}
           sub={`min operators to halt liveness (>1/3 stake)`}
         />
         <Metric
           label="Nakamoto (66%)"
-          value={dc.nakamoto.threshold66.n}
+          value={dc?.nakamoto.threshold66.n ?? '—'}
           sub={`min operators for safety attack (>2/3)`}
         />
         <Metric
           label="Top-10 stake"
-          value={`${dc.top10SharePct.toFixed(1)}%`}
-          sub={`of ${dc.activeValidators} operators in the active set`}
+          value={dc ? `${dc.top10SharePct.toFixed(1)}%` : '—'}
+          sub={dc ? `of ${dc.activeValidators} operators in the active set` : 'Waiting for complete consensus weights'}
         />
         <Metric
           label="Reorgs detected"

@@ -35,21 +35,14 @@ export async function GET(req: NextRequest) {
     const chainData = getChainDataById(network);
     const consensusIds = getConsensusIds(network);
 
-    if (chainData.size === 0) {
-      return NextResponse.json({
-        network,
-        building: true,
-        message: 'Validator registry is still loading.',
-        fetchedAt: Date.now(),
-      });
-    }
-
-    const { operators, totalStake } = operatorRollup(
-      chainData,
-      consensusIds,
-      (addr) => getValidatorInfo(addr, network)?.moniker ?? null,
+    const rollup = operatorRollup(
+      chainData, consensusIds, (addr) => getValidatorInfo(addr, network)?.moniker ?? null,
     );
-
+    if (!rollup) {
+      return NextResponse.json({ network, building: true,
+        message: 'Waiting for complete consensus weights.', fetchedAt: Date.now() });
+    }
+    const { operators, totalStake } = rollup;
     const stakes = operators.map(o => o.stakeMon);
     const stakesDesc = [...stakes].sort((a, b) => b - a);
 
@@ -85,9 +78,7 @@ export async function GET(req: NextRequest) {
 
     // Validator-ID-count vs operator-count (the "real" decentralization
     // distinction: 198 validator IDs ≠ 198 operators if some auth controls 4 IDs).
-    const validatorIdCount = [...chainData.entries()]
-      .filter(([id]) => consensusIds.size === 0 || consensusIds.has(id))
-      .length;
+    const validatorIdCount = consensusIds.size;
     const operatorCount = operators.length;
 
     const data = {

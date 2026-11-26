@@ -21,7 +21,7 @@ interface Validator {
   attributionComplete?: boolean;
   cumulativeTxs: number | null;
   health: 'active' | 'slow' | 'missing' | 'unknown';
-  stakeMon: number | null;
+  currentStakeMon: number | null;
   commissionPct: number | null;
   registered: boolean;
   isActiveSet: boolean;
@@ -33,7 +33,7 @@ interface ApiResponse {
   building?: boolean;
   validators: Validator[];
   activeValidators: number;
-  totalActiveStakeMon: number;
+  totalActiveStakeMon: number | null;
   aggregate?: { windowSec: number; totalBlocksObserved: number };
 }
 
@@ -121,8 +121,8 @@ function CompareInner() {
       // Empty input: show top by stake (only when search is focused)
       if (!searchFocused) return [];
       return [...data.validators]
-        .filter(v => !selected.includes(v.address) && v.stakeMon != null)
-        .sort((a, b) => (b.stakeMon ?? 0) - (a.stakeMon ?? 0))
+        .filter(v => !selected.includes(v.address) && v.currentStakeMon != null)
+        .sort((a, b) => (b.currentStakeMon ?? 0) - (a.currentStakeMon ?? 0))
         .slice(0, 8);
     }
     return data.validators
@@ -175,7 +175,7 @@ function CompareInner() {
       }
       return best?.address ?? null;
     };
-    w.stakeMon = pick('stakeMon', 'max') ?? '';
+    w.currentStakeMon = pick('currentStakeMon', 'max') ?? '';
     w.commissionPct = pick('commissionPct', 'min') ?? '';
     w.participationLong = pick('participationLong', 'max') ?? '';
     w.cumulativeBlocks = pick('cumulativeBlocks', 'max') ?? '';
@@ -262,7 +262,7 @@ function CompareInner() {
                 >
                   <span style={{ color: 'var(--gold)' }}>{v.moniker ?? '—'}</span>
                   <span style={{ color: 'var(--text-muted)', marginLeft: 8 }}>{shorten(v.address)}</span>
-                  <span style={{ color: 'var(--text-muted)', marginLeft: 8 }}>· stake {fmtMon(v.stakeMon)}</span>
+                  <span style={{ color: 'var(--text-muted)', marginLeft: 8 }}>· stake {fmtMon(v.currentStakeMon)}</span>
                 </button>
               ))}
             </div>
@@ -340,8 +340,8 @@ function CompareInner() {
                 <Row label="In active set" cells={chosen.map(v => v.isActiveSet ? '✓' : '—')} />
                 <Row label="Registered" cells={chosen.map(v => v.registered ? '✓' : '—')} />
                 <Row
-                  label="Stake (MON)"
-                  cells={chosen.map(v => ({ text: fmtMon(v.stakeMon), winner: v.address === winners.stakeMon }))}
+                  label="Current stake (MON)"
+                  cells={chosen.map(v => ({ text: fmtMon(v.currentStakeMon), winner: v.address === winners.currentStakeMon }))}
                 />
                 <Row
                   label="Commission"

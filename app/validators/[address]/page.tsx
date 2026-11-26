@@ -36,6 +36,7 @@ interface ValidatorDetail {
     blocksPerYearRealized: number;
   } | null;
   currentStakeMon?: number | null;
+  consensusStakeMon?: number | null;
   stakeMon?: number;              // auth-rolled stake across all owned IDs
   validatorIds?: number[];        // all IDs owned by this auth
   activeValidatorIdsCount?: number;
@@ -252,6 +253,7 @@ export default function ValidatorDetailPage() {
                   const apr = data.realizedApr;
                   return [
                     { label: 'Current stake', value: data.currentStakeMon != null ? `${data.currentStakeMon.toLocaleString('en-US', { maximumFractionDigits: 2 })} MON` : '—' },
+                    { label: 'Consensus weight', value: data.consensusStakeMon != null ? formatStake(data.consensusStakeMon) : '—' },
                     { label: 'Participation', value: data.stats.participationPct == null ? '—' : `${Math.min(data.stats.participationPct, 100).toFixed(0)}%`,
                       sub: data.stats.participationPct != null && data.stats.participationPct > 100 ? `raw ${data.stats.participationPct.toFixed(0)}% (high stake)` : undefined },
                     { label: 'Projected APR (delegator)', value: apr ? `${apr.aprDelegator.toFixed(1)}%` : '—',

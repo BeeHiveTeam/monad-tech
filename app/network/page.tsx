@@ -22,7 +22,7 @@ interface NetworkHealth {
     nakamoto: { threshold33: NakamotoEntry; threshold50: NakamotoEntry; threshold66: NakamotoEntry };
     top10SharePct: number;
     topValidators: TopValidator[];
-  };
+  } | null;
   clientVersion: {
     rpc: string | null;
     fetchedAt: number | null;
@@ -178,7 +178,7 @@ export default function NetworkPage() {
                 display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
                 gap: 24, marginBottom: 20,
               }}>
-                {[
+                {d.decentralization ? [
                   { label: 'NAKAMOTO 33% (liveness)', entry: d.decentralization.nakamoto.threshold33, warn: d.decentralization.nakamoto.threshold33.n < 4 },
                   { label: 'NAKAMOTO 50%',            entry: d.decentralization.nakamoto.threshold50, warn: false },
                   { label: 'NAKAMOTO 66% (safety)',   entry: d.decentralization.nakamoto.threshold66, warn: d.decentralization.nakamoto.threshold66.n < 7 },
@@ -197,7 +197,7 @@ export default function NetworkPage() {
                       cumulative: {x.entry.cumPct.toFixed(2)}%
                     </div>
                   </div>
-                ))}
+                )) : <p>Waiting for complete consensus weights.</p>}
               </div>
 
               <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>

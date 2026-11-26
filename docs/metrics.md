@@ -83,8 +83,10 @@ background collectors. That flag must not be set on the production service.
 
 Validator responses expose `currentStakeMon` separately from `stakeMon` (epoch snapshot).
 The current value is summed across all owned validator IDs; an unavailable slot stays
-unknown. Performance denominators continue to use the epoch snapshot, and canonical
-consensus membership determines active status. Registered operators outside that set
+unknown. Participation, projected reward share and concentration use the consensus stake of IDs in
+the canonical consensus set. The list and detail API expose this weight as `consensusStakeMon`.
+Projected net APR uses the consensus commission, weighted by voting stake across an operator’s
+active IDs. Missing consensus weights leave stake-derived measurements unavailable. Registered operators outside that set
 are labelled registered/inactive rather than missing in list and detail views.
 BeeHive's Testnet auth is `0x745a60bec9a50981871dcb1616869ce9139a611b` (ID 279).
 The operator page reads registration, commission, stake and membership from the

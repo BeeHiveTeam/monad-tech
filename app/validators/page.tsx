@@ -29,6 +29,7 @@ interface Validator {
   health: Health;
   currentStakeMon?: number | null;
   stakeMon?: number;
+  consensusStakeMon?: number | null;
   commissionPct?: number;
   registered?: boolean;
   aprDelegator?: number | null;
@@ -44,6 +45,7 @@ interface ValidatorsData {
   activeValidators?: number;
   producersInWindow?: number;
   registeredCount?: number;
+  totalActiveStakeMon?: number | null;
   windowSeconds: number;
   expectedGapSeconds: number;
   updatedAt: number;
@@ -127,13 +129,13 @@ function calcScore(v: Validator, expectedGapSeconds: number): number {
  *     ≥ 5%              → 0.60   (whale, penalised)
  */
 function pickScore(v: Validator, totalStake: number): number | null {
-  if (v.aprDelegator == null || !v.isActiveSet || v.health === 'unknown') return null;
+  if (v.aprDelegator == null || !v.isActiveSet || v.health === 'unknown' || v.consensusStakeMon == null || totalStake <= 0) return null;
   const part = v.participationLong ?? v.participationPct ?? 100;
   const healthFactor =
     v.health === 'active' && part >= 90 ? 1.0 :
     v.health === 'missing' || part < 70 ? 0.3 :
     0.8;
-  const share = totalStake > 0 ? (v.stakeMon ?? 0) / totalStake * 100 : 0;
+  const share = v.consensusStakeMon / totalStake * 100;
   const decFactor =
     share < 0.5 ? 1.10 :
     share < 2   ? 1.00 :
@@ -344,7 +346,7 @@ function ValidatorsPageInner() {
   const processed = useMemo(() => {
     if (!data?.validators) return [];
     const exp = data.expectedGapSeconds || 1;
-    const totalActiveStake = data.validators.reduce((s, v) => s + (v.isActiveSet ? (v.stakeMon ?? 0) : 0), 0);
+    const totalActiveStake = data.totalActiveStakeMon ?? 0;
 
     const withScores = data.validators.map(v => ({
       ...v,
@@ -368,7 +370,8 @@ function ValidatorsPageInner() {
       if (maxCommission < 100) filtered = filtered.filter(v => (v.commissionPct ?? 100) <= maxCommission);
       if (minStake > 0)        filtered = filtered.filter(v => (v.currentStakeMon ?? 0) >= minStake);
       if (hideWhales)          filtered = filtered.filter(v => {
-        const share = totalActiveStake > 0 ? (v.stakeMon ?? 0) / totalActiveStake * 100 : 0;
+        if (v.consensusStakeMon == null || totalActiveStake <= 0) return false;
+        const share = v.consensusStakeMon / totalActiveStake * 100;
         return share < 5;
       });
     }

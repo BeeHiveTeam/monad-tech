@@ -26,11 +26,13 @@ export async function GET() {
   const chainData = getChainDataById('testnet');
   const consensusIds = getConsensusIds('testnet');
 
-  const { operators, totalStake } = operatorRollup(
+  const rollup = operatorRollup(
     chainData,
     consensusIds,
     (addr) => getValidatorInfo(addr, 'testnet')?.moniker ?? null,
   );
+  const operators = rollup?.operators ?? [];
+  const totalStake = rollup?.totalStake ?? 0;
   const stakes = operators.map(o => o.stakeMon).sort((a, b) => b - a);
 
   const n33 = nakamotoCoefficient(stakes, 1 / 3);
@@ -142,7 +144,7 @@ export async function GET() {
   return NextResponse.json({
     fetchedAt: Date.now(),
     cadence,
-    decentralization: {
+    decentralization: rollup ? {
       // `totalValidators` = all registered chain-data IDs (active + inactive).
       // `activeValidators` = distinct OPERATORS in the canonical consensus set
       // (operator-rolled, not raw ID count). Matches /api/network/concentration.
@@ -158,8 +160,8 @@ export async function GET() {
       },
       top10SharePct: top10Pct,
       topValidators,
-      methodologyNote: 'Operator-based metrics: validator IDs sharing an authAddress are rolled up into a single operator. Stake counted only for IDs in the canonical consensus set (snapshotStake-gated active set).',
-    },
+      methodologyNote: 'Operator-based metrics: validator IDs sharing an authAddress are rolled up into a single operator. Stake counted only for IDs in the canonical consensus set, using the current consensus weight.',
+    } : null,
     clientVersion: {
       rpc: version.rpc,                // public RPC gateway version
       installed: version.installed,    // our validator's actual running binary (from otelcol metric label)
