@@ -16,10 +16,11 @@
  * retry_pct>0"). We additionally expose avg rtp and total tx count.
  */
 
+import { influxFetch } from './influxFetch';
 import { rpcBatch, getBlockNumber } from './rpc';
 import { NetworkId } from './networks';
 import { ExecStat, fetchExecStats } from './execStats';
-import { INFLUX_URL, INFLUX_DB } from './config';
+import { INFLUX_DB } from './config';
 
 export interface ContractRow {
   address: string;
@@ -251,7 +252,7 @@ async function writeTopContractsSnapshot(
     `rows=${result.rows.length}i ` +
     `${result.fetchedAt}`;
   try {
-    await fetch(`${INFLUX_URL}/write?db=${INFLUX_DB}&precision=ms`, {
+    await influxFetch(`/write?db=${INFLUX_DB}&precision=ms`, {
       method: 'POST',
       body: line,
       signal: AbortSignal.timeout(8_000),
@@ -266,8 +267,8 @@ export async function fetchTopContractsFromInflux(
   try {
     const q = `SELECT LAST(payload) as payload FROM monad_top_contracts ` +
       `WHERE network='${network}' AND window='${windowName}'`;
-    const res = await fetch(
-      `${INFLUX_URL}/query?db=${INFLUX_DB}&q=${encodeURIComponent(q)}&epoch=ms`,
+    const res = await influxFetch(
+      `/query?db=${INFLUX_DB}&q=${encodeURIComponent(q)}&epoch=ms`,
       { signal: AbortSignal.timeout(5_000) },
     );
     if (!res.ok) return null;

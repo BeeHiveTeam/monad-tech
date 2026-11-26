@@ -1,8 +1,8 @@
+import { influxFetch } from '@/lib/influxFetch';
 import { NextRequest, NextResponse } from 'next/server';
 
 export const dynamic = 'force-dynamic';
 
-const INFLUX_URL = process.env.INFLUX_URL || 'https://localhost:8086';
 const INFLUX_DB = process.env.INFLUX_DB || 'monad';
 
 const RANGES: Record<string, string> = {
@@ -12,8 +12,8 @@ const RANGES: Record<string, string> = {
 };
 
 async function query(q: string): Promise<unknown[][]> {
-  const res = await fetch(
-    `${INFLUX_URL}/query?db=${INFLUX_DB}&epoch=ms&q=${encodeURIComponent(q)}`,
+  const res = await influxFetch(
+    `/query?db=${INFLUX_DB}&epoch=ms&q=${encodeURIComponent(q)}`,
     { signal: AbortSignal.timeout(8_000) },
   );
   if (!res.ok) return [];
@@ -24,8 +24,8 @@ async function query(q: string): Promise<unknown[][]> {
 }
 
 async function queryAll(q: string): Promise<Array<{ tags?: Record<string, string>; values?: unknown[][] }>> {
-  const res = await fetch(
-    `${INFLUX_URL}/query?db=${INFLUX_DB}&epoch=ms&q=${encodeURIComponent(q)}`,
+  const res = await influxFetch(
+    `/query?db=${INFLUX_DB}&epoch=ms&q=${encodeURIComponent(q)}`,
     { signal: AbortSignal.timeout(8_000) },
   );
   if (!res.ok) return [];

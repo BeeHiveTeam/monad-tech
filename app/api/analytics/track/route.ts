@@ -1,7 +1,8 @@
+import { influxFetch } from '@/lib/influxFetch';
 import { NextRequest, NextResponse } from 'next/server';
 import crypto from 'crypto';
 import os from 'os';
-import { INFLUX_URL, INFLUX_DB } from '@/lib/config';
+import { INFLUX_DB } from '@/lib/config';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -127,7 +128,7 @@ function influxEscapeTag(s: string): string {
 
 async function influxWrite(line: string): Promise<void> {
   try {
-    await fetch(`${INFLUX_URL}/write?db=${INFLUX_DB}&precision=ms`, {
+    await influxFetch(`/write?db=${INFLUX_DB}&precision=ms`, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain; charset=utf-8' },
       body: line,

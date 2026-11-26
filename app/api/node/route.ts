@@ -1,3 +1,4 @@
+import { influxFetch } from '@/lib/influxFetch';
 import { NextResponse } from 'next/server';
 import { getBlockNumber } from '@/lib/rpc';
 import { parsePrometheus, findOne, findAll, sumBy } from '@/lib/prom-parser';
@@ -6,7 +7,6 @@ import { NODE_METRICS_URL } from '@/lib/config';
 export const dynamic = 'force-dynamic';
 
 const METRICS_URL = NODE_METRICS_URL;
-const INFLUX_URL = process.env.INFLUX_URL || 'https://localhost:8086';
 const INFLUX_DB = process.env.INFLUX_DB || 'monad';
 const CACHE_TTL_MS = 10_000;
 
@@ -145,7 +145,7 @@ let cache: { ts: number; data: unknown } | null = null;
 
 async function influxWrite(lines: string): Promise<void> {
   try {
-    await fetch(`${INFLUX_URL}/write?db=${INFLUX_DB}&precision=ms`, {
+    await influxFetch(`/write?db=${INFLUX_DB}&precision=ms`, {
       method: 'POST',
       body: lines,
       signal: AbortSignal.timeout(3000),
@@ -159,8 +159,8 @@ async function influxWrite(lines: string): Promise<void> {
 
 async function influxQuery(q: string): Promise<unknown[] | null> {
   try {
-    const res = await fetch(
-      `${INFLUX_URL}/query?db=${INFLUX_DB}&q=${encodeURIComponent(q)}`,
+    const res = await influxFetch(
+      `/query?db=${INFLUX_DB}&q=${encodeURIComponent(q)}`,
       { signal: AbortSignal.timeout(4000) },
     );
     if (!res.ok) return null;
@@ -198,8 +198,8 @@ async function influxFirstRow(windowSec: number): Promise<Record<string, unknown
   // SELECT FIRST(*) returns a single row with columns: time, first_<field1>, first_<field2>, ...
   // We also need the columns in the response to map field names — use a raw query path.
   try {
-    const res = await fetch(
-      `${INFLUX_URL}/query?db=${INFLUX_DB}&q=${encodeURIComponent(
+    const res = await influxFetch(
+      `/query?db=${INFLUX_DB}&q=${encodeURIComponent(
         `SELECT FIRST(*) FROM monad_events WHERE time > now()-${windowSec}s`
       )}`,
       { signal: AbortSignal.timeout(4000) },

@@ -1,3 +1,4 @@
+import { influxFetch } from '@/lib/influxFetch';
 import { NextRequest, NextResponse } from 'next/server';
 import { apiError } from '@/lib/apiError';
 import { getGasPrice, getLatestBlocksBatched } from '@/lib/rpc';
@@ -12,7 +13,6 @@ import {
 
 export const dynamic = 'force-dynamic';
 
-const INFLUX_URL = process.env.INFLUX_URL || 'https://localhost:8086';
 const INFLUX_DB = process.env.INFLUX_DB || 'monad';
 
 function parseNetwork(req: NextRequest): NetworkId | null {
@@ -23,7 +23,7 @@ function parseNetwork(req: NextRequest): NetworkId | null {
 
 async function influxWrite(lines: string): Promise<void> {
   try {
-    await fetch(`${INFLUX_URL}/write?db=${INFLUX_DB}&precision=ms`, {
+    await influxFetch(`/write?db=${INFLUX_DB}&precision=ms`, {
       method: 'POST',
       body: lines,
       signal: AbortSignal.timeout(3000),

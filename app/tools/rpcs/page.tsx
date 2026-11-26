@@ -48,6 +48,7 @@ interface ApiResp {
   };
   status: RpcStatus[];
   versions: VersionHistogram[];
+  targets: Record<string, string | null>;
   lastFullScanAt: number;
   scanCount: number;
 }
@@ -207,9 +208,6 @@ function VersionSpread({ hist, target }: { hist: VersionHistogram | null; target
 export default function ToolsRpcsPage() {
   const [data, setData] = useState<ApiResp | null>(null);
   const [err, setErr] = useState<string | null>(null);
-  // MF's target for this network, so "behind" is measured against the published target rather
-  // than against whatever happens to be newest among the endpoints we polled.
-  const [target, setTarget] = useState<string | null>(null);
   const [network, setNetwork] = useNetwork();
 
   useEffect(() => {
@@ -226,19 +224,6 @@ export default function ToolsRpcsPage() {
     const t = setInterval(load, 30_000);
     return () => { cancelled = true; clearInterval(t); };
   }, []);
-
-  // networks.json is MF's machine-readable per-network target. Read it here rather than
-  // hardcoding a version, so this stays correct on both networks and after the next release.
-  useEffect(() => {
-    let alive = true;
-    fetch('https://docs.monad.xyz/networks.json', { cache: 'no-store' })
-      .then(r => r.ok ? r.json() : null)
-      .then((j: Record<string, { monad_version?: string }> | null) => {
-        if (alive && j) setTarget(j[network]?.monad_version ?? null);
-      })
-      .catch(() => { /* target is a nicety; the histogram stands without it */ });
-    return () => { alive = false; };
-  }, [network]);
 
   const statusByHttp = new Map((data?.status ?? []).map(s => [s.http, s]));
   const networks = data?.catalog.networks ?? {};
@@ -279,7 +264,7 @@ export default function ToolsRpcsPage() {
 
       <VersionSpread
         hist={data?.versions?.find(v => v.network === network) ?? null}
-        target={target}
+        target={data?.targets?.[network] ?? null}
       />
 
       {Object.entries(networks)

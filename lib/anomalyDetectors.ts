@@ -19,8 +19,9 @@
  * alerting state) to avoid spam — recovery is implied by absence of new events.
  */
 
+import { influxFetch } from './influxFetch';
 import { parsePrometheus, findOne } from './prom-parser';
-import { NODE_METRICS_URL as METRICS_URL, INFLUX_URL, INFLUX_DB, MONAD_REFERENCE_RPC as REFERENCE_RPC, MONAD_RPC_URL as LOCAL_RPC } from './config';
+import { NODE_METRICS_URL as METRICS_URL, INFLUX_DB, MONAD_REFERENCE_RPC as REFERENCE_RPC, MONAD_RPC_URL as LOCAL_RPC } from './config';
 
 // Thresholds — tuned conservatively to avoid noise. Adjust after live calibration.
 const CONSENSUS_STRESS_RATIO = 0.20;        // 20% TC ratio over 5min = stressed
@@ -103,7 +104,7 @@ async function writeAnomalyToInflux(e: AnomalyEvent): Promise<void> {
       + `detail="${escapeStr(e.detail)}",`
       + `meta_json="${escapeStr(meta)}" `
       + `${e.ts}`;
-    await fetch(`${INFLUX_URL}/write?db=${INFLUX_DB}&precision=ms`, {
+    await influxFetch(`/write?db=${INFLUX_DB}&precision=ms`, {
       method: 'POST',
       body: line,
       signal: AbortSignal.timeout(3_000),
@@ -115,8 +116,8 @@ export async function fetchAnomaliesFromInflux(windowSeconds: number): Promise<A
   try {
     const q = `SELECT type,severity,title,detail,meta_json FROM monad_anomalies `
       + `WHERE network='testnet' AND time > now()-${windowSeconds}s ORDER BY time ASC`;
-    const res = await fetch(
-      `${INFLUX_URL}/query?db=${INFLUX_DB}&q=${encodeURIComponent(q)}&epoch=ms`,
+    const res = await influxFetch(
+      `/query?db=${INFLUX_DB}&q=${encodeURIComponent(q)}&epoch=ms`,
       { signal: AbortSignal.timeout(6_000) },
     );
     if (!res.ok) return null;

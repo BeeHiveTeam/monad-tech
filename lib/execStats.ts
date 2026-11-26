@@ -11,7 +11,8 @@
  *   tpse/gpse = effective peak TPS / gas-per-sec observed inside this block
  */
 
-import { LOKI_URL, INFLUX_URL, INFLUX_DB } from './config';
+import { influxFetch } from './influxFetch';
+import { LOKI_URL, INFLUX_DB } from './config';
 
 export interface ExecStat {
   block: number;
@@ -162,7 +163,7 @@ if (!gW.__monadExecWriter__) gW.__monadExecWriter__ = { lastBlock: 0 };
 
 async function influxWriteRaw(lines: string): Promise<boolean> {
   try {
-    const res = await fetch(`${INFLUX_URL}/write?db=${INFLUX_DB}&precision=ms`, {
+    const res = await influxFetch(`/write?db=${INFLUX_DB}&precision=ms`, {
       method: 'POST',
       body: lines,
       signal: AbortSignal.timeout(4_000),
@@ -180,8 +181,8 @@ async function influxWriteRaw(lines: string): Promise<boolean> {
 async function getMaxBlockFromInflux(network: string): Promise<number> {
   try {
     const q = `SELECT MAX(block) FROM monad_exec WHERE network='${network}'`;
-    const res = await fetch(
-      `${INFLUX_URL}/query?db=${INFLUX_DB}&q=${encodeURIComponent(q)}&epoch=ms`,
+    const res = await influxFetch(
+      `/query?db=${INFLUX_DB}&q=${encodeURIComponent(q)}&epoch=ms`,
       { signal: AbortSignal.timeout(4_000) },
     );
     if (!res.ok) return 0;
@@ -259,8 +260,8 @@ export async function fetchExecStatsFromInflux(
     `WHERE network='${network}' AND time > now()-${rangeSeconds}s ` +
     `ORDER BY time ASC`;
   try {
-    const res = await fetch(
-      `${INFLUX_URL}/query?db=${INFLUX_DB}&q=${encodeURIComponent(q)}&epoch=ms`,
+    const res = await influxFetch(
+      `/query?db=${INFLUX_DB}&q=${encodeURIComponent(q)}&epoch=ms`,
       { signal: AbortSignal.timeout(8_000) },
     );
     if (!res.ok) return [];

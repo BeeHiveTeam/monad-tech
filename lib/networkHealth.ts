@@ -4,7 +4,8 @@
 // into separate webpack chunks — a plain module-level `const` would otherwise
 // give each chunk its own copy and readers would see empty data.
 
-import { MONAD_RPC_URL as RPC_URL, LOKI_URL, INFLUX_URL, INFLUX_DB, NODE_METRICS_URL } from './config';
+import { influxFetch } from './influxFetch';
+import { MONAD_RPC_URL as RPC_URL, LOKI_URL, INFLUX_DB, NODE_METRICS_URL } from './config';
 
 // ── InfluxDB persistence helpers ─────────────────────────────────────────
 // Reorgs and validator-set changes are rare but matter. Historically we kept
@@ -14,7 +15,7 @@ import { MONAD_RPC_URL as RPC_URL, LOKI_URL, INFLUX_URL, INFLUX_DB, NODE_METRICS
 
 async function influxWrite(lines: string): Promise<void> {
   try {
-    await fetch(`${INFLUX_URL}/write?db=${INFLUX_DB}&precision=ms`, {
+    await influxFetch(`/write?db=${INFLUX_DB}&precision=ms`, {
       method: 'POST',
       body: lines,
       signal: AbortSignal.timeout(3_000),
@@ -65,8 +66,8 @@ export async function fetchReorgsFromInflux(windowSeconds: number): Promise<Reor
   try {
     const q = `SELECT block,depth,old_hash,new_hash,new_miner,new_tx_count,block_ts,detection_lag_sec FROM monad_reorgs `
       + `WHERE network='testnet' AND time > now()-${windowSeconds}s ORDER BY time ASC`;
-    const res = await fetch(
-      `${INFLUX_URL}/query?db=${INFLUX_DB}&q=${encodeURIComponent(q)}&epoch=ms`,
+    const res = await influxFetch(
+      `/query?db=${INFLUX_DB}&q=${encodeURIComponent(q)}&epoch=ms`,
       { signal: AbortSignal.timeout(6_000) },
     );
     if (!res.ok) return null;
@@ -113,8 +114,8 @@ export async function fetchSetChangesFromInflux(windowSeconds: number): Promise<
   try {
     const q = `SELECT type,address,moniker,old_stake,new_stake,delta,old_commission,new_commission,commission_delta FROM monad_valset_changes `
       + `WHERE network='testnet' AND time > now()-${windowSeconds}s ORDER BY time ASC`;
-    const res = await fetch(
-      `${INFLUX_URL}/query?db=${INFLUX_DB}&q=${encodeURIComponent(q)}&epoch=ms`,
+    const res = await influxFetch(
+      `/query?db=${INFLUX_DB}&q=${encodeURIComponent(q)}&epoch=ms`,
       { signal: AbortSignal.timeout(6_000) },
     );
     if (!res.ok) return null;

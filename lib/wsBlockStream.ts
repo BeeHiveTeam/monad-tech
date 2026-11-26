@@ -20,10 +20,11 @@
  * copy and readers would see empty data.
  */
 
+import { influxFetch } from './influxFetch';
 import WebSocket from 'ws';
 
 // ── Config ────────────────────────────────────────────────────────────────
-import { MONAD_WS_URL as WS_URL, MONAD_RPC_URL as HTTP_RPC, INFLUX_URL, INFLUX_DB } from './config';
+import { MONAD_WS_URL as WS_URL, MONAD_RPC_URL as HTTP_RPC, INFLUX_DB } from './config';
 const RING_SIZE = 9000;        // ~60 min @ 0.4s block time — covers 1h window
                                // of /api/top-contracts fully once ring is warm.
                                // Was 2500 (covered only 15m). Memory cost:
@@ -289,7 +290,7 @@ async function writeAggregateSnapshot(): Promise<void> {
     `${ts}`
   );
   try {
-    await fetch(`${INFLUX_URL}/write?db=${INFLUX_DB}&precision=ms`, {
+    await influxFetch(`/write?db=${INFLUX_DB}&precision=ms`, {
       method: 'POST',
       body: lines.join('\n'),
       signal: AbortSignal.timeout(8_000),
@@ -304,8 +305,8 @@ async function hydrateAggregateFromInflux(): Promise<void> {
       + `LAST(first_block) as first_block, LAST(first_ts) as first_ts, `
       + `LAST(last_block) as last_block, LAST(last_ts) as last_ts `
       + `FROM monad_validator_aggregate WHERE network='testnet' GROUP BY miner`;
-    const res = await fetch(
-      `${INFLUX_URL}/query?db=${INFLUX_DB}&q=${encodeURIComponent(q)}&epoch=ms`,
+    const res = await influxFetch(
+      `/query?db=${INFLUX_DB}&q=${encodeURIComponent(q)}&epoch=ms`,
       { signal: AbortSignal.timeout(10_000) },
     );
     if (!res.ok) return;
@@ -344,8 +345,8 @@ async function hydrateAggregateFromInflux(): Promise<void> {
     const metaQ = `SELECT LAST(total_blocks) as total_blocks, LAST(total_txs) as total_txs, `
       + `LAST(first_block) as first_block, LAST(started_at) as started_at `
       + `FROM monad_validator_aggregate_meta WHERE network='testnet'`;
-    const mr = await fetch(
-      `${INFLUX_URL}/query?db=${INFLUX_DB}&q=${encodeURIComponent(metaQ)}&epoch=ms`,
+    const mr = await influxFetch(
+      `/query?db=${INFLUX_DB}&q=${encodeURIComponent(metaQ)}&epoch=ms`,
       { signal: AbortSignal.timeout(6_000) },
     );
     if (mr.ok) {

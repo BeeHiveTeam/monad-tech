@@ -1,9 +1,9 @@
+import { influxFetch } from '@/lib/influxFetch';
 import { NextRequest, NextResponse } from 'next/server';
 import { apiError } from '@/lib/apiError';
 
 export const dynamic = 'force-dynamic';
 
-const INFLUX_URL = process.env.INFLUX_URL || 'https://localhost:8086';
 const INFLUX_DB = process.env.INFLUX_DB || 'monad';
 
 // Whitelist of allowed InfluxDB fields. Must stay in sync with
@@ -55,8 +55,8 @@ export async function GET(req: NextRequest) {
   // Pull every sample within the window for this single field.
   const q = `SELECT time, "${field}" FROM monad_events WHERE time > now()-${windowSec}s ORDER BY time ASC`;
   try {
-    const res = await fetch(
-      `${INFLUX_URL}/query?db=${INFLUX_DB}&epoch=ms&q=${encodeURIComponent(q)}`,
+    const res = await influxFetch(
+      `/query?db=${INFLUX_DB}&epoch=ms&q=${encodeURIComponent(q)}`,
       { signal: AbortSignal.timeout(5000) },
     );
     if (!res.ok) {

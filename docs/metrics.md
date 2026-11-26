@@ -89,3 +89,13 @@ are labelled registered/inactive rather than missing in list and detail views.
 BeeHive's Testnet auth is `0x745a60bec9a50981871dcb1616869ce9139a611b` (ID 279).
 The operator page reads registration, commission, stake and membership from the
 network-scoped chain registry and exposes its timestamp/staleness; no stake is hardcoded.
+
+
+### InfluxDB transport
+
+A deployment using a self-signed certificate on a loopback HTTPS InfluxDB endpoint
+can set `INFLUX_LOCAL_CERT_FILE` to a service-readable copy of the public leaf
+certificate from the database configuration. The InfluxDB client checks the
+certificate chain, validity dates and exact leaf identity. When rotating the
+database certificate, update the public copy and restart the dashboard process.
+Other HTTPS requests use the standard trust store.

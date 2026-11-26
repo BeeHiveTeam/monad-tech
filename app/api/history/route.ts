@@ -1,8 +1,8 @@
+import { influxFetch } from '@/lib/influxFetch';
 import { NextRequest, NextResponse } from 'next/server';
 
 export const dynamic = 'force-dynamic';
 
-const INFLUX_URL = process.env.INFLUX_URL || 'https://localhost:8086';
 const INFLUX_DB = process.env.INFLUX_DB || 'monad';
 
 const RANGE_CONFIG: Record<string, { duration: string; interval: string }> = {
@@ -23,8 +23,8 @@ function msToInfluxInterval(ms: number): string {
 }
 
 async function queryInflux(q: string): Promise<unknown[][]> {
-  const res = await fetch(
-    `${INFLUX_URL}/query?db=${INFLUX_DB}&q=${encodeURIComponent(q)}`,
+  const res = await influxFetch(
+    `/query?db=${INFLUX_DB}&q=${encodeURIComponent(q)}`,
     { signal: AbortSignal.timeout(5000) },
   );
   if (!res.ok) return [];
