@@ -1,5 +1,6 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { useExplorerRecord } from '@/lib/useExplorerRecord';
 import { useParams, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import HexBg from '@/components/HexBg';
@@ -101,31 +102,16 @@ export default function BlockPage() {
   const params = useParams();
   const numberParam = (params?.number as string) ?? '';
 
-  const [b, setB]     = useState<BlockDetail | null>(null);
-  const [err, setErr] = useState<string | null>(null);
-  const [txPage, setTxPage] = useState(1);
-
-  useEffect(() => {
-    if (!numberParam) return;
-    let cancelled = false;
-    (async () => {
-      try {
-        const r = await fetch(`/api/block/${numberParam}?network=${network}`, { cache: 'no-store' });
-        const j = await r.json() as BlockDetail;
-        if (!cancelled) {
-          if (!r.ok || j.error) setErr(j.error ?? `HTTP ${r.status}`);
-          else { setB(j); setErr(null); }
-        }
-      } catch (e) { if (!cancelled) setErr(String(e)); }
-    })();
-    return () => { cancelled = true; };
-  }, [numberParam, network]);
-
+  const { data: b, error: err } = useExplorerRecord<BlockDetail>(
+    numberParam ? `/api/block/${numberParam}?network=${network}` : null,
+  );
+  const [pagination, setPagination] = useState({ hash: '', page: 1 });
+  const txPage = b?.hash === pagination.hash ? pagination.page : 1;
   return (
     <>
       <HexBg />
       <div style={{ position: 'relative', zIndex: 1, minHeight: '100vh' }}>
-        <SiteHeader network={network} onNetworkChange={setNetwork} />
+        <SiteHeader network={network} onNetworkChange={setNetwork} liveState={err ? 'offline' : b ? 'live' : 'loading'} />
         <main className="site-main">
           <TabNav />
 
@@ -292,7 +278,7 @@ export default function BlockPage() {
                     <Pagination
                       currentPage={txPage}
                       totalPages={Math.ceil(b.transactions.length / TX_PAGE_SIZE)}
-                      onPageChange={setTxPage}
+                      onPageChange={page => setPagination({ hash: b.hash, page })}
                     />
                   )}
                 </div>

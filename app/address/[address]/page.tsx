@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useExplorerRecord } from '@/lib/useExplorerRecord';
 import { useParams, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import HexBg from '@/components/HexBg';
@@ -57,23 +57,14 @@ export default function AddressPage() {
   const params = useParams();
   const address = ((params?.address as string) ?? '').toLowerCase();
   const [network, setNetwork] = useNetwork(useSearchParams().get('network'));
-  const [data, setData] = useState<AddressData | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    if (!address) return;
-    setLoading(true);
-    fetch(`/api/address/${address}?network=${network}`)
-      .then(r => r.json())
-      .then(d => { setData(d); setLoading(false); })
-      .catch(() => setLoading(false));
-  }, [address, network]);
-
+  const { data, error } = useExplorerRecord<AddressData>(
+    address ? `/api/address/${address}?network=${network}` : null,
+  );
   return (
     <>
       <HexBg />
       <div style={{ position: 'relative', zIndex: 1, minHeight: '100vh' }}>
-        <SiteHeader network={network} onNetworkChange={setNetwork} liveState={loading ? 'loading' : 'live'} lastUpdate={null} />
+        <SiteHeader network={network} onNetworkChange={setNetwork} liveState={error ? 'offline' : data ? 'live' : 'loading'} lastUpdate={null} />
 
         <main className="site-main">
           <TabNav />
@@ -82,13 +73,13 @@ export default function AddressPage() {
             <Link href={`/?network=${network}`} style={{ color: 'var(--gold-dim)', textDecoration: 'none' }}>← Home</Link>
           </div>
 
-          {loading ? (
+          {!data && !error ? (
             <div className="card" style={{ padding: 40, textAlign: 'center', color: 'var(--text-muted)' }}>
               Loading address data…
             </div>
-          ) : data?.error ? (
+          ) : error ? (
             <div className="card" style={{ padding: 40, textAlign: 'center', color: '#E05252' }}>
-              {data.error}
+              {error}
             </div>
           ) : data ? (
             <>

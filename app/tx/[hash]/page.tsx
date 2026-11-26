@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useExplorerRecord } from '@/lib/useExplorerRecord';
 import { useParams, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import HexBg from '@/components/HexBg';
@@ -104,25 +104,9 @@ export default function TxPage() {
   const params = useParams();
   const hash = (params?.hash as string) ?? '';
 
-  const [tx, setTx]   = useState<TxDetail | null>(null);
-  const [err, setErr] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!hash) return;
-    let cancelled = false;
-    (async () => {
-      try {
-        const r = await fetch(`/api/tx/${hash}?network=${network}`, { cache: 'no-store' });
-        const j = await r.json() as TxDetail;
-        if (!cancelled) {
-          if (!r.ok || j.error) setErr(j.error ?? `HTTP ${r.status}`);
-          else setTx(j);
-        }
-      } catch (e) { if (!cancelled) setErr(String(e)); }
-    })();
-    return () => { cancelled = true; };
-  }, [hash, network]);
-
+  const { data: tx, error: err } = useExplorerRecord<TxDetail>(
+    hash ? `/api/tx/${hash}?network=${network}` : null,
+  );
   const status = tx?.status;
   const statusColor = status === 'success' ? '#4CAF6E'
                     : status === 'failed'  ? '#E05252'
@@ -135,7 +119,7 @@ export default function TxPage() {
     <>
       <HexBg />
       <div style={{ position: 'relative', zIndex: 1, minHeight: '100vh' }}>
-        <SiteHeader network={network} onNetworkChange={setNetwork} />
+        <SiteHeader network={network} onNetworkChange={setNetwork} liveState={err ? 'offline' : tx ? 'live' : 'loading'} />
         <main className="site-main">
         <TabNav />
 
