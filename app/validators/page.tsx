@@ -193,8 +193,18 @@ function ValidatorsPageInner() {
   const [lastUpdate, setLastUpdate] = useState<Date | null>(null);
   // Consecutive-failure counter for live-state tolerance (see page.tsx comment).
   const [failCount, setFailCount] = useState(0);
-  const search = searchParams.get('search') ?? '';
-  const setSearch = (value: string) => {
+  const urlSearch = searchParams.get('search') ?? '';
+  const [search, setSearch] = useState(urlSearch);
+
+  useEffect(() => {
+    // A later keystroke can already have changed the URL while the router
+    // finishes notifying subscribers about the previous edit.
+    const current = new URLSearchParams(window.location.search).get('search') ?? '';
+    if (urlSearch === current) setSearch(current);
+  }, [urlSearch]);
+
+  const changeSearch = (value: string) => {
+    setSearch(value);
     const url = new URL(window.location.href);
     if (value) url.searchParams.set('search', value);
     else url.searchParams.delete('search');
@@ -630,7 +640,7 @@ function ValidatorsPageInner() {
                   aria-label="Search validators by moniker or address"
                   placeholder="Search moniker or address…"
                   value={search}
-                  onChange={e => setSearch(e.target.value)}
+                  onChange={e => changeSearch(e.target.value)}
                   style={{
                     height: 28, boxSizing: 'border-box',
                     background: 'var(--surface2)',
