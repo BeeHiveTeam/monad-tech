@@ -56,7 +56,7 @@ interface ValidatorDetail {
     expectedGapSeconds: number;
     windowSeconds: number;
   };
-  recentBlocks: { number: number; timestamp: number; txCount: number; hash: string }[];
+  recentBlocks: { number: number; timestamp: number; txCount: number | null; hash: string }[];
   fetchedAt: number;
   dataAsOf?: number;
   stale?: boolean;
@@ -333,7 +333,7 @@ export default function ValidatorDetailPage() {
                                 </Link>
                               </td>
                               <td style={{ textAlign: 'right', fontFamily: 'DM Mono, monospace', fontSize: 12, color: 'var(--text-muted)' }}>
-                                {b.txCount}
+                                {b.txCount ?? '—'}
                               </td>
                               <td style={{ textAlign: 'right', fontSize: 11, color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
                                 {formatDistanceToNow(new Date(b.timestamp * 1000), { addSuffix: true })}

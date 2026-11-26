@@ -23,7 +23,7 @@ interface BlockDetail {
   transactionsRoot: string;
   receiptsRoot: string;
   extraData: string;
-  txCount: number;
+  txCount: number | null;
   transactions: Array<{
     hash: string;
     from: string;
@@ -191,7 +191,7 @@ export default function BlockPage() {
                   <Copyable value={b.miner} />
                 </KV>
                 <KV label="Transactions">
-                  <span style={{ color: 'var(--gold)' }}>{b.txCount}</span>
+                  <span style={{ color: 'var(--gold)' }}>{b.txCount ?? '—'}</span>
                 </KV>
                 <KV label="Size">
                   {b.size.toLocaleString('en-US')} bytes

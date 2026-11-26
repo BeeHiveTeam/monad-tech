@@ -412,7 +412,9 @@ export async function GET(req: NextRequest) {
   return NextResponse.json({
     network,
     building: true,
-    message: `Collecting validator sample (${SAMPLE_BLOCKS} blocks, ~30s on cold start)…`,
+    message: network === 'mainnet'
+      ? 'Loading the mainnet validator registry…'
+      : `Collecting validator sample (up to ${SAMPLE_BLOCKS} blocks)…`,
     validators: [],
     totalValidators: 0,
     sampleSize: 0,

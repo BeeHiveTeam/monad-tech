@@ -49,7 +49,8 @@ export default function BeeHivePage() {
 
   useEffect(() => {
     let cancelled = false;
-    setData(null); setNetStats(null);
+    setData(null); setNetStats(null); setErr(null);
+    if (network === 'mainnet') return;
     const load = async () => {
       try {
         const [bhRes, statsRes] = await Promise.all([
@@ -59,7 +60,7 @@ export default function BeeHivePage() {
         if (!bhRes.ok) throw new Error(`HTTP ${bhRes.status}`);
         const bh = await bhRes.json() as BeeHiveData;
         const st = statsRes.ok ? await statsRes.json() as NetworkStats : null;
-        if (!cancelled) { setData(network === 'testnet' ? bh : null); setNetStats(st); setErr(null); }
+        if (!cancelled) { setData(bh); setNetStats(st); setErr(null); }
       } catch (e) { if (!cancelled) setErr(String(e)); }
     };
     load();
@@ -80,7 +81,7 @@ export default function BeeHivePage() {
         <SiteHeader
           network={network}
           onNetworkChange={setNetwork}
-          liveState={err ? 'offline' : data ? 'live' : 'loading'}
+          liveState={network === 'mainnet' ? 'unavailable' : err ? 'offline' : data ? 'live' : 'loading'}
           lastUpdate={null}
         />
         <main className="site-main">
@@ -133,11 +134,11 @@ export default function BeeHivePage() {
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6, alignItems: 'flex-end' }}>
                 {network === 'testnet' ? (
                   <>
-                    {isHealthy ? (
+                    {data && (isHealthy ? (
                       <span className="badge-green" style={{ fontSize: 11 }}>● NODE HEALTHY</span>
                     ) : (
                       <span className="badge-red" style={{ fontSize: 11 }}>● NODE STALE</span>
-                    )}
+                    ))}
                     {data && (
                       <span style={{ fontSize: 10, color: 'var(--text-muted)', fontFamily: 'DM Mono, monospace' }}>
                         last heartbeat {fmtAge(data.lastSeenMs)}
@@ -285,10 +286,10 @@ export default function BeeHivePage() {
                 letterSpacing: '0.08em', color: 'var(--gold)',
                 margin: 0, marginBottom: 14,
               }}>
-                DELEGATE TO BEEHIVE
+                {network === 'testnet' ? 'DELEGATE TO BEEHIVE' : 'CONTACT BEEHIVE'}
               </h2>
 
-              {data?.configured.validatorAddress ? (
+              {network === 'testnet' && data && (data.configured.validatorAddress ? (
                 <div style={{
                   padding: 12, marginBottom: 14,
                   background: 'var(--surface2)',
@@ -309,11 +310,9 @@ export default function BeeHivePage() {
                   background: 'var(--surface2)',
                   border: '1px dashed rgba(201,168,76,0.2)', borderRadius: 6,
                 }}>
-                  Validator registration pending. Reach out via Twitter or Discord to
-                  coordinate delegation — we&apos;re ready to enter the active set as soon
-                  as sufficient stake is in place.
+                  Validator address unavailable.
                 </div>
-              )}
+              ))}
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 14 }}>
                 <a
@@ -370,19 +369,15 @@ export default function BeeHivePage() {
                 </a>
               </div>
 
-              <div style={{
-                fontSize: 10, color: 'var(--text-muted)', lineHeight: 1.5,
-                paddingTop: 12, borderTop: '1px solid var(--border)',
-              }}>
-                {data?.configured.validatorAddress ? (
-                  <>
-                    Commission: <strong style={{ color: 'var(--gold)' }}>{data.configured.commissionPct}%</strong> ·
-                    {' '}Minimum delegation: <strong style={{ color: 'var(--gold)' }}>{data.configured.minDelegation} MON</strong>
-                  </>
-                ) : (
-                  <>Commission and minimum delegation will be published on-chain when the validator enters the active set.</>
-                )}
-              </div>
+              {network === 'testnet' && data?.configured.validatorAddress && (
+                <div style={{
+                  fontSize: 10, color: 'var(--text-muted)', lineHeight: 1.5,
+                  paddingTop: 12, borderTop: '1px solid var(--border)',
+                }}>
+                  Commission: <strong style={{ color: 'var(--gold)' }}>{data.validator?.commissionPct != null ? `${data.validator.commissionPct}%` : '—'}</strong> ·
+                  {' '}Minimum delegation: <strong style={{ color: 'var(--gold)' }}>{data.configured.minDelegation} MON</strong>
+                </div>
+              )}
             </div>
           </div>
 

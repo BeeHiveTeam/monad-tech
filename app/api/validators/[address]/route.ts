@@ -237,7 +237,7 @@ export async function GET(
       .map(b => ({
         number: parseInt(b.number, 16),
         timestamp: parseInt(b.timestamp, 16),
-        txCount: Array.isArray(b.transactions) ? b.transactions.length : 0,
+        txCount: Array.isArray(b.transactions) ? b.transactions.length : null,
         hash: b.hash,
       }));
 

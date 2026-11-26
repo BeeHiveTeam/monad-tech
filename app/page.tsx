@@ -70,7 +70,7 @@ interface Stats {
 interface Block {
   number: number;
   timestamp: number;
-  txCount: number;
+  txCount: number | null;
   gasUsed: number;
   gasLimit: number;
   miner: string;

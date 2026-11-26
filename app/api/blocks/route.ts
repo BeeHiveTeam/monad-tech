@@ -28,7 +28,7 @@ export async function GET(req: NextRequest) {
       const blocks = ring.map(b => ({
         number: b.number,
         timestamp: b.timestamp,
-        txCount: b.txCount ?? 0,
+        txCount: b.txCount,
         gasUsed: b.gasUsed,
         gasLimit: b.gasLimit,
         miner: b.miner,
@@ -49,7 +49,7 @@ export async function GET(req: NextRequest) {
     const blocks = rawBlocks.map((b) => ({
       number: parseInt(b.number, 16),
       timestamp: parseInt(b.timestamp, 16),
-      txCount: Array.isArray(b.transactions) ? b.transactions.length : 0,
+      txCount: Array.isArray(b.transactions) ? b.transactions.length : null,
       gasUsed: parseInt(b.gasUsed, 16),
       gasLimit: parseInt(b.gasLimit, 16),
       miner: b.miner,

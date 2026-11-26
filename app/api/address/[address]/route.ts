@@ -80,7 +80,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ address: st
     // than something wrong; `ringAvailable` lets the UI say why.
     const ringAvailable = network === 'testnet';
     const ring = ringAvailable ? getLatestBlocks(200) : [];
-    const minedBlocks: { number: number; timestamp: number; txCount: number }[] = [];
+    const minedBlocks: { number: number; timestamp: number; txCount: number | null }[] = [];
     const recentTxs: { hash: string; blockNumber: number; from: string; to: string | null; valueMon: string; direction: 'in' | 'out' | 'self' }[] = [];
 
     outer: for (const b of ring) {
@@ -89,7 +89,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ address: st
         minedBlocks.push({
           number: b.number,
           timestamp: b.timestamp,
-          txCount: b.txCount ?? (b.txs?.length ?? 0),
+          txCount: b.txCount ?? b.txs?.length ?? null,
         });
       }
       if (Array.isArray(b.txs)) {

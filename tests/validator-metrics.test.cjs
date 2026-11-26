@@ -122,7 +122,10 @@ test('mainnet registry-only listing never fetches 500 blocks or borrows testnet 
   }});
   const api=loadTS('app/api/validators/route.ts');
   const req={nextUrl:new URL('https://example.invalid/api/validators?network=mainnet')};
-  await api.GET(req);
+  const cold=await api.GET(req);
+  assert.equal(cold.status,202);
+  assert.match(cold.body.message,/mainnet validator registry/i);
+  assert.doesNotMatch(cold.body.message,/500 blocks|30s/);
   await new Promise(resolve=>setTimeout(resolve,0));
   const response=await api.GET(req);
   assert.equal(blockFetches,0);

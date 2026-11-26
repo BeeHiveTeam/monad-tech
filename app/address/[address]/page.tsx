@@ -25,7 +25,7 @@ interface AddressData {
     description: string | null;
     x: string | null;
   } | null;
-  minedBlocks: { number: number; timestamp: number; txCount: number }[];
+  minedBlocks: { number: number; timestamp: number; txCount: number | null }[];
   recentTxs: {
     hash: string; blockNumber: number;
     from: string; to: string | null;
@@ -198,7 +198,7 @@ export default function AddressPage() {
                               </Link>
                             </td>
                             <td style={{ textAlign: 'right', fontFamily: 'DM Mono, monospace', fontSize: 12, color: 'var(--text-muted)' }}>
-                              {b.txCount}
+                              {b.txCount ?? '—'}
                             </td>
                             <td style={{ textAlign: 'right', fontSize: 11, color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
                               {formatDistanceToNow(new Date(b.timestamp * 1000), { addSuffix: true })}

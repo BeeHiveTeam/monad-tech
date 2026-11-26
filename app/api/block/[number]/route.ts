@@ -99,7 +99,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ number: str
       transactionsRoot: block.transactionsRoot,
       receiptsRoot: block.receiptsRoot,
       extraData: block.extraData,
-      txCount: txs.length,
+      txCount: Array.isArray(block.transactions) ? txs.length : null,
       transactions: txs,
     });
   } catch (e) {

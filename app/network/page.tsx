@@ -88,6 +88,7 @@ export default function NetworkPage() {
   const [reorgPage, setReorgPage] = useState(1);
 
   useEffect(() => {
+    if (network === 'mainnet') return;
     let cancelled = false;
     const load = async () => {
       try {
@@ -100,14 +101,14 @@ export default function NetworkPage() {
     load();
     const t = setInterval(load, 30_000);
     return () => { cancelled = true; clearInterval(t); };
-  }, []);
+  }, [network]);
 
   if (network === 'mainnet') {
     return (
       <>
         <HexBg />
         <div style={{ position: 'relative', zIndex: 1, minHeight: '100vh' }}>
-          <SiteHeader network={network} onNetworkChange={setNetwork} />
+          <SiteHeader network={network} onNetworkChange={setNetwork} liveState="unavailable" />
           <main className="site-main">
             <TabNav />
             <MainnetSoonCard
@@ -124,7 +125,7 @@ export default function NetworkPage() {
     <>
       <HexBg />
       <div style={{ position: 'relative', zIndex: 1, minHeight: '100vh' }}>
-        <SiteHeader network={network} onNetworkChange={setNetwork} />
+        <SiteHeader network={network} onNetworkChange={setNetwork} liveState={err ? 'offline' : d ? 'live' : 'loading'} />
         <main className="site-main">
         <TabNav />
 

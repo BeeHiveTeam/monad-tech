@@ -9,6 +9,7 @@ import Pagination from '@/components/Pagination';
 import { NETWORKS } from '@/lib/networks';
 import { useNetwork } from '@/lib/useNetwork';
 import { computeValidatorScore } from '@/lib/validatorMetrics';
+import { validatorLiveState } from '@/lib/validatorLiveState';
 
 type Health = 'active' | 'slow' | 'missing' | 'unknown';
 type ViewMode = 'operator' | 'delegator';
@@ -37,6 +38,7 @@ interface Validator {
 }
 
 interface ValidatorsData {
+  source?: 'registry-only' | 'ws-ring' | 'rpc-sample';
   sampleSize: number;
   totalValidators: number;
   activeValidators?: number;
@@ -62,7 +64,6 @@ const HEALTH_STYLE: Record<Health, { bg: string; fg: string; label: string }> = 
 };
 
 const POLL_INTERVAL = 30_000;
-const POLL_INTERVAL_BUILDING = 15_000;
 
 const COL_KEYS = [
   'select', 'num', 'moniker', 'address', 'stake', 'commission', 'apr', 'pick', 'score',
@@ -293,7 +294,7 @@ function ValidatorsPageInner() {
       if (generation !== requestGeneration.current) return;
       if (json.error) throw new Error(json.error);
       setData(json);
-      setLastUpdate(new Date(json.dataAsOf ?? json.updatedAt ?? 0));
+      setLastUpdate(json.building ? null : new Date(json.dataAsOf ?? json.updatedAt));
       setError(null);
       setFailCount(0);
     } catch (e) {
@@ -315,6 +316,9 @@ function ValidatorsPageInner() {
   useEffect(() => {
     setLoading(true);
     setData(null);
+    setError(null);
+    setLastUpdate(null);
+    setFailCount(0);
     fetchData();
     if (timerRef.current) clearInterval(timerRef.current);
     timerRef.current = setInterval(fetchData, POLL_INTERVAL);
@@ -398,11 +402,7 @@ function ValidatorsPageInner() {
 
   const explorer = NETWORKS[network].explorer;
   // Tolerant of single transient failures — same pattern as home page.
-  const timeSinceUpdate = lastUpdate ? Date.now() - lastUpdate.getTime() : Infinity;
-  const liveState: 'live' | 'loading' | 'offline' =
-    !data && loading ? 'loading' :
-    failCount >= 3 || data?.stale || timeSinceUpdate > 60_000 ? 'offline' :
-    'live';
+  const liveState = validatorLiveState(data, loading, failCount);
 
   const RIGHT_ALIGN: SortKey[] = ['score', 'uptime', 'blocks', 'share', 'txs', 'stake', 'commission', 'age', 'apr'];
   const thStyle = (key: SortKey): React.CSSProperties => ({
@@ -433,7 +433,7 @@ function ValidatorsPageInner() {
             <Link href={`/validators/registry?network=${network}`} style={{ color: 'var(--gold)', fontSize: 13 }}>MonadInfra registry →</Link>
             {data && !data.building && (
               <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>
-                Sampled last {data.sampleSize.toLocaleString('en-US')} blocks · {data.totalValidators} validators
+                {data.source === 'registry-only' ? 'On-chain registry' : `Sampled last ${data.sampleSize.toLocaleString('en-US')} blocks`} · {data.totalValidators} validators
               </span>
             )}
             {data?.stale && data.ageSeconds !== undefined && (
@@ -687,7 +687,7 @@ function ValidatorsPageInner() {
               <div style={{ padding: '60px 0', textAlign: 'center', color: 'var(--text-muted)', fontSize: 13 }}>
                 {data?.message ?? 'Collecting validator data…'}
                 <div style={{ marginTop: 10, fontSize: 11, color: 'rgba(138,136,112,0.6)' }}>
-                  Auto-refresh every {POLL_INTERVAL_BUILDING / 1000}s until ready
+                  Auto-refresh every {POLL_INTERVAL / 1000}s until ready
                 </div>
               </div>
             ) : !data || processed.length === 0 ? (

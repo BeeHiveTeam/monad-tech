@@ -6,7 +6,7 @@ import { NetworkId } from '@/lib/networks';
 interface Block {
   number: number;
   timestamp: number;
-  txCount: number;
+  txCount: number | null;
   gasUsed: number;
   gasLimit: number;
   miner: string;
@@ -77,7 +77,7 @@ export default function BlocksTable({ blocks }: Props) {
                 </time>
               </td>
               <td style={{ textAlign: 'right', fontFamily: 'DM Mono, monospace', fontSize: 13, ...nowrap }}>
-                {b.txCount}
+                {b.txCount ?? '—'}
               </td>
               <td style={nowrap}>{gasBar(b.gasUsed, b.gasLimit)}</td>
               <td style={{ fontFamily: 'DM Mono, monospace', fontSize: 12, ...nowrap }}>
