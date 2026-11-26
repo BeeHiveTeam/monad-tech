@@ -383,7 +383,7 @@ export default function Home() {
                 }}>
                   Latest Transactions ({txs.length})
                 </h2>
-                <TxSearch />
+                <TxSearch network={network} />
               </div>
               {loading && txs.length === 0 ? (
                 <div style={{ padding: '40px 0', textAlign: 'center', color: 'var(--text-muted)', fontSize: 13 }}>

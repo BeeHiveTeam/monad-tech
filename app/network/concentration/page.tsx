@@ -105,7 +105,7 @@ export default function ConcentrationPage() {
 
           {/* Breadcrumb */}
           <div style={{ marginBottom: 16, fontSize: 12, color: 'var(--text-muted)' }}>
-            <Link href="/network" style={{ color: 'var(--gold-dim)', textDecoration: 'none' }}>
+            <Link href={`/network?network=${network}`} style={{ color: 'var(--gold-dim)', textDecoration: 'none' }}>
               ← Network Health
             </Link>
             {' / '}
@@ -245,7 +245,7 @@ export default function ConcentrationPage() {
                       {data.multiIdOperators.map(op => (
                         <tr key={op.authAddress} style={{ borderTop: '1px solid var(--border)' }}>
                           <td style={{ padding: '8px 12px' }}>
-                            <Link href={`/validators/${op.authAddress}`} style={{ color: 'var(--gold)', textDecoration: 'none' }}>
+                            <Link href={`/validators/${op.authAddress}?network=${network}`} style={{ color: 'var(--gold)', textDecoration: 'none' }}>
                               {op.moniker || shortAddr(op.authAddress)}
                             </Link>
                           </td>
@@ -284,7 +284,7 @@ export default function ConcentrationPage() {
                       <tr key={op.authAddress} style={{ borderTop: '1px solid var(--border)' }}>
                         <td style={{ padding: '8px 12px', textAlign: 'right', fontFamily: 'DM Mono, monospace', color: 'var(--text-muted)' }}>{i + 1}</td>
                         <td style={{ padding: '8px 12px' }}>
-                          <Link href={`/validators/${op.authAddress}`} style={{ color: 'var(--gold)', textDecoration: 'none' }}>
+                          <Link href={`/validators/${op.authAddress}?network=${network}`} style={{ color: 'var(--gold)', textDecoration: 'none' }}>
                             {op.moniker || shortAddr(op.authAddress)}
                           </Link>
                         </td>

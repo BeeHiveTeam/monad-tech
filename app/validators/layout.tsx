@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Monad Validators — Health Score & Stake Distribution",
     description:
-      "316+ Monad validators ranked by composite health score. Live uptime, " +
+      "Monad validator analytics, including testnet health scores, participation, " +
       "stake, commission. Filterable by registered-only.",
     url: "https://monad-tech.com/validators",
     type: "website",
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Monad Validators — Health & Stake",
-    description: "316+ validators with health scoring, live uptime, stake & commission.",
+    description: "Explore Monad validator stake and commission, with additional testnet participation metrics.",
   },
 };
 

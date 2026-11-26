@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { useParams } from 'next/navigation';
+import { useParams, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import HexBg from '@/components/HexBg';
 import SiteHeader from '@/components/SiteHeader';
@@ -100,7 +100,7 @@ function fmtTime(ts: number | null) {
 }
 
 export default function TxPage() {
-  const [network, setNetwork] = useNetwork();
+  const [network, setNetwork] = useNetwork(useSearchParams().get('network'));
   const params = useParams();
   const hash = (params?.hash as string) ?? '';
 
@@ -321,7 +321,7 @@ export default function TxPage() {
             )}
 
             <div style={{ textAlign: 'center', marginTop: 24 }}>
-              <Link href="/" style={{
+              <Link href={`/?network=${network}`} style={{
                 color: 'var(--text-muted)', fontSize: 11,
                 letterSpacing: '0.08em', textDecoration: 'none',
               }}>

@@ -91,7 +91,7 @@ export default function DelegatorsPanel({ address }: { address: string }) {
                     <td style={{ ...td, color: 'var(--text-muted)' }}>{i + 1}</td>
                     <td style={td}>
                       <a
-                        href={`/address/${d.address}`}
+                        href={`/address/${d.address}?network=testnet`}
                         style={{ fontFamily: 'DM Mono, monospace', fontSize: 11, color: 'var(--gold)', textDecoration: 'none' }}
                       >
                         {shortAddr(d.address)}

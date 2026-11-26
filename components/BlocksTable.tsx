@@ -40,7 +40,7 @@ function gasBar(used: number, limit: number) {
 
 const nowrap: React.CSSProperties = { whiteSpace: 'nowrap' };
 
-export default function BlocksTable({ blocks }: Props) {
+export default function BlocksTable({ blocks, network }: Props) {
   const [nowSec, setNowSec] = useState<number | null>(null);
   useEffect(() => {
     const tick = () => setNowSec(Math.floor(Date.now() / 1000));
@@ -65,7 +65,7 @@ export default function BlocksTable({ blocks }: Props) {
             <tr key={b.number}>
               <td style={nowrap}>
                 <Link
-                  href={`/block/${b.number}`}
+                  href={`/block/${b.number}?network=${network}`}
                   style={{ color: 'var(--gold)', fontFamily: 'DM Mono, monospace', fontSize: 13, textDecoration: 'none' }}
                 >
                   #{fmtNum(b.number)}
@@ -82,7 +82,7 @@ export default function BlocksTable({ blocks }: Props) {
               <td style={nowrap}>{gasBar(b.gasUsed, b.gasLimit)}</td>
               <td style={{ fontFamily: 'DM Mono, monospace', fontSize: 12, ...nowrap }}>
                 <Link
-                  href={`/validators/${b.miner}`}
+                  href={`/validators/${b.miner}?network=${network}`}
                   style={{ color: 'var(--gold-dim)', textDecoration: 'none' }}
                   title={b.miner}
                 >

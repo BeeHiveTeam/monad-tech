@@ -1,6 +1,6 @@
 'use client';
 import { useState, useEffect } from 'react';
-import { useParams } from 'next/navigation';
+import { useParams, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import HexBg from '@/components/HexBg';
 import SiteHeader from '@/components/SiteHeader';
@@ -118,7 +118,7 @@ function Field({ label, value, mono, link }: {
 export default function ValidatorDetailPage() {
   const params = useParams();
   const address = (params?.address as string ?? '').toLowerCase();
-  const [network, setNetwork] = useNetwork();
+  const [network, setNetwork] = useNetwork(useSearchParams().get('network'));
   const [data, setData] = useState<ValidatorDetail | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -160,7 +160,7 @@ export default function ValidatorDetailPage() {
           {data?.stale && <div role="status" style={{ color: '#E8A020', fontSize: 12, marginBottom: 12 }}>Showing an older snapshot. Current performance is unavailable until the source recovers.</div>}
           {/* Breadcrumb */}
           <div style={{ marginBottom: 16, fontSize: 12, color: 'var(--text-muted)' }}>
-            <Link href="/validators" style={{ color: 'var(--gold-dim)', textDecoration: 'none' }}>
+            <Link href={`/validators?network=${network}`} style={{ color: 'var(--gold-dim)', textDecoration: 'none' }}>
               ← Validators
             </Link>
             <Link href={`/validators/registry?network=${network}&q=${encodeURIComponent(address)}`} style={{ marginLeft: 16, color: 'var(--gold)' }}>MonadInfra records →</Link>
@@ -218,7 +218,7 @@ export default function ValidatorDetailPage() {
                         Also on MonadScan ↗
                       </a>
                       <Link
-                        href={`/validators/${data.address}/audit`}
+                        href={`/validators/${data.address}/audit?network=${network}`}
                         style={{
                           fontSize: 11, color: 'var(--gold)', textDecoration: 'none',
                           padding: '3px 10px', border: '1px solid var(--gold-dim)',
@@ -328,7 +328,7 @@ export default function ValidatorDetailPage() {
                             <tr key={b.number}>
                               <td style={{ fontFamily: 'DM Mono, monospace', fontSize: 12 }}>
                                 <Link
-                                  href={`/block/${b.number}`}
+                                  href={`/block/${b.number}?network=${network}`}
                                   style={{ color: 'var(--gold-dim)', textDecoration: 'none' }}
                                 >
                                   #{b.number.toLocaleString('en-US')}
@@ -349,12 +349,12 @@ export default function ValidatorDetailPage() {
                 </div>
               </div>
               {/* Delegation activity — staking-precompile transactions targeting this address */}
-              <DelegatorsPanel address={data.address} />
+              {network === 'testnet' && <DelegatorsPanel address={data.address} />}
             </>
           ) : null}
 
           <div style={{ textAlign: 'center', marginTop: 40, paddingBottom: 32, color: 'var(--text-muted)', fontSize: 11, letterSpacing: '0.06em' }}>
-            <Link href="/validators" style={{ color: 'var(--gold-dim)', textDecoration: 'none' }}>BeeHive</Link>
+            <Link href={`/validators?network=${network}`} style={{ color: 'var(--gold-dim)', textDecoration: 'none' }}>BeeHive</Link>
             {' '}·{' '}Monad Network Monitor
           </div>
         </main>

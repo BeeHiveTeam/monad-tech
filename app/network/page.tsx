@@ -254,7 +254,7 @@ export default function NetworkPage() {
                           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'baseline' }}>
                             <span style={{ color: 'var(--text-muted)' }}>{fmtTime(r.ts)}</span>
                             <a
-                              href={`/block/${r.blockNumber}`}
+                              href={`/block/${r.blockNumber}?network=${network}`}
                               style={{ color: '#E05252', textDecoration: 'none', fontWeight: 500 }}
                             >
                               block {r.blockNumber.toLocaleString()}
@@ -272,7 +272,7 @@ export default function NetworkPage() {
                           {r.newMiner && (
                             <div style={{ marginTop: 2, color: 'var(--text-muted)', fontSize: 10 }}>
                               replacement miner:{' '}
-                              <a href={`/address/${r.newMiner}`} style={{ color: 'var(--gold-dim)', textDecoration: 'none' }}>
+                              <a href={`/address/${r.newMiner}?network=${network}`} style={{ color: 'var(--gold-dim)', textDecoration: 'none' }}>
                                 {r.newMiner.slice(0, 14)}…{r.newMiner.slice(-6)}
                               </a>
                             </div>
@@ -322,12 +322,12 @@ export default function NetworkPage() {
                       </span>
                       <span className="col-moniker" style={{ color: 'var(--text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minWidth: 0 }}>
                         {e.moniker ? (
-                          <a href={`/validators/${e.address}`}
+                          <a href={`/validators/${e.address}?network=${network}`}
                              style={{ color: 'var(--text)', textDecoration: 'none' }}>
                             {e.moniker}
                           </a>
                         ) : (
-                          <a href={`/address/${e.address}`}
+                          <a href={`/address/${e.address}?network=${network}`}
                              style={{ color: 'var(--text-muted)', fontFamily: 'DM Mono, monospace', fontSize: 11, textDecoration: 'none' }}
                              title={e.address}>
                             {e.address.slice(0, 10) + '…' + e.address.slice(-4)}

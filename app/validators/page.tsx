@@ -186,14 +186,20 @@ function ValidatorsPageInner() {
     router.push(qs ? `/validators?${qs}` : '/validators');
   }, [router, searchParams]);
 
-  const [network, setNetwork] = useNetwork();
+  const [network, setNetwork] = useNetwork(searchParams.get('network'));
   const [data, setData] = useState<ValidatorsData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [lastUpdate, setLastUpdate] = useState<Date | null>(null);
   // Consecutive-failure counter for live-state tolerance (see page.tsx comment).
   const [failCount, setFailCount] = useState(0);
-  const [search, setSearch] = useState('');
+  const search = searchParams.get('search') ?? '';
+  const setSearch = (value: string) => {
+    const url = new URL(window.location.href);
+    if (value) url.searchParams.set('search', value);
+    else url.searchParams.delete('search');
+    window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+  };
   const [sortKey, setSortKey] = useState<SortKey>(view === 'delegator' ? 'pick' : 'score');
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
   const [widths, setWidths] = useState<Record<ColKey, number>>(DEFAULT_WIDTHS);
@@ -230,13 +236,13 @@ function ValidatorsPageInner() {
 
   const goToCompare = useCallback(() => {
     if (selectedForCompare.length === 0) {
-      router.push('/validators/compare');
+      router.push(`/validators/compare?network=${network}`);
       return;
     }
-    const params = new URLSearchParams();
+    const params = new URLSearchParams({ network });
     for (const a of selectedForCompare) params.append('addr', a);
     router.push(`/validators/compare?${params.toString()}`);
-  }, [selectedForCompare, router]);
+  }, [selectedForCompare, router, network]);
   const PAGE_SIZE = 20;
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const requestGeneration = useRef(0);
@@ -753,7 +759,7 @@ function ValidatorsPageInner() {
                           <div style={{ minWidth: 0 }}>
                             <div style={{ color: 'var(--text-muted)', fontSize: 11, marginBottom: 4 }}>#{(page - 1) * PAGE_SIZE + index + 1}</div>
                             <h2 id={`mobile-validator-${v.address}`} style={{ margin: 0, fontSize: 15, fontWeight: 500, lineHeight: 1.5, overflowWrap: 'anywhere' }}>
-                              <Link href={`/validators/${v.address}`} style={{ color: 'var(--gold)', textDecoration: 'none' }}>{name}</Link>
+                              <Link href={`/validators/${v.address}?network=${network}`} style={{ color: 'var(--gold)', textDecoration: 'none' }}>{name}</Link>
                             </h2>
                             <div style={{ color: 'var(--text-muted)', fontSize: 12, fontFamily: 'DM Mono, monospace', marginTop: 3 }}>{shortAddr(v.address)}</div>
                           </div>
@@ -781,8 +787,8 @@ function ValidatorsPageInner() {
                           </dl>
                         </details>
                         <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', borderTop: '1px solid var(--border)' }}>
-                          <Link href={`/validators/${v.address}`} style={{ color: 'var(--gold)', fontSize: 12, padding: '12px 0', textDecoration: 'none', minHeight: 44 }}>Validator details →</Link>
-                          <Link href={`/validators/${v.address}/audit`} style={{ color: 'var(--text-muted)', fontSize: 12, padding: '12px 0', textDecoration: 'none', minHeight: 44 }}>Audit trail →</Link>
+                          <Link href={`/validators/${v.address}?network=${network}`} style={{ color: 'var(--gold)', fontSize: 12, padding: '12px 0', textDecoration: 'none', minHeight: 44 }}>Validator details →</Link>
+                          <Link href={`/validators/${v.address}/audit?network=${network}`} style={{ color: 'var(--text-muted)', fontSize: 12, padding: '12px 0', textDecoration: 'none', minHeight: 44 }}>Audit trail →</Link>
                         </div>
                       </article>
                     );
@@ -892,7 +898,7 @@ function ValidatorsPageInner() {
                       const selectionFull = selectedForCompare.length >= 5 && !isSelected;
                       return (
                         <tr key={v.address}
-                          onClick={() => router.push(`/validators/${v.address}`)}
+                          onClick={() => router.push(`/validators/${v.address}?network=${network}`)}
                           style={{
                             cursor: 'pointer',
                             background: isSelected ? 'rgba(201,168,76,0.12)' : '',
@@ -945,7 +951,7 @@ function ValidatorsPageInner() {
                           </td>
                           <td style={{ whiteSpace: 'nowrap' }}>
                             <Link
-                              href={`/validators/${v.address}`}
+                              href={`/validators/${v.address}?network=${network}`}
                               onClick={e => e.stopPropagation()}
                               style={{ color: 'var(--text)', fontFamily: 'DM Mono, monospace', fontSize: 12, textDecoration: 'none' }}
                             >
@@ -953,7 +959,7 @@ function ValidatorsPageInner() {
                             </Link>
                             {' '}
                             <Link
-                              href={`/validators/${v.address}/audit`}
+                              href={`/validators/${v.address}/audit?network=${network}`}
                               onClick={e => e.stopPropagation()}
                               style={{ color: 'var(--gold-dim)', fontSize: 10, textDecoration: 'none', marginLeft: 6, opacity: 0.7 }}
                               title="On-chain reward receipts"

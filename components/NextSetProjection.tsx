@@ -149,12 +149,14 @@ export default function NextSetProjection({ network }: { network: string }) {
       {/* Joining / Leaving side-by-side */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(320px, 100%), 1fr))', gap: 16, marginBottom: 16 }}>
         <ValidatorList
+          network={network}
           title="JOINING NEXT ROTATION"
           color="#4CAF6E"
           empty="No validators projected to join."
           rows={data.joining}
         />
         <ValidatorList
+          network={network}
           title="LEAVING NEXT ROTATION"
           color="#E05252"
           empty="No validators projected to drop out."
@@ -184,7 +186,7 @@ export default function NextSetProjection({ network }: { network: string }) {
               {data.movers.map(r => (
                 <tr key={r.validatorId} style={{ borderTop: '1px solid var(--border)' }}>
                   <td style={{ padding: '8px 12px' }}>
-                    <Link href={`/validators/${r.authAddress}`} style={{ color: 'var(--gold)', textDecoration: 'none' }}>
+                    <Link href={`/validators/${r.authAddress}?network=${network}`} style={{ color: 'var(--gold)', textDecoration: 'none' }}>
                       {r.moniker || shortAddr(r.authAddress)}
                     </Link>
                     <span style={{ marginLeft: 6, color: 'var(--text-muted)', fontSize: 10, fontFamily: 'DM Mono, monospace' }}>#{r.validatorId}</span>
@@ -213,7 +215,7 @@ function Tile({ label, value, color }: { label: string; value: string; color: st
   );
 }
 
-function ValidatorList({ title, color, empty, rows }: { title: string; color: string; empty: string; rows: SetMember[] }) {
+function ValidatorList({ title, color, empty, rows, network }: { network: string; title: string; color: string; empty: string; rows: SetMember[] }) {
   return (
     <div style={{ border: '1px solid var(--border)', borderRadius: 4, overflow: 'hidden' }}>
       <div style={{ padding: '10px 14px', borderBottom: '1px solid var(--border)', background: `${color}10` }}>
@@ -230,7 +232,7 @@ function ValidatorList({ title, color, empty, rows }: { title: string; color: st
           {rows.map(r => (
             <div key={r.validatorId} style={{ padding: '8px 14px', borderTop: '1px solid var(--border)', fontSize: 11, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
               <div style={{ minWidth: 0, flex: 1 }}>
-                <Link href={`/validators/${r.authAddress}`} style={{ color: 'var(--gold)', textDecoration: 'none', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', display: 'block' }}>
+                <Link href={`/validators/${r.authAddress}?network=${network}`} style={{ color: 'var(--gold)', textDecoration: 'none', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', display: 'block' }}>
                   {r.moniker || shortAddr(r.authAddress)}
                 </Link>
                 <div style={{ fontFamily: 'DM Mono, monospace', fontSize: 10, color: 'var(--text-muted)' }}>

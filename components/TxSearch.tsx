@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import type { NetworkId } from '@/lib/networks';
 import { useRouter } from 'next/navigation';
 
 // Accepts either a tx hash (0x + 64 hex) or a block number (pure digits).
@@ -8,7 +9,7 @@ import { useRouter } from 'next/navigation';
 const HASH_RE  = /^0x[0-9a-fA-F]{64}$/;
 const BLOCK_RE = /^\d+$/;
 
-export default function TxSearch() {
+export default function TxSearch({ network }: { network: NetworkId }) {
   const router = useRouter();
   const [q, setQ] = useState('');
   const [err, setErr] = useState<string | null>(null);
@@ -21,7 +22,7 @@ export default function TxSearch() {
     setErr(null);
     if (HASH_RE.test(s)) {
       setBusy(true);
-      router.push(`/tx/${s.toLowerCase()}`);
+      router.push(`/tx/${s.toLowerCase()}?network=${network}`);
       return;
     }
     if (BLOCK_RE.test(s)) {

@@ -27,7 +27,7 @@ function fmtNum(n: number) {
   return n.toLocaleString('en-US');
 }
 
-export default function TxTable({ transactions }: Props) {
+export default function TxTable({ transactions, network }: Props) {
   return (
     <div style={{ overflowX: 'auto' }}>
       <table style={{ minWidth: 820 }}>
@@ -46,7 +46,7 @@ export default function TxTable({ transactions }: Props) {
             <tr key={tx.hash}>
               <td style={nowrap}>
                 <Link
-                  href={`/tx/${tx.hash}`}
+                  href={`/tx/${tx.hash}?network=${network}`}
                   style={{ color: 'var(--gold)', fontFamily: 'DM Mono, monospace', fontSize: 12, textDecoration: 'none' }}
                 >
                   {short(tx.hash, 10)}

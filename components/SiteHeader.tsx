@@ -32,7 +32,7 @@ export default function SiteHeader({ network, onNetworkChange, liveState = 'live
       borderBottom: '1px solid var(--border)',
       flexWrap: 'wrap', gap: 12,
     }}>
-      <Link href="/" className="site-logo" aria-label="Monad Tech home" style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 14 }}>
+      <Link href={`/?network=${network}`} className="site-logo" aria-label="Monad Tech home" style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 14 }}>
         <svg className="site-logo-svg" width="36" height="36" viewBox="0 0 100 100" role="img" aria-label="Monad Tech logo">
           <title>Monad Tech</title>
           <rect width="100" height="100" fill="#090907" />

@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { useParams } from 'next/navigation';
+import { useParams, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import HexBg from '@/components/HexBg';
 import SiteHeader from '@/components/SiteHeader';
@@ -56,7 +56,7 @@ function copy(text: string) {
 export default function AddressPage() {
   const params = useParams();
   const address = ((params?.address as string) ?? '').toLowerCase();
-  const [network, setNetwork] = useNetwork();
+  const [network, setNetwork] = useNetwork(useSearchParams().get('network'));
   const [data, setData] = useState<AddressData | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -79,7 +79,7 @@ export default function AddressPage() {
           <TabNav />
 
           <div style={{ marginBottom: 16, fontSize: 12, color: 'var(--text-muted)' }}>
-            <Link href="/" style={{ color: 'var(--gold-dim)', textDecoration: 'none' }}>← Home</Link>
+            <Link href={`/?network=${network}`} style={{ color: 'var(--gold-dim)', textDecoration: 'none' }}>← Home</Link>
           </div>
 
           {loading ? (
@@ -110,7 +110,7 @@ export default function AddressPage() {
                       )}
                     </div>
                     <Link
-                      href={`/validators/${data.address}`}
+                      href={`/validators/${data.address}?network=${network}`}
                       style={{
                         padding: '6px 14px', borderRadius: 4,
                         border: '1px solid var(--gold)', color: 'var(--gold)',
@@ -193,7 +193,7 @@ export default function AddressPage() {
                         {data.minedBlocks.map(b => (
                           <tr key={b.number}>
                             <td style={{ fontFamily: 'DM Mono, monospace', fontSize: 12, padding: '4px 0' }}>
-                              <Link href={`/block/${b.number}`} style={{ color: 'var(--gold-dim)', textDecoration: 'none' }}>
+                              <Link href={`/block/${b.number}?network=${network}`} style={{ color: 'var(--gold-dim)', textDecoration: 'none' }}>
                                 #{b.number.toLocaleString('en-US')}
                               </Link>
                             </td>
@@ -242,13 +242,13 @@ export default function AddressPage() {
                                 </span>
                               </td>
                               <td style={{ fontFamily: 'DM Mono, monospace', fontSize: 12 }}>
-                                <Link href={`/tx/${tx.hash}`} style={{ color: 'var(--gold-dim)', textDecoration: 'none' }}>
+                                <Link href={`/tx/${tx.hash}?network=${network}`} style={{ color: 'var(--gold-dim)', textDecoration: 'none' }}>
                                   {shorten(tx.hash)}
                                 </Link>
                               </td>
                               <td style={{ fontFamily: 'DM Mono, monospace', fontSize: 12 }}>
                                 {counterparty ? (
-                                  <Link href={`/address/${counterparty}`} style={{ color: 'var(--text-muted)', textDecoration: 'none' }}>
+                                  <Link href={`/address/${counterparty}?network=${network}`} style={{ color: 'var(--text-muted)', textDecoration: 'none' }}>
                                     {shorten(counterparty)}
                                   </Link>
                                 ) : <span style={{ color: 'rgba(138,136,112,0.45)', fontStyle: 'italic' }}>—</span>}
@@ -257,7 +257,7 @@ export default function AddressPage() {
                                 {parseFloat(tx.valueMon) > 0 ? `${parseFloat(tx.valueMon).toFixed(4)} MON` : '—'}
                               </td>
                               <td style={{ textAlign: 'right', fontFamily: 'DM Mono, monospace', fontSize: 12 }}>
-                                <Link href={`/block/${tx.blockNumber}`} style={{ color: 'var(--gold-dim)', textDecoration: 'none' }}>
+                                <Link href={`/block/${tx.blockNumber}?network=${network}`} style={{ color: 'var(--gold-dim)', textDecoration: 'none' }}>
                                   #{tx.blockNumber.toLocaleString('en-US')}
                                 </Link>
                               </td>
@@ -284,7 +284,7 @@ export default function AddressPage() {
           ) : null}
 
           <div style={{ textAlign: 'center', marginTop: 40, paddingBottom: 32, color: 'var(--text-muted)', fontSize: 11, letterSpacing: '0.06em' }}>
-            <Link href="/" style={{ color: 'var(--gold-dim)', textDecoration: 'none' }}>BeeHive</Link>
+            <Link href={`/?network=${network}`} style={{ color: 'var(--gold-dim)', textDecoration: 'none' }}>BeeHive</Link>
             {' '}·{' '}Monad Network Monitor
           </div>
         </main>

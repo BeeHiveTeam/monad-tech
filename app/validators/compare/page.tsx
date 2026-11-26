@@ -78,7 +78,7 @@ export default function CompareValidatorsPage() {
 function CompareInner() {
   const searchParams = useSearchParams();
   const router = useRouter();
-  const [network, setNetwork] = useNetwork();
+  const [network, setNetwork] = useNetwork(searchParams.get('network'));
   const initialAddrs = useMemo(() => searchParams.getAll('addr').slice(0, 5), [searchParams]);
 
   const [data, setData] = useState<ApiResponse | null>(null);
@@ -134,7 +134,7 @@ function CompareInner() {
   }, [data, searchInput, selected, searchFocused]);
 
   const updateUrl = (addrs: string[]) => {
-    const params = new URLSearchParams();
+    const params = new URLSearchParams({ network });
     for (const a of addrs) params.append('addr', a);
     router.replace(`/validators/compare${params.toString() ? '?' + params.toString() : ''}`);
   };
@@ -307,7 +307,7 @@ function CompareInner() {
             </p>
             <p style={{ margin: 0, fontSize: 12 }}>
               Tip: on the{' '}
-              <a href="/validators" style={{ color: 'var(--gold)' }}>Validators</a>{' '}
+              <a href={`/validators?network=${network}`} style={{ color: 'var(--gold)' }}>Validators</a>{' '}
               page you can tick checkboxes on multiple rows and click <strong>⇄ COMPARE</strong> to load them all here at once.
             </p>
           </div>

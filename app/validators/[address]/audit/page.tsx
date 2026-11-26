@@ -1,6 +1,6 @@
 'use client';
 import { useState, useEffect } from 'react';
-import { useParams } from 'next/navigation';
+import { useParams, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import HexBg from '@/components/HexBg';
 import SiteHeader from '@/components/SiteHeader';
@@ -53,7 +53,7 @@ function formatBigMon(s: string | null): string {
 export default function ValidatorAuditPage() {
   const params = useParams();
   const address = (params?.address as string ?? '').toLowerCase();
-  const [network, setNetwork] = useNetwork();
+  const [network, setNetwork] = useNetwork(useSearchParams().get('network'));
   const [data, setData] = useState<AuditResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [windowBlocks, setWindowBlocks] = useState(100_000);
@@ -84,11 +84,11 @@ export default function ValidatorAuditPage() {
 
           {/* Breadcrumb */}
           <div style={{ marginBottom: 16, fontSize: 12, color: 'var(--text-muted)' }}>
-            <Link href="/validators" style={{ color: 'var(--gold-dim)', textDecoration: 'none' }}>
+            <Link href={`/validators?network=${network}`} style={{ color: 'var(--gold-dim)', textDecoration: 'none' }}>
               ← Validators
             </Link>
             {' / '}
-            <Link href={`/validators/${address}`} style={{ color: 'var(--gold-dim)', textDecoration: 'none' }}>
+            <Link href={`/validators/${address}?network=${network}`} style={{ color: 'var(--gold-dim)', textDecoration: 'none' }}>
               {data?.moniker || address.slice(0, 10) + '…'}
             </Link>
             {' / '}
@@ -232,7 +232,7 @@ export default function ValidatorAuditPage() {
                         <tr key={`${r.blockNumber}-${idx}`} style={{ borderTop: '1px solid var(--border)' }}>
                           <td style={{ padding: '8px 16px', fontFamily: 'DM Mono, monospace' }}>
                             {/* Internal block route — audit-pass R15 (was external monadscan). */}
-                            <Link href={`/block/${r.blockNumber}`}
+                            <Link href={`/block/${r.blockNumber}?network=${network}`}
                               style={{ color: 'var(--gold)', textDecoration: 'none' }}>
                               {r.blockNumber.toLocaleString()}
                             </Link>

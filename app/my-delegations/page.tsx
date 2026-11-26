@@ -268,7 +268,7 @@ export default function MyDelegationsPage() {
                         return (
                           <tr key={p.validatorId} style={{ borderTop: '1px solid var(--border)' }}>
                             <td style={{ padding: '8px 12px' }}>
-                              <Link href={`/validators/${p.authAddress}`} style={{ color: 'var(--gold)', textDecoration: 'none' }}>
+                              <Link href={`/validators/${p.authAddress}?network=${network}`} style={{ color: 'var(--gold)', textDecoration: 'none' }}>
                                 {p.moniker || `${p.authAddress.slice(0, 8)}…${p.authAddress.slice(-4)}`}
                               </Link>
                             </td>
@@ -295,8 +295,8 @@ export default function MyDelegationsPage() {
 
               <div className="card" style={{ padding: '14px 18px', marginTop: 16, fontSize: 11, color: 'var(--text-muted)', lineHeight: 1.6 }}>
                 Stake values are read live from the Monad staking precompile (`getDelegator(validatorId, address)`). No reward-claim history here yet — coming in a later release.
-                See <Link href="/delegate" style={{ color: 'var(--gold-dim)' }}>Delegate</Link> for picking a new validator,
-                or <Link href={`/validators/${visibleData.address}`} style={{ color: 'var(--gold-dim)' }}>your wallet&apos;s validator page</Link> if this address is also an operator auth.
+                See <Link href={`/validators?view=delegator&network=${network}`} style={{ color: 'var(--gold-dim)' }}>Delegate</Link> for picking a new validator,
+                or <Link href={`/validators/${visibleData.address}?network=${network}`} style={{ color: 'var(--gold-dim)' }}>your wallet&apos;s validator page</Link> if this address is also an operator auth.
               </div>
             </>
           )}

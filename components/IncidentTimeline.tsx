@@ -314,7 +314,7 @@ export default function IncidentTimeline({ onStatusChange }: {
                         }}>
                           {i.blockNumber && (
                             <Link
-                              href={`/block/${i.blockNumber}`}
+                              href={`/block/${i.blockNumber}?network=testnet`}
                               style={{ color: 'var(--gold-dim)', textDecoration: 'none' }}
                             >
                               block: {i.blockNumber}
@@ -328,8 +328,8 @@ export default function IncidentTimeline({ onStatusChange }: {
                               <Link
                                 href={
                                   ['validator_added','validator_removed','stake_decrease','vote_delay_high'].includes(i.type)
-                                    ? `/validators/${i.address}`
-                                    : `/address/${i.address}`
+                                    ? `/validators/${i.address}?network=testnet`
+                                    : `/address/${i.address}?network=testnet`
                                 }
                                 style={{ color: 'var(--gold-dim)', textDecoration: 'none' }}
                                 title={i.address}

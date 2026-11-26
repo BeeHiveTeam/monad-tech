@@ -1,4 +1,5 @@
 'use client';
+import { useNetwork } from '@/lib/useNetwork';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
@@ -29,6 +30,7 @@ const TABS: Tab[] = [
 export default function TabNav() {
   const pathname = usePathname();
   const router = useRouter();
+  const [network] = useNetwork();
   const activeHref = TABS.find(tab => tab.href === '/'
     ? pathname === '/'
     : pathname === tab.href || pathname.startsWith(`${tab.href}/`))?.href ?? '';
@@ -68,7 +70,7 @@ export default function TabNav() {
       <select
         id="mobile-section-select"
         value={activeHref}
-        onChange={event => router.push(event.target.value)}
+        onChange={event => router.push(event.target.value + '?network=' + network)}
         style={{
           width: '100%', minWidth: 0, minHeight: 44, marginTop: 6,
           padding: '10px 12px', border: '1px solid var(--border)', borderRadius: 6,
@@ -131,7 +133,7 @@ export default function TabNav() {
           </div>
         );
         if (tab.disabled) return <div key={tab.href}>{content}</div>;
-        return <Link key={tab.href} href={tab.href} aria-current={isActive ? 'page' : undefined} style={{ textDecoration: 'none' }}>{content}</Link>;
+        return <Link key={tab.href} href={tab.href + '?network=' + network} aria-current={isActive ? 'page' : undefined} style={{ textDecoration: 'none' }}>{content}</Link>;
       })}
     </div>
     {fades.left && (

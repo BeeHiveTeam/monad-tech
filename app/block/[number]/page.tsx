@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { useParams } from 'next/navigation';
+import { useParams, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import HexBg from '@/components/HexBg';
 import SiteHeader from '@/components/SiteHeader';
@@ -97,7 +97,7 @@ function shortAddr(a: string | null, len = 10) {
 const TX_PAGE_SIZE = 15;
 
 export default function BlockPage() {
-  const [network, setNetwork] = useNetwork();
+  const [network, setNetwork] = useNetwork(useSearchParams().get('network'));
   const params = useParams();
   const numberParam = (params?.number as string) ?? '';
 
@@ -142,13 +142,13 @@ export default function BlockPage() {
                 fontSize: 11, fontFamily: 'DM Mono, monospace',
               }}>
                 <Link
-                  href={`/block/${b.number - 1}`}
+                  href={`/block/${b.number - 1}?network=${network}`}
                   style={{ color: 'var(--text-muted)', textDecoration: 'none' }}
                 >
                   ← #{(b.number - 1).toLocaleString('en-US')}
                 </Link>
                 <Link
-                  href={`/block/${b.number + 1}`}
+                  href={`/block/${b.number + 1}?network=${network}`}
                   style={{ color: 'var(--text-muted)', textDecoration: 'none' }}
                 >
                   #{(b.number + 1).toLocaleString('en-US')} →
@@ -182,7 +182,7 @@ export default function BlockPage() {
                   <Copyable value={b.hash} />
                 </KV>
                 <KV label="Parent hash">
-                  <Copyable value={b.parentHash} href={`/block/${b.number - 1}`} />
+                  <Copyable value={b.parentHash} href={`/block/${b.number - 1}?network=${network}`} />
                 </KV>
                 <KV label="Timestamp">
                   {fmtTime(b.timestamp)}
@@ -262,7 +262,7 @@ export default function BlockPage() {
                           <tr key={t.hash}>
                             <td style={{ whiteSpace: 'nowrap' }}>
                               <Link
-                                href={`/tx/${t.hash}`}
+                                href={`/tx/${t.hash}?network=${network}`}
                                 style={{
                                   color: 'var(--gold)', fontFamily: 'DM Mono, monospace',
                                   fontSize: 12, textDecoration: 'none',
@@ -299,7 +299,7 @@ export default function BlockPage() {
               )}
 
               <div style={{ textAlign: 'center', marginTop: 24 }}>
-                <Link href="/" style={{
+                <Link href={`/?network=${network}`} style={{
                   color: 'var(--text-muted)', fontSize: 11,
                   letterSpacing: '0.08em', textDecoration: 'none',
                 }}>

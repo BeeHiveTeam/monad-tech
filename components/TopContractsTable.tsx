@@ -227,7 +227,7 @@ export default function TopContractsTable({ network }: { network: 'testnet' | 'm
                   <td style={{ ...tdStyle, textAlign: 'right', color: 'var(--text-muted)' }}>{r.tx}</td>
                   <td style={tdStyle}>
                     <Link
-                      href={`${internalAddrBase}/${r.address}`}
+                      href={`${internalAddrBase}/${r.address}?network=${network}`}
                       style={{
                         fontSize: 10, color: 'var(--gold-dim)', textDecoration: 'none',
                         fontFamily: 'DM Mono, monospace',

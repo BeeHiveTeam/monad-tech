@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import AnalyticsTracker from "@/components/AnalyticsTracker";
+import { NetworkQuerySync } from '@/lib/useNetwork';
 import Footer from "@/components/Footer";
 import { Suspense } from "react";
 
@@ -191,7 +192,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body>
-        <Suspense fallback={null}><AnalyticsTracker /></Suspense>
+        <Suspense fallback={null}><NetworkQuerySync /><AnalyticsTracker /></Suspense>
         {children}
         <Footer />
         {/* Cloudflare Web Analytics — RUM + Core Web Vitals */}

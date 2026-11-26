@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Suspense, useCallback, useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import HexBg from '@/components/HexBg';
 import SiteHeader from '@/components/SiteHeader';
 import TabNav from '@/components/TabNav';
@@ -84,7 +84,7 @@ function Directory({ network, change, initialQuery }: {network: NetworkId; chang
         liveState={stale ? 'unavailable' : data ? 'live' : 'loading'} lastUpdate={data ? new Date(data.observedAt) : null} />
       <main className="site-main">
         <TabNav />
-        <Link className={styles.back} href="/validators">← Validator analytics</Link>
+        <Link className={styles.back} href={`/validators?network=${network}`}>← Validator analytics</Link>
         <div className={styles.heading}><h1>Validator registry</h1><a href={'https://bucket.monadinfra.com/validator-data/'+network+'.json'}>MonadInfra JSON ↗</a></div>
         <p className={styles.context}>{network === 'mainnet' ? 'Monad Mainnet' : 'Monad Testnet'}{data && <> · Observed <time dateTime={new Date(data.observedAt).toISOString()}>{utc(data.observedAt)}</time></>}</p>
         {stale && <div className={styles.warning} role="status">
@@ -116,14 +116,9 @@ function Directory({ network, change, initialQuery }: {network: NetworkId; chang
 function RegistryPage() {
   const params = useSearchParams();
   const router = useRouter();
-  const [stored, setNetwork] = useNetwork();
-  const requested = params.get('network');
-  const network = requested === 'mainnet' || requested === 'testnet' ? requested : stored;
+  const [network] = useNetwork(params.get('network'));
   const q = params.get('q') ?? '';
-  const change = useCallback((n: NetworkId) => {
-    setNetwork(n);
-    router.replace('/validators/registry?network=' + n, { scroll: false });
-  }, [router, setNetwork]);
+  const change = (n: NetworkId) => router.replace('/validators/registry?network=' + n, { scroll: false });
   return <Directory key={network + ':' + q} network={network} change={change} initialQuery={q} />;
 }
 
