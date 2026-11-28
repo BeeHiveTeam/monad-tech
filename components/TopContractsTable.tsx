@@ -1,5 +1,6 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { useExplorerRecord } from '@/lib/useExplorerRecord';
 import Link from 'next/link';
 
 interface ContractRow {
@@ -66,31 +67,9 @@ export default function TopContractsTable({ network }: { network: 'testnet' | 'm
   const [win, setWin] = useState<Window>('5m');
   const [min, setMin] = useState<number>(WINDOW_DEFAULT_MIN['5m']);
 
-  // Reset min to the new window's default whenever the window changes.
-  useEffect(() => { setMin(WINDOW_DEFAULT_MIN[win]); }, [win]);
-  const [data, setData] = useState<ApiResponse | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [err, setErr] = useState<string | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    setLoading(true);
-    const load = async () => {
-      try {
-        const r = await fetch(
-          `/api/top-contracts?network=${network}&window=${win}&min=${min}&limit=20`,
-          { cache: 'no-store' },
-        );
-        if (!r.ok) throw new Error(`HTTP ${r.status}`);
-        const j = await r.json() as ApiResponse;
-        if (!cancelled) { setData(j); setErr(null); }
-      } catch (e) { if (!cancelled) setErr(String(e)); }
-      finally { if (!cancelled) setLoading(false); }
-    };
-    load();
-    const t = setInterval(load, 60_000);
-    return () => { cancelled = true; clearInterval(t); };
-  }, [win, min, network]);
+  const { data, error: err } = useExplorerRecord<ApiResponse>(
+    `/api/top-contracts?network=${network}&window=${win}&min=${min}&limit=20`, 60_000);
+  const loading = !data && !err;
 
   // Internal /address page — see app/address/[address]/page.tsx. Network
   // parameter passes through so the address API knows which RPC to query.
@@ -117,7 +96,7 @@ export default function TopContractsTable({ network }: { network: 'testnet' | 'm
             {WINDOW_LABELS.map(w => (
               <button
                 key={w}
-                onClick={() => setWin(w)}
+                onClick={() => { if (w !== win) { setWin(w); setMin(WINDOW_DEFAULT_MIN[w]); } }}
                 style={{
                   padding: '3px 9px',
                   fontFamily: 'DM Mono, monospace', fontSize: 10, letterSpacing: '0.05em',

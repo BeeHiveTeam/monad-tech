@@ -1,4 +1,4 @@
-type RawBlock = {
+export type RawBlock = {
   miner: string;
   number: string;
   timestamp: string;

@@ -83,7 +83,7 @@ export function computeValidatorMetrics(input: ValidatorMetricsInput): Validator
   const nowSec = Math.floor(Date.now() / 1000);
   const ageSeconds = lastBlockTs > 0
     ? Math.max(0, nowSec - lastBlockTs)
-    : Math.max(0, nowSec - oldestTs);
+    : oldestTs > 0 ? Math.max(0, nowSec - oldestTs) : 0;
 
   const expectedGapSeconds = producersInWindow > 0 && totalBlocks > 0
     ? (windowSeconds / totalBlocks) * producersInWindow

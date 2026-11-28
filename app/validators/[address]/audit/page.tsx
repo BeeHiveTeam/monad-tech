@@ -1,5 +1,6 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
+import { useExplorerRecord } from '@/lib/useExplorerRecord';
 import { useParams, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import HexBg from '@/components/HexBg';
@@ -54,22 +55,11 @@ export default function ValidatorAuditPage() {
   const params = useParams();
   const address = (params?.address as string ?? '').toLowerCase();
   const [network, setNetwork] = useNetwork(useSearchParams().get('network'));
-  const [data, setData] = useState<AuditResponse | null>(null);
-  const [loading, setLoading] = useState(true);
   const [windowBlocks, setWindowBlocks] = useState(100_000);
-
-  useEffect(() => {
-    if (!address) return;
-    const ctrl = new AbortController();
-    setLoading(true);
-    fetch(`/api/validators/${address}/audit?network=${network}&windowBlocks=${windowBlocks}&limit=500`, { signal: ctrl.signal })
-      .then(r => r.json())
-      .then(d => { setData(d); setLoading(false); })
-      .catch(e => { if (e?.name !== 'AbortError') setLoading(false); });
-    return () => ctrl.abort();
-  }, [address, network, windowBlocks]);
-
-  const liveState = loading ? 'loading' : 'live';
+  const { data, error } = useExplorerRecord<AuditResponse>(address
+    ? `/api/validators/${address}/audit?network=${network}&windowBlocks=${windowBlocks}&limit=500` : null);
+  const loading = !data && !error;
+  const liveState = error ? 'offline' : loading ? 'loading' : 'live';
 
   const csvUrl = `/api/validators/${address}/audit?network=${network}&windowBlocks=${windowBlocks}&limit=5000&format=csv`;
 
@@ -99,9 +89,9 @@ export default function ValidatorAuditPage() {
             <div className="card" style={{ padding: 40, textAlign: 'center', color: 'var(--text-muted)' }}>
               Loading audit data…
             </div>
-          ) : data?.error ? (
+          ) : error ? (
             <div className="card" style={{ padding: 40, textAlign: 'center', color: '#E05252' }}>
-              {data.error}
+              {error}
             </div>
           ) : data ? (
             <>

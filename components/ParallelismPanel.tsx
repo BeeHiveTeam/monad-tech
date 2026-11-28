@@ -229,7 +229,7 @@ export default function ParallelismPanel({ range }: { range: Range }) {
 
       <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 8, lineHeight: 1.5 }}>
         <strong style={{ color: 'var(--text)' }}>retry_pct</strong> = share of transactions re-executed after a parallel-execution conflict.
-        Unique to Monad's OCC engine. Low = independent tx, high = hot contract contention.
+        Unique to Monad&apos;s OCC engine. Low = independent tx, high = hot contract contention.
         Source: local validator <code>__exec_block</code> logs.
       </div>
 

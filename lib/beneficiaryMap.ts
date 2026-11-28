@@ -89,7 +89,7 @@ async function fetchLogChunk(fromBlock: number, toBlock: number, network: Networ
   if (!res.ok) return null;
   const j = await res.json() as { result?: RpcLog[]; error?: { message: string } };
   if (j.error) return null;
-  return j.result ?? [];
+  return Array.isArray(j.result) ? j.result : null;
 }
 
 async function getLatestBlock(network: NetworkId): Promise<number | null> {
@@ -159,6 +159,7 @@ async function scanNetwork(network: NetworkId): Promise<void> {
     console.warn(`[beneficiaryMap] chunk starting at ${failedAt} failed; watermark held at ${scannedThrough}, will retry`);
   }
 
+  if (scannedThrough < fromBlock) return;
   S.highestBlockSeen = Math.max(S.highestBlockSeen, scannedThrough);
 
   // Drop entries older than our retention window.

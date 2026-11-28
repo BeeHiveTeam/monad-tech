@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useExplorerRecord } from '@/lib/useExplorerRecord';
 
 interface Delegator {
   address: string;
@@ -18,27 +18,9 @@ interface Resp {
 function shortAddr(a: string) { return `${a.slice(0, 10)}…${a.slice(-6)}`; }
 
 export default function DelegatorsPanel({ address }: { address: string }) {
-  const [data, setData] = useState<Resp | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [err, setErr] = useState<string | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    setLoading(true);
-    (async () => {
-      try {
-        const r = await fetch(`/api/validator-delegators?address=${address.toLowerCase()}`);
-        if (!r.ok) {
-          if (r.status === 404) { setErr(null); setData(null); return; }
-          throw new Error(`HTTP ${r.status}`);
-        }
-        const j = await r.json() as Resp;
-        if (!cancelled) { setData(j); setErr(null); }
-      } catch (e) { if (!cancelled) setErr(String(e)); }
-      finally { if (!cancelled) setLoading(false); }
-    })();
-    return () => { cancelled = true; };
-  }, [address]);
+  const { data, error, status } = useExplorerRecord<Resp>(`/api/validator-delegators?address=${address.toLowerCase()}`);
+  const err = status === 404 ? null : error;
+  const loading = !data && !error;
 
   return (
     <div className="card" style={{ padding: '20px 24px', marginBottom: 16 }}>

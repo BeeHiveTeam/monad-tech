@@ -34,8 +34,7 @@ interface NetworkStats {
   blockNumber: number;
 }
 
-function fmtAge(ms: number): string {
-  const dt = Date.now() - ms;
+function fmtAge(dt: number): string {
   if (dt < 60_000) return `${Math.floor(dt / 1000)}s ago`;
   if (dt < 3_600_000) return `${Math.floor(dt / 60_000)}m ago`;
   return `${Math.floor(dt / 3_600_000)}h ago`;
@@ -43,13 +42,19 @@ function fmtAge(ms: number): string {
 
 export default function BeeHivePage() {
   const [network, setNetwork] = useNetwork();
+  return <BeeHiveDashboard key={network} network={network} setNetwork={setNetwork} />;
+}
+
+function BeeHiveDashboard({ network, setNetwork }: {
+  network: ReturnType<typeof useNetwork>[0]; setNetwork: ReturnType<typeof useNetwork>[1];
+}) {
+  const [now, setNow] = useState(0);
   const [data, setData] = useState<BeeHiveData | null>(null);
   const [netStats, setNetStats] = useState<NetworkStats | null>(null);
   const [err, setErr] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
-    setData(null); setNetStats(null); setErr(null);
     if (network === 'mainnet') return;
     const load = async () => {
       try {
@@ -62,6 +67,7 @@ export default function BeeHivePage() {
         const st = statsRes.ok ? await statsRes.json() as NetworkStats : null;
         if (!cancelled) { setData(bh); setNetStats(st); setErr(null); }
       } catch (e) { if (!cancelled) setErr(String(e)); }
+      finally { if (!cancelled) setNow(Date.now()); }
     };
     load();
     const t = setInterval(load, 10_000);
@@ -72,7 +78,7 @@ export default function BeeHivePage() {
     ? Math.abs(data.ourBlockHeight - netStats.blockNumber) <= 2
     : false;
   const heightDelta = data && netStats ? data.ourBlockHeight - netStats.blockNumber : 0;
-  const isHealthy = data && (Date.now() - data.lastSeenMs) < 30_000;
+  const isHealthy = data && (now - data.lastSeenMs) < 30_000;
 
   return (
     <>
@@ -141,7 +147,7 @@ export default function BeeHivePage() {
                     ))}
                     {data && (
                       <span style={{ fontSize: 10, color: 'var(--text-muted)', fontFamily: 'DM Mono, monospace' }}>
-                        last heartbeat {fmtAge(data.lastSeenMs)}
+                        last heartbeat {fmtAge(now - data.lastSeenMs)}
                       </span>
                     )}
                   </>
@@ -175,7 +181,7 @@ export default function BeeHivePage() {
           {/* LIVE INFRA STATS — testnet only (we don't run a mainnet node yet) */}
           {network === 'testnet' ? (
             <>
-            {/* Version compliance panel — installed vs latest GitHub release.
+            {/* Version compliance panel — installed vs recommended network release.
                 Lets delegators see operator follows release cadence; matches
                 the panel shown on auth-gated /node so signal is consistent. */}
             <NodeVersionCheck />
@@ -400,8 +406,8 @@ export default function BeeHivePage() {
                 looking at raw operational telemetry.
               </div>
               <div style={{ display: 'flex', gap: 8 }}>
-                <a href="/" style={linkPill}>Network Status</a>
-                <a href="/incidents" style={linkPill}>Incidents</a>
+                <Link href="/" style={linkPill}>Network Status</Link>
+                <Link href="/incidents" style={linkPill}>Incidents</Link>
               </div>
             </div>
           </div>

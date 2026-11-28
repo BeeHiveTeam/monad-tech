@@ -163,6 +163,7 @@ export async function GET() {
       methodologyNote: 'Operator-based metrics: validator IDs sharing an authAddress are rolled up into a single operator. Stake counted only for IDs in the canonical consensus set, using the current consensus weight.',
     } : null,
     clientVersion: {
+      network: version.network,
       rpc: version.rpc,                // public RPC gateway version
       installed: version.installed,    // our validator's actual running binary (from otelcol metric label)
       fetchedAt: version.fetchedAt,
@@ -171,7 +172,7 @@ export async function GET() {
       latestFetchedAt: version.latestFetchedAt,
       isUpToDate: version.isUpToDate,
       rpcMatchesInstalled: version.rpcMatchesInstalled,
-      note: '"installed" is our validator\'s actually running binary (scraped from otelcol metrics). "rpc" is the public gateway — may differ. "latest" is the GitHub release.',
+      note: '"installed" is our validator\'s actually running binary (scraped from otelcol metrics). "rpc" is the public gateway — may differ. "latest" is the Foundation recommendation for the network observed in those metrics.',
     },
     reorgs: {
       recent: merged,                     // up to 50, newest first, in-memory ∪ InfluxDB

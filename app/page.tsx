@@ -3,10 +3,12 @@
 // file — Next.js needs a server component for that. Instead we make the SSR
 // fallback non-alarming (amber "congested" instead of red "offline") so the
 // cached prerender doesn't scream OFFLINE for 200-1000ms before hydration.
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
 } from 'recharts';
+import MetricTooltip from '@/components/MetricTooltip';
+import { useExplorerRecord } from '@/lib/useExplorerRecord';
 import HexBg from '@/components/HexBg';
 import SiteHeader from '@/components/SiteHeader';
 import TabNav from '@/components/TabNav';
@@ -91,106 +93,65 @@ const HISTORY_POLL_MS = 30_000;
 
 export default function Home() {
   const [network, setNetwork] = useNetwork();
-  const [stats, setStats] = useState<Stats | null>(null);
-  const [blocks, setBlocks] = useState<Block[]>([]);
-  const [txs, setTxs] = useState<Tx[]>([]);
-  const [historyPoints, setHistoryPoints] = useState<HistoryPoint[]>([]);
   const [range, setRange] = useState<RangeKey>('15m');
   const [chartMode, setChartMode] = useState<ChartMode>('tps');
   const [blocksPage, setBlocksPage] = useState(1);
   const [txsPage, setTxsPage] = useState(1);
   const PAGE_SIZE = 10;
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [lastUpdate, setLastUpdate] = useState<Date | null>(null);
-  // Consecutive-failure counter — reset on any successful fetch. The live
-  // state only flips to 'offline' after 3+ failures in a row so transient
-  // 429s/network blips don't make the status indicator flicker.
-  const [failCount, setFailCount] = useState(0);
-  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const historyTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const [snapshot, setSnapshot] = useState<{
+    network: typeof network; stats: Stats | null; blocks: Block[]; txs: Tx[];
+    error: string | null; lastUpdate: Date | null; failCount: number;
+  } | null>(null);
+  const [now, setNow] = useState(0);
+  const current = snapshot?.network === network ? snapshot : null;
+  const { stats = null, blocks = [], txs = [], error = null, lastUpdate = null, failCount = 0 } = current ?? {};
+  const loading = !current;
 
-  const fetchAll = useCallback(async (signal?: AbortSignal) => {
-    const net = network;
-    try {
-      const [statsRes, blocksRes, txsRes] = await Promise.all([
-        fetch(`/api/stats?network=${net}`, { signal }),
-        fetch(`/api/blocks?network=${net}`, { signal }),
-        fetch(`/api/transactions?network=${net}`, { signal }),
-      ]);
-
-      if (!statsRes.ok) throw new Error('Stats fetch failed');
-
-      const statsData: Stats = await statsRes.json();
-      const blocksData = await blocksRes.json();
-      const txsData = await txsRes.json();
-
-      if (signal?.aborted) return;
-      if (statsData.blockNumber) {
-        setStats(statsData);
-        setLastUpdate(new Date());
+  useEffect(() => {
+    const controller = new AbortController();
+    const { signal } = controller;
+    let pending = false;
+    async function load() {
+      if (pending) return;
+      pending = true;
+      try {
+        const [statsRes, blocksRes, txsRes] = await Promise.all([
+          fetch(`/api/stats?network=${network}`, { signal }),
+          fetch(`/api/blocks?network=${network}`, { signal }),
+          fetch(`/api/transactions?network=${network}`, { signal }),
+        ]);
+        if (!statsRes.ok) throw new Error('Stats fetch failed');
+        const [statsData, blocksData, txsData] = await Promise.all([statsRes.json(), blocksRes.json(), txsRes.json()]);
+        if (signal.aborted) return;
+        const received = new Date();
+        setNow(received.getTime());
+        setSnapshot(prev => {
+          const prior = prev?.network === network ? prev : null;
+          return { network, stats: statsData.blockNumber ? statsData : prior?.stats ?? null,
+            lastUpdate: statsData.blockNumber ? received : prior?.lastUpdate ?? null,
+            blocks: blocksData.blocks ?? prior?.blocks ?? [], txs: txsData.transactions ?? prior?.txs ?? [],
+            error: null, failCount: 0 };
+        });
+      } catch (e) {
+        if (!signal.aborted) setSnapshot(prev => {
+          const prior = prev?.network === network ? prev : null;
+          return { network, stats: prior?.stats ?? null, blocks: prior?.blocks ?? [], txs: prior?.txs ?? [],
+            lastUpdate: prior?.lastUpdate ?? null, error: String(e), failCount: (prior?.failCount ?? 0) + 1 };
+        });
+      } finally {
+        pending = false;
       }
-
-      if (blocksData.blocks) setBlocks(blocksData.blocks);
-      if (txsData.transactions) setTxs(txsData.transactions);
-
-      setError(null);
-      setFailCount(0);
-    } catch (e) {
-      if (signal?.aborted) return;
-      setError(String(e));
-      setFailCount(c => c + 1);
-    } finally {
-      if (!signal?.aborted) setLoading(false);
     }
+    void load();
+    const timer = setInterval(() => { setNow(Date.now()); void load(); }, POLL_INTERVAL);
+    return () => { controller.abort(); clearInterval(timer); };
   }, [network]);
 
-  const fetchHistory = useCallback(async (r: RangeKey, signal?: AbortSignal) => {
-    if (network !== 'testnet') { setHistoryPoints([]); return; }
-    try {
-      // All chart modes (TPS, Gas, Util) read from InfluxDB-backed /api/history.
-      // Single source of truth: monad_chain measurement, fed every 15s by the
-      // /api/stats poller. Persists across PM2 restarts — chart never blanks.
-      // Bucket resolution scales with range: 5m → 10s, 15m → 30s, 1h → 60s,
-      // 6h → 5min, 12h → 10min, 24h → 15min. Per-second detail (tps-timeline)
-      // was removed — visually 30+ buckets is sufficient and InfluxDB-only
-      // architecture eliminates the 1Hz tickTpsCollector poller (~150 RPC
-      // methods/min saved).
-      const res = await fetch(`/api/history?range=${r}&network=${network}`, { signal });
-      const json = await res.json() as { points: HistoryPoint[] };
-      if (!signal?.aborted && json.points) setHistoryPoints(json.points);
-    } catch {
-      // non-critical
-    }
-  }, [network]);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    setLoading(true);
-    setStats(null);
-    setBlocks([]);
-    setTxs([]);
-    void fetchAll(controller.signal);
-
-    if (timerRef.current) clearInterval(timerRef.current);
-    timerRef.current = setInterval(() => { void fetchAll(controller.signal); }, POLL_INTERVAL);
-    return () => { controller.abort(); if (timerRef.current) clearInterval(timerRef.current); };
-  }, [fetchAll, network]);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    setHistoryPoints([]);
-    void fetchHistory(range, controller.signal);
-    if (historyTimerRef.current) clearInterval(historyTimerRef.current);
-    // Refresh cadence: short TPS ranges need frequent updates to keep the
-    // rightmost bar fresh. Longer ranges change slowly — poll less often.
-    const pollMs =
-      chartMode === 'tps' && (range === '5m' || range === '15m' || range === '1h') ? 2_000
-      : chartMode === 'tps' ? 15_000
-      : HISTORY_POLL_MS;
-    historyTimerRef.current = setInterval(() => { void fetchHistory(range, controller.signal); }, pollMs);
-    return () => { controller.abort(); if (historyTimerRef.current) clearInterval(historyTimerRef.current); };
-  }, [range, chartMode, fetchHistory]);
+  const historyCadence = chartMode === 'tps'
+    ? (range === '5m' || range === '15m' || range === '1h' ? 2_000 : 15_000) : HISTORY_POLL_MS;
+  const history = useExplorerRecord<{points: HistoryPoint[]}>(
+    network === 'testnet' ? `/api/history?range=${range}&network=${network}` : null, historyCadence);
+  const historyPoints = history.data?.points ?? [];
 
   const net = NETWORKS[network];
   // Live state is tolerant of a single transient failure:
@@ -198,7 +159,7 @@ export default function Home() {
   //   - 3+ failures in a row → 'offline' (real issue)
   //   - Last successful update older than 30s → 'offline' (stale data)
   //   - Otherwise → 'live' (ignore flaky single-request errors)
-  const timeSinceUpdate = lastUpdate ? Date.now() - lastUpdate.getTime() : Infinity;
+  const timeSinceUpdate = lastUpdate ? now - lastUpdate.getTime() : Infinity;
   const liveState: 'live' | 'loading' | 'offline' =
     !stats && loading ? 'loading' :
     failCount >= 3 || timeSinceUpdate > 30_000 ? 'offline' :
@@ -454,22 +415,6 @@ function ChainChart({
 
   const color = '#C9A84C';
 
-  const CustomTooltip = ({ active, payload, label: lbl }: {
-    active?: boolean; payload?: { value: number }[]; label?: string;
-  }) => {
-    if (!active || !payload?.length || payload[0].value == null) return null;
-    return (
-      <div style={{
-        background: 'var(--surface2)', border: '1px solid var(--border)',
-        borderRadius: 6, padding: '6px 10px', fontSize: 11,
-      }}>
-        <div style={{ color: 'var(--text-muted)', marginBottom: 2 }}>{lbl}</div>
-        <div style={{ color, fontFamily: 'DM Mono, monospace', fontSize: 13 }}>
-          {payload[0].value.toFixed(meta.digits)}{meta.unit}
-        </div>
-      </div>
-    );
-  };
 
   return (
     <section className="card home-chain-chart" aria-label="Chain metrics history" style={{ padding: '20px 24px', marginBottom: 24 }}>
@@ -565,7 +510,7 @@ function ChainChart({
               tickFormatter={v => `${v}${meta.unit}`}
               width={56}
             />
-            <Tooltip content={<CustomTooltip />} cursor={{ fill: 'rgba(201,168,76,0.05)' }} />
+            <Tooltip content={<MetricTooltip digits={meta.digits} unit={meta.unit} color={color} />} cursor={{ fill: 'rgba(201,168,76,0.05)' }} />
             <Bar dataKey={meta.dataKey} isAnimationActive={false} shape={(props: unknown) => {
               const { x, y, width, height, payload } = props as {
                 x: number; y: number; width: number; height: number;

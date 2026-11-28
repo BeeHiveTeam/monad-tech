@@ -1,5 +1,6 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { useExplorerRecord } from '@/lib/useExplorerRecord';
 import HexBg from '@/components/HexBg';
 import SiteHeader from '@/components/SiteHeader';
 import TabNav from '@/components/TabNav';
@@ -66,32 +67,7 @@ function Bar({ label, value, max, extra }: { label: string; value: number; max: 
 export default function AnalyticsPage() {
   const [network, setNetwork] = useNetwork();
   const [range, setRange] = useState<Range>('24h');
-  const [d, setD] = useState<Summary | null>(null);
-  const [err, setErr] = useState<string | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    setErr(null);
-    (async () => {
-      try {
-        const r = await fetch(`/api/analytics/summary?range=${range}`, { cache: 'no-store' });
-        const j = await r.json() as Summary;
-        if (!cancelled) {
-          if (!r.ok || j.error) setErr(j.error ?? `HTTP ${r.status}`);
-          else setD(j);
-        }
-      } catch (e) { if (!cancelled) setErr(String(e)); }
-    })();
-    const t = setInterval(() => {
-      (async () => {
-        try {
-          const r = await fetch(`/api/analytics/summary?range=${range}`, { cache: 'no-store' });
-          if (r.ok && !cancelled) setD(await r.json() as Summary);
-        } catch { /* ignore */ }
-      })();
-    }, 30_000);
-    return () => { cancelled = true; clearInterval(t); };
-  }, [range]);
+  const { data: d, error: err } = useExplorerRecord<Summary>(`/api/analytics/summary?range=${range}`, 30_000);
 
   const maxTs = d?.timeseries.reduce((m, p) => Math.max(m, p.visits), 0) ?? 0;
 

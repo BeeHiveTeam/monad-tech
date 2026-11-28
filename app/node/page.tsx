@@ -1,5 +1,7 @@
 'use client';
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect } from 'react';
+import MetricTooltip from '@/components/MetricTooltip';
+import { useExplorerRecord } from '@/lib/useExplorerRecord';
 import HexBg from '@/components/HexBg';
 import SiteHeader from '@/components/SiteHeader';
 import TabNav from '@/components/TabNav';
@@ -22,6 +24,11 @@ type Health = 'healthy' | 'degraded' | 'offline';
 type RangeKey = '5m' | '15m' | '1h' | '6h' | '12h' | '24h' | 'custom';
 
 interface TimeWindow { start: Date; end: Date; }
+
+function rangeQuery(range: RangeKey, window: TimeWindow | null) {
+  if (range !== 'custom') return `range=${range}`;
+  return window ? `start=${window.start.getTime()}&end=${window.end.getTime()}` : null;
+}
 
 interface SubtypeDelta {
   key: string;
@@ -211,7 +218,6 @@ export default function NodePage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [lastUpdate, setLastUpdate] = useState<Date | null>(null);
-  const [historyPoints, setHistoryPoints] = useState<HistoryPoint[]>([]);
   const [range, setRange] = useState<RangeKey>('15m');
   // Custom range state
   const toLocalDT = (d: Date) => {
@@ -227,62 +233,38 @@ export default function NodePage() {
   });
   const [eventFilter, setEventFilter] = useState('');
   const [onlyWithEvents, setOnlyWithEvents] = useState(false);
-  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const rangeRef = useRef<RangeKey>(range);
-  const customWindowRef = useRef<TimeWindow | null>(null);
-  useEffect(() => { rangeRef.current = range; }, [range]);
-  useEffect(() => { customWindowRef.current = customWindow; }, [customWindow]);
+  const historyRange = rangeQuery(range, customWindow);
+  const history = useExplorerRecord<{ points: HistoryPoint[] }>(network === 'testnet' && historyRange ? `/api/history?${historyRange}` : null,
+    range === 'custom' ? 0 : POLL_INTERVAL);
+  const historyPoints = history.data?.points ?? [];
 
-  const fetchHistory = useCallback(async (r: RangeKey, cw?: TimeWindow | null) => {
-    try {
-      let url: string;
-      if (r === 'custom' && cw) {
-        url = `/api/history?start=${cw.start.getTime()}&end=${cw.end.getTime()}`;
-      } else if (r !== 'custom') {
-        url = `/api/history?range=${r}`;
-      } else return;
-      const res = await fetch(url, { cache: 'no-store' });
-      const json = await res.json() as { points: HistoryPoint[] };
-      if (json.points?.length) setHistoryPoints(json.points);
-    } catch {
-      // non-critical
-    }
-  }, []);
-
-  const fetchData = useCallback(async () => {
-    try {
-      const res = await fetch('/api/node', { cache: 'no-store' });
-      const json = await res.json();
-      if (!res.ok && !json.health) {
-        throw new Error(json.error || `HTTP ${res.status}`);
+  useEffect(() => {
+    if (network !== 'testnet') return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    let pending = false;
+    async function load() {
+      if (pending) return;
+      pending = true;
+      try {
+        const res = await fetch('/api/node', { cache: 'no-store', signal });
+        const json: NodeData = await res.json();
+        if (!res.ok && !json.health) throw new Error(json.error || `HTTP ${res.status}`);
+        if (signal.aborted) return;
+        setData(json);
+        setLastUpdate(new Date());
+        setError(json.error ?? null);
+      } catch (e) {
+        if (!signal.aborted) setError(String(e));
+      } finally {
+        pending = false;
+        if (!signal.aborted) setLoading(false);
       }
-      setData(json);
-      setLastUpdate(new Date());
-      setError(json.error ?? null);
-    } catch (e) {
-      setError(String(e));
-    } finally {
-      setLoading(false);
     }
-  }, []);
-
-  // Initial load + polling — both node data and history
-  useEffect(() => {
-    fetchData();
-    fetchHistory(rangeRef.current, customWindowRef.current);
-    if (timerRef.current) clearInterval(timerRef.current);
-    timerRef.current = setInterval(() => {
-      fetchData();
-      // History only refreshes in live mode (not custom window)
-      if (rangeRef.current !== 'custom') fetchHistory(rangeRef.current);
-    }, POLL_INTERVAL);
-    return () => { if (timerRef.current) clearInterval(timerRef.current); };
-  }, [fetchData, fetchHistory]);
-
-  // Reload history when range/customWindow changes
-  useEffect(() => {
-    fetchHistory(range, customWindow);
-  }, [range, customWindow, fetchHistory]);
+    void load();
+    const timer = setInterval(load, POLL_INTERVAL);
+    return () => { controller.abort(); clearInterval(timer); };
+  }, [network]);
 
   const liveState: 'live' | 'loading' | 'offline' =
     error || data?.health?.state === 'offline' ? 'offline' :
@@ -839,22 +821,6 @@ function MetricChart({
   const yMin = Math.max(0, parseFloat((dataMin - pad).toFixed(1)));
   const yMax = Math.min(100, parseFloat((dataMax + pad).toFixed(1)));
 
-  const CustomTooltip = ({ active, payload, label: lbl }: {
-    active?: boolean; payload?: { value: number }[]; label?: string;
-  }) => {
-    if (!active || !payload?.length || payload[0].value == null) return null;
-    return (
-      <div style={{
-        background: 'var(--surface2)', border: '1px solid var(--border)',
-        borderRadius: 6, padding: '6px 10px', fontSize: 11,
-      }}>
-        <div style={{ color: 'var(--text-muted)', marginBottom: 2 }}>{lbl}</div>
-        <div style={{ color, fontFamily: 'DM Mono, monospace', fontSize: 13 }}>
-          {payload[0].value.toFixed(1)}{unit}
-        </div>
-      </div>
-    );
-  };
 
   return (
     <div className="card" style={{ padding: '18px 22px', marginBottom: 12 }}>
@@ -893,7 +859,7 @@ function MetricChart({
               tickFormatter={v => `${v}%`}
               width={46}
             />
-            <Tooltip content={<CustomTooltip />} cursor={{ fill: 'rgba(201,168,76,0.05)' }} />
+            <Tooltip content={<MetricTooltip digits={1} unit={unit} color={color} />} cursor={{ fill: 'rgba(201,168,76,0.05)' }} />
             {thresholdWarn < yMax && (
               <ReferenceLine
                 y={thresholdWarn}
@@ -1099,49 +1065,21 @@ function SubtypeRow({ subtype, range, customWindow }: {
   subtype: SubtypeDelta; range: RangeKey; customWindow: TimeWindow | null;
 }) {
   const [open, setOpen] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [resp, setResp] = useState<TimelineResponse | null>(null);
-  const [logsResp, setLogsResp] = useState<LogsResponse | null>(null);
-  const [err, setErr] = useState<string | null>(null);
   const active = subtype.delta > 0;
 
   const guide = SUBTYPE_GUIDE[subtype.key as keyof typeof SUBTYPE_GUIDE]
     ?? SUBTYPE_GUIDE[subtype.field as keyof typeof SUBTYPE_GUIDE];
 
-  const load = useCallback(async () => {
-    setLoading(true); setErr(null);
-    try {
-      const promises: Promise<unknown>[] = [
-        fetch(`/api/node/event-timeline?field=${encodeURIComponent(subtype.field)}&range=${range}`, { cache: 'no-store' })
-          .then(r => r.json()),
-      ];
-      // Fetch matching log lines only if this counter has a known log pattern
-      if (guide?.logQuery) {
-        const svc = guide.service ?? 'monad-bft';
-        let url: string;
-        if (range === 'custom' && customWindow) {
-          url = `/api/node/logs?start=${customWindow.start.getTime()}&end=${customWindow.end.getTime()}`;
-        } else {
-          url = `/api/node/logs?range=${range !== 'custom' ? range : '1h'}`;
-        }
-        url += `&service=${svc}&level=DEBUG&limit=100&q=${encodeURIComponent(guide.logQuery)}`;
-        promises.push(fetch(url, { cache: 'no-store' }).then(r => r.json()));
-      }
-      const [tj, lj] = await Promise.all(promises) as [TimelineResponse, LogsResponse | undefined];
-      if (tj.error) throw new Error(tj.error);
-      setResp(tj);
-      setLogsResp(lj ?? null);
-    } catch (e) {
-      setErr(String(e));
-    } finally {
-      setLoading(false);
-    }
-  }, [subtype.field, range, customWindow, guide]);
-
-  // Reload when range changes while open
-  useEffect(() => {
-    if (open) load();
-  }, [open, load]);
+  const timeline = useExplorerRecord<TimelineResponse>(
+    `/api/node/event-timeline?field=${encodeURIComponent(subtype.field)}&range=${range}`, 0, open);
+  const logRange = rangeQuery(range, customWindow) ?? 'range=1h';
+  const logs = useExplorerRecord<LogsResponse>(guide?.logQuery
+    ? `/api/node/logs?${logRange}&service=${guide.service ?? 'monad-bft'}&level=DEBUG&limit=100&q=${encodeURIComponent(guide.logQuery)}` : null,
+    0, open);
+  const resp = timeline.data;
+  const logsResp = logs.data;
+  const err = timeline.error ?? logs.error;
+  const loading = !err && (timeline.refreshing || logs.refreshing);
 
   return (
     <div style={{
@@ -1474,32 +1412,10 @@ function LogDerivedCategoryCard({
   filter: string;
   onlyWithEvents: boolean;
 }) {
-  const [resp, setResp] = useState<LogEventsResponse | null>(null);
-  const [err,  setErr]  = useState<string | null>(null);
   const [expandedId, setExpandedId] = useState<string | null>(null);
-
-  const load = useCallback(async () => {
-    setErr(null);
-    try {
-      let url = '/api/node/log-events?';
-      if (range === 'custom' && customWindow) {
-        url += `start=${customWindow.start.getTime()}&end=${customWindow.end.getTime()}`;
-      } else if (range !== 'custom') {
-        url += `range=${range}`;
-      } else return;
-      const r = await fetch(url, { cache: 'no-store' });
-      const j = await r.json() as LogEventsResponse;
-      if (!r.ok) throw new Error(j.error || `HTTP ${r.status}`);
-      setResp(j);
-    } catch (e) { setErr(String(e)); }
-  }, [range, customWindow]);
-
-  useEffect(() => { load(); }, [load]);
-  useEffect(() => {
-    if (range === 'custom') return;
-    const t = setInterval(load, 30_000);
-    return () => clearInterval(t);
-  }, [load, range]);
+  const query = rangeQuery(range, customWindow);
+  const { data: resp, error: err } = useExplorerRecord<LogEventsResponse>(
+    query ? `/api/node/log-events?${query}` : null, range === 'custom' ? 0 : 30_000);
 
   const total = resp?.total ?? 0;
   const groups = resp?.groups ?? [];
@@ -1726,45 +1642,16 @@ function LogPanel({ range, customWindow }: { range: RangeKey; customWindow: Time
   const [svc,   setSvc]           = useState('');
   const [queryInput, setQueryInput] = useState('');
   const [query, setQuery]         = useState('');
-  const [resp,  setResp]          = useState<LogsResponse | null>(null);
-  const [busy,  setBusy]          = useState(false);
-
-  const loadLogs = useCallback(async (
-    r: RangeKey, cw: TimeWindow | null, l: LogLevel, s: string, q: string,
-  ) => {
-    setBusy(true);
-    try {
-      let url: string;
-      if (r === 'custom' && cw) {
-        url = `/api/node/logs?start=${cw.start.getTime()}&end=${cw.end.getTime()}&level=${l}&limit=300`;
-      } else if (r !== 'custom') {
-        url = `/api/node/logs?range=${r}&level=${l}&limit=300`;
-      } else {
-        setBusy(false); return; // custom selected but window not applied yet
-      }
-      if (s) url += `&service=${encodeURIComponent(s)}`;
-      if (q) url += `&q=${encodeURIComponent(q)}`;
-      const res = await window.fetch(url, { cache: 'no-store' });
-      const json = await res.json() as LogsResponse;
-      setResp(res.ok ? json : { logs: [], range: r, count: 0, error: json.error || `HTTP ${res.status}` });
-    } catch (e) {
-      setResp({ logs: [], range: r, count: 0, error: String(e) });
-    } finally {
-      setBusy(false);
-    }
-  }, []);
-
-  // Only fetch when open
-  useEffect(() => {
-    if (open) loadLogs(range, customWindow, level, svc, query);
-  }, [open, range, customWindow, level, svc, query, loadLogs]);
-
-  useEffect(() => {
-    if (!open || range === 'custom') return; // don't poll custom windows
-    const t = setInterval(() => loadLogs(range, null, level, svc, query), POLL_INTERVAL);
-    return () => clearInterval(t);
-  }, [open, range, level, svc, query, loadLogs]);
-
+  const timeRange = rangeQuery(range, customWindow);
+  const params = new URLSearchParams(timeRange ?? '');
+  params.set('level', level);
+  params.set('limit', '300');
+  if (svc) params.set('service', svc);
+  if (query) params.set('q', query);
+  const logs = useExplorerRecord<LogsResponse>(timeRange ? `/api/node/logs?${params}` : null,
+    range === 'custom' ? 0 : POLL_INTERVAL, open);
+  const busy = open && logs.refreshing;
+  const resp = logs.error ? { logs: [], range, count: 0, error: logs.error } : logs.data;
   const warnCount = resp?.logs.filter(l => l.level === 'WARN' || l.level === 'ERROR' || l.level === 'FATAL').length ?? 0;
 
   return (

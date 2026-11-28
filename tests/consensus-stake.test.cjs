@@ -49,9 +49,10 @@ test('validator list and detail project the same APR for a producing ID with zer
   registry.delete(280);
   const now = Math.floor(Date.now()/1000);
   const metadata = {authAddress: bee, validatorId: 279, stakeMon: 0, moniker: 'BeeHive', commissionPct: 90};
-  const blocks = [bee, other, other].map((miner, index) => ({
-    number: '0x' + (index + 100).toString(16), timestamp: '0x' + (now - 2 + index).toString(16),
-    miner, transactions: [], hash: 'block' + index,
+  // Two operators share a beneficiary. The newest RPC block is ahead of the reward scanner.
+  const blocks = [100, 101, 102, 103].map((height, index) => ({
+    number: '0x' + height.toString(16), timestamp: '0x' + (now - 2 + index).toString(16),
+    miner: bee, transactions: [], hash: 'block' + index,
   }));
   const {loadTS} = createLoader({globals: {process: {env: {MONAD_BACKGROUND_DISABLED: '1'}}}, mocks: {
     'next/server': { NextResponse: {json: (body, options) => ({body, status: options?.status ?? 200})} },
@@ -62,10 +63,10 @@ test('validator list and detail project the same APR for a producing ID with zer
       getConsensusIds: () => members, getChainDataById: () => registry,
       getRegistryStatus: () => ({complete:true,stale:false,fetchedAt:now*1000,error:null})},
     '@/lib/wsBlockStream': {getLatestBlocks: () => [], getAggregateState: () => null},
-    '@/lib/block-cache': {getBlockCache: () => blocks, setBlockCache: () => {}},
+    '@/lib/block-cache': {getBlockCache: () => null, setBlockCache: () => {}},
     '@/lib/listResultCache': {setListResult: () => {}},
     '@/lib/beneficiaryMap': {getBeneficiaryMapState: () => ({highestBlock:102, ageMs:1}),
-      getValidatorIdForBlock: n => n === 100 ? 279 : 281, recordBeneficiary: () => {},
+      getValidatorIdForBlock: n => n === 100 ? 279 : n <= 102 ? 281 : null, recordBeneficiary: () => {},
       getBeneficiaryForValidator: () => null},
   }});
   const list = loadTS('app/api/validators/route.ts');
@@ -75,6 +76,10 @@ test('validator list and detail project the same APR for a producing ID with zer
   const response = await list.GET(request);
   const item = response.body.validators.find(v => v.address === bee);
   const detail = (await loadTS('app/api/validators/[address]/route.ts').GET(request, {params: Promise.resolve({address: bee})})).body;
+  assert.equal(response.body.producersInWindow, 2);
+  assert.equal(detail.context.producersInWindow, 2);
+  assert.equal(detail.context.sampleSize, response.body.sampleSize);
+  assert.equal(detail.context.expectedGapSeconds, response.body.expectedGapSeconds);
   assert.equal(response.body.totalActiveStakeMon, 300);
   assert.equal(item.stakeMon, 0);
   assert.equal(item.currentStakeMon, 113);
@@ -85,4 +90,71 @@ test('validator list and detail project the same APR for a producing ID with zer
   assert.equal(item.aprDelegator, Math.round(gross * .95 * 10) / 10);
   assert.equal(detail.stats.participationPct, item.participationPct);
   assert.equal(detail.realizedApr.aprDelegator, item.aprDelegator);
+});
+
+test('an empty testnet sample has no observation time and cannot be reported live', async () => {
+  const {loadTS} = createLoader({globals: {process: {env: {MONAD_BACKGROUND_DISABLED: '1'}}}, mocks: {
+    'next/server': {NextResponse: {json: body => body}},
+    '@/lib/networks': {NETWORKS: {testnet: {active: true, rpc: 'https://test.invalid'}}},
+    '@/lib/rpc': {getLatestBlocksBatched: async () => []},
+    '@/lib/validator-monikers': {getValidatorInfo: () => null},
+    '@/lib/validator-registry': {ensureRegistryLoaded: async () => {}, getRegistryEntries: () => [],
+      getConsensusIds: () => new Set(), getChainDataById: () => new Map(),
+      getRegistryStatus: () => ({complete: true, stale: false, fetchedAt: Date.now()})},
+    '@/lib/wsBlockStream': {getLatestBlocks: () => [], getAggregateState: () => null},
+    '@/lib/beneficiaryMap': {getBeneficiaryMapState: () => ({highestBlock: 0, ageMs: -1})},
+  }});
+  const req = {nextUrl: new URL('https://example.invalid/api/validators?network=testnet')};
+  const list = loadTS('app/api/validators/route.ts');
+  await list.GET(req);
+  await new Promise(resolve => setImmediate(resolve));
+  const response = await list.GET(req);
+  const detail = await loadTS('app/api/validators/[address]/route.ts').GET(req, {params: Promise.resolve({address: bee})});
+  for (const body of [response, detail]) {
+    assert.equal(body.dataAsOf, 0);
+    assert.equal(body.stale, true);
+    assert.equal(body.attribution.complete, false);
+  }
+  assert.equal(detail.stats.ageSeconds, 0);
+  assert.equal(detail.stats.score, null);
+  assert.equal(detail.stats.health, 'unknown');
+});
+
+test('validator samples share concurrent RPC work, recover after a failure, and prefer an enriched ring', async () => {
+  const now = Math.floor(Date.now() / 1000);
+  const cached = { number: '0x64', timestamp: now.toString(16), miner: bee, hash: 'h', transactions: [] };
+  let calls = 0;
+  let ring = [];
+  let fail;
+  const {loadTS} = createLoader({mocks: {
+    '@/lib/rpc': {getLatestBlocksBatched: () => {
+      calls++;
+      return calls === 1 ? new Promise((_resolve, reject) => {fail = reject;}) : Promise.resolve([cached]);
+    }},
+    '@/lib/wsBlockStream': {getLatestBlocks: () => ring},
+    '@/lib/beneficiaryMap': {getBeneficiaryMapState: () => ({highestBlock: 200, ageMs: 1}),
+      getValidatorIdForBlock: () => 279, recordBeneficiary: () => {}},
+    '@/lib/validator-registry': {getRegistryStatus: () => ({complete: true, stale: false}),
+      getConsensusIds: () => new Set([279]), getChainDataById: () => chain},
+  }});
+  const {getValidatorSample} = loadTS('lib/validatorSample.ts');
+  const first = getValidatorSample('testnet', false);
+  const same = getValidatorSample('testnet', true);
+  fail(new Error('unavailable'));
+  await Promise.all([assert.rejects(first, /unavailable/), assert.rejects(same, /unavailable/)]);
+  assert.equal(calls, 1);
+  const rpc = await getValidatorSample('testnet', true);
+  assert.equal(rpc.source, 'rpc-sample');
+  assert.equal((await getValidatorSample('testnet', true)).sampleSize, 1);
+  assert.equal(calls, 2);
+  ring = Array.from({length: 102}, (_, i) => ({
+    number: 100 + i, miner: other, timestamp: now, hash: 'block' + i,
+    txs: i === 0 ? null : [{hash: 'tx'}],
+  }));
+  const live = await getValidatorSample('testnet', true);
+  assert.equal(live.source, 'ws-ring');
+  assert.equal(live.sampleSize, 100);
+  assert.equal(live.byOperator.get(bee)[0].number, 200);
+  assert.equal(live.byOperator.get(bee)[0].txCount, 1);
+  assert.equal(calls, 2);
 });

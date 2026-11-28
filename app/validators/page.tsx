@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect, useCallback, useRef, useMemo, Suspense } from 'react';
+import { useState, useSyncExternalStore, useCallback, useMemo, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import HexBg from '@/components/HexBg';
@@ -9,6 +9,7 @@ import Pagination from '@/components/Pagination';
 import { NETWORKS } from '@/lib/networks';
 import { useNetwork } from '@/lib/useNetwork';
 import { computeValidatorScore } from '@/lib/validatorMetrics';
+import { useExplorerRecord } from '@/lib/useExplorerRecord';
 import { validatorLiveState } from '@/lib/validatorLiveState';
 
 type Health = 'active' | 'slow' | 'missing' | 'unknown';
@@ -89,6 +90,28 @@ const DEFAULT_WIDTHS: Record<ColKey, number> = {
 // Bumped v1 → v2: widths changed; drop any stored v1 values.
 const WIDTHS_STORAGE_KEY = 'monad-stats:validator-col-widths:v2';
 const MIN_COL_WIDTH = 40;
+
+function subscribeSearch(update: () => void) {
+  window.addEventListener('popstate', update);
+  window.addEventListener('validator-search-change', update);
+  return () => {
+    window.removeEventListener('popstate', update);
+    window.removeEventListener('validator-search-change', update);
+  };
+}
+
+function getSearch() {
+  return new URLSearchParams(window.location.search).get('search') ?? '';
+}
+
+function subscribeWidths(update: () => void) {
+  window.addEventListener('storage', update);
+  return () => window.removeEventListener('storage', update);
+}
+
+function savedWidths() {
+  try { return localStorage.getItem(WIDTHS_STORAGE_KEY); } catch { return null; }
+}
 
 function shortAddr(addr: string) {
   return `${addr.slice(0, 6)}…${addr.slice(-4)}`;
@@ -187,34 +210,31 @@ function ValidatorsPageInner() {
   }, [router, searchParams]);
 
   const [network, setNetwork] = useNetwork(searchParams.get('network'));
-  const [data, setData] = useState<ValidatorsData | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [lastUpdate, setLastUpdate] = useState<Date | null>(null);
-  // Consecutive-failure counter for live-state tolerance (see page.tsx comment).
-  const [failCount, setFailCount] = useState(0);
+  const { data, error, failures: failCount } = useExplorerRecord<ValidatorsData>(
+    `/api/validators?network=${network}`, POLL_INTERVAL);
+  const loading = !data && !error;
+  const lastUpdate = data && !data.building ? new Date(data.dataAsOf ?? data.updatedAt) : null;
   const urlSearch = searchParams.get('search') ?? '';
-  const [search, setSearch] = useState(urlSearch);
-
-  useEffect(() => {
-    // A later keystroke can already have changed the URL while the router
-    // finishes notifying subscribers about the previous edit.
-    const current = new URLSearchParams(window.location.search).get('search') ?? '';
-    if (urlSearch === current) setSearch(current);
-  }, [urlSearch]);
-
+  const search = useSyncExternalStore(subscribeSearch, getSearch, () => urlSearch);
   const changeSearch = (value: string) => {
-    setSearch(value);
     const url = new URL(window.location.href);
     if (value) url.searchParams.set('search', value);
     else url.searchParams.delete('search');
     window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+    window.dispatchEvent(new Event('validator-search-change'));
   };
-  const [sortKey, setSortKey] = useState<SortKey>(view === 'delegator' ? 'pick' : 'score');
+  const [chosenSort, setSortKey] = useState<SortKey | null>(null);
+  const sortKey = chosenSort === null || chosenSort === 'pick' || chosenSort === 'score'
+    ? (view === 'delegator' ? 'pick' : 'score') : chosenSort;
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
-  const [widths, setWidths] = useState<Record<ColKey, number>>(DEFAULT_WIDTHS);
+  const stored = useSyncExternalStore(subscribeWidths, savedWidths, () => null);
+  const persistedWidths = useMemo(() => {
+    try { return { ...DEFAULT_WIDTHS, ...(stored ? JSON.parse(stored) : {}) } as Record<ColKey, number>; }
+    catch { return DEFAULT_WIDTHS; }
+  }, [stored]);
+  const [widthDraft, setWidths] = useState<Record<ColKey, number> | null>(null);
+  const widths = widthDraft ?? persistedWidths;
   const [resizing, setResizing] = useState<ColKey | null>(null);
-  const [page, setPage] = useState(1);
   const [hideUnregistered, setHideUnregistered] = useState(false);
   const [selectedForCompare, setSelectedForCompare] = useState<string[]>([]);
   // Delegator-view filters (used only when view === 'delegator')
@@ -222,19 +242,11 @@ function ValidatorsPageInner() {
   const [minStake, setMinStake] = useState(0);
   const [hideWhales, setHideWhales] = useState(true);
 
-  // When the view changes (via URL or toggle), reset the default sort. Don't
-  // override if user explicitly picked a sort relevant to the other view —
-  // we only swap when the current sort is the OTHER view's default. This way
-  // a user who sorted by Commission in operator view stays on Commission
-  // when switching to delegator view.
-  const prevView = useRef<ViewMode>(view);
-  useEffect(() => {
-    if (prevView.current !== view) {
-      if (view === 'delegator' && sortKey === 'score') setSortKey('pick');
-      else if (view === 'operator' && sortKey === 'pick') setSortKey('score');
-      prevView.current = view;
-    }
-  }, [view, sortKey]);
+  const filters = JSON.stringify([search, view, hideUnregistered, maxCommission, minStake, hideWhales, network]);
+  const [pagination, setPagination] = useState({ filters, page: 1 });
+  if (pagination.filters !== filters) setPagination({ filters, page: 1 });
+  const page = pagination.page;
+  const setPage = (next: number) => setPagination({ filters, page: next });
 
   const toggleCompareSelect = useCallback((addr: string) => {
     setSelectedForCompare(prev => {
@@ -254,34 +266,21 @@ function ValidatorsPageInner() {
     router.push(`/validators/compare?${params.toString()}`);
   }, [selectedForCompare, router, network]);
   const PAGE_SIZE = 20;
-  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const requestGeneration = useRef(0);
-
-  // Restore saved widths from localStorage
-  useEffect(() => {
-    try {
-      const raw = localStorage.getItem(WIDTHS_STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as Partial<Record<ColKey, number>>;
-        setWidths(prev => ({ ...prev, ...parsed }));
-      }
-    } catch {
-      // ignore parse errors — fall back to defaults
-    }
-  }, []);
-
   const startResize = useCallback((key: ColKey) => (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
     const startX = e.clientX;
     const startW = widths[key];
+    let current = widths;
     setResizing(key);
     document.body.style.cursor = 'col-resize';
     document.body.style.userSelect = 'none';
 
     const onMove = (ev: MouseEvent) => {
       const next = Math.max(MIN_COL_WIDTH, Math.round(startW + (ev.clientX - startX)));
-      setWidths(prev => (prev[key] === next ? prev : { ...prev, [key]: next }));
+      if (current[key] === next) return;
+      current = { ...current, [key]: next };
+      setWidths(current);
     };
     const onUp = () => {
       document.removeEventListener('mousemove', onMove);
@@ -289,10 +288,10 @@ function ValidatorsPageInner() {
       document.body.style.cursor = '';
       document.body.style.userSelect = '';
       setResizing(null);
-      setWidths(curr => {
-        try { localStorage.setItem(WIDTHS_STORAGE_KEY, JSON.stringify(curr)); } catch { /* full disk etc. */ }
-        return curr;
-      });
+      try {
+        localStorage.setItem(WIDTHS_STORAGE_KEY, JSON.stringify(current));
+        setWidths(null);
+      } catch { /* keep the draft if storage is unavailable */ }
     };
     document.addEventListener('mousemove', onMove);
     document.addEventListener('mouseup', onUp);
@@ -303,46 +302,6 @@ function ValidatorsPageInner() {
     try { localStorage.removeItem(WIDTHS_STORAGE_KEY); } catch { /* ignore */ }
   }, []);
 
-  const fetchData = useCallback(async () => {
-    const generation = requestGeneration.current;
-    try {
-      const res = await fetch(`/api/validators?network=${network}`);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const json = await res.json();
-      if (generation !== requestGeneration.current) return;
-      if (json.error) throw new Error(json.error);
-      setData(json);
-      setLastUpdate(json.building ? null : new Date(json.dataAsOf ?? json.updatedAt));
-      setError(null);
-      setFailCount(0);
-    } catch (e) {
-      if (generation !== requestGeneration.current) return;
-      setError(String(e));
-      setFailCount(c => c + 1);
-    } finally {
-      if (generation === requestGeneration.current) setLoading(false);
-    }
-  }, [network]);
-
-  // Only re-mount the polling loop on network change. Earlier the deps
-  // included `data?.building` to switch between fast (15s) and slow (30s)
-  // intervals, but that caused a re-render storm: fetchData → setData →
-  // building toggles → effect reruns → setData(null) → fetchData again,
-  // hammering /api/validators and triggering 429s after PM2 restart while
-  // the WS ring was warming up. Stick to a single 30s cadence; during
-  // warmup the user sees a "loading" state for one cycle, no broken loop.
-  useEffect(() => {
-    setLoading(true);
-    setData(null);
-    setError(null);
-    setLastUpdate(null);
-    setFailCount(0);
-    fetchData();
-    if (timerRef.current) clearInterval(timerRef.current);
-    timerRef.current = setInterval(fetchData, POLL_INTERVAL);
-    return () => { requestGeneration.current++; if (timerRef.current) clearInterval(timerRef.current); };
-  }, [fetchData, network]);
-
   function handleSort(key: SortKey) {
     setPage(1);
     if (sortKey === key) {
@@ -352,12 +311,6 @@ function ValidatorsPageInner() {
       setSortDir('desc');
     }
   }
-
-  // Reset to page 1 whenever ANY filter changes so we don't show empty pages. This listed only
-  // `search`, so narrowing via the other controls while on, say, page 10 left the index past the
-  // end of the filtered set: slice(180, 200) of 120 rows is empty, and the footer read
-  // "showing 181-120 of 120".
-  useEffect(() => { setPage(1); }, [search, view, hideUnregistered, maxCommission, minStake, hideWhales, network]);
 
   const processed = useMemo(() => {
     if (!data?.validators) return [];

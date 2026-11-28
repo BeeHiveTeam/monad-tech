@@ -1,7 +1,8 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useExplorerRecord } from '@/lib/useExplorerRecord';
 
 interface ClientVersionInfo {
+  network?: 'mainnet' | 'testnet' | null;
   rpc: string | null;
   installed: string | null;
   latest: string | null;
@@ -11,23 +12,8 @@ interface ClientVersionInfo {
 }
 
 export default function NodeVersionCheck() {
-  const [v, setV] = useState<ClientVersionInfo | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    const load = async () => {
-      try {
-        const r = await fetch('/api/network-health', { cache: 'no-store' });
-        if (!r.ok) return;
-        const j = await r.json() as { clientVersion: ClientVersionInfo };
-        if (!cancelled) setV(j.clientVersion);
-      } catch { /* silent */ }
-    };
-    load();
-    const t = setInterval(load, 5 * 60_000);  // version check every 5 min is plenty
-    return () => { cancelled = true; clearInterval(t); };
-  }, []);
-
+  const { data } = useExplorerRecord<{ clientVersion: ClientVersionInfo }>('/api/network-health', 5 * 60_000);
+  const v = data?.clientVersion;
   if (!v) return null;
 
   const statusColor = v.isUpToDate === true ? '#4CAF6E'
@@ -53,7 +39,7 @@ export default function NodeVersionCheck() {
             INSTALLED (BeeHive)
           </div>
           <div style={{ fontFamily: 'DM Mono, monospace', fontSize: 16, color: 'var(--gold)', overflowWrap: 'anywhere' }}>
-            {v.installed ? `v${v.installed}` : '—'}
+            {v.installed ? `v${v.installed.replace(/^(?:Monad\/)?v?/, '')}` : '—'}
           </div>
         </div>
         <div style={{ flex: '1 1 140px', minWidth: 0 }}>
@@ -70,7 +56,7 @@ export default function NodeVersionCheck() {
         </div>
         <div style={{ flex: '1 1 140px', minWidth: 0 }}>
           <div style={{ fontSize: 9, letterSpacing: '0.08em', color: 'var(--text-muted)', marginBottom: 2 }}>
-            LATEST RELEASE
+            {v.network?.toUpperCase() ?? 'NETWORK'} RELEASE
           </div>
           <div style={{ fontFamily: 'DM Mono, monospace', fontSize: 16, color: 'var(--gold)', overflowWrap: 'anywhere' }}>
             {v.latestUrl && v.latest ? (
@@ -97,7 +83,7 @@ export default function NodeVersionCheck() {
           </div>
           {v.isUpToDate === false && (
             <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 4 }}>
-              pull latest release & redeploy
+              Review the recommended network release.
             </div>
           )}
         </div>

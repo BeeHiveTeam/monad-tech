@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useExplorerRecord } from '@/lib/useExplorerRecord';
 import Link from 'next/link';
 
 type Phase = 'epoch-delay' | 'post-rotation' | 'active' | 'pre-snapshot' | 'unknown';
@@ -61,29 +61,11 @@ const PHASE_STYLE: Record<Phase, { bg: string; fg: string; label: string; hint: 
 };
 
 export default function NextSetProjection({ network }: { network: string }) {
-  const [data, setData] = useState<NextSetData | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    const ctrl = new AbortController();
-    setLoading(true);
-    setData(null);
-    setError(null);
-    fetch(`/api/network/next-set?network=${network}`, { signal: ctrl.signal })
-      .then(async r => {
-        const d = await r.json();
-        if (!r.ok || d.error) throw new Error(d.error || `HTTP ${r.status}`);
-        return d;
-      })
-      .then(d => { if (!ctrl.signal.aborted) { setData(d); setLoading(false); } })
-      .catch(e => { if (!ctrl.signal.aborted) { setError(String(e)); setLoading(false); } });
-    return () => ctrl.abort();
-  }, [network]);
+  const { data, error } = useExplorerRecord<NextSetData>(`/api/network/next-set?network=${network}`);
 
   if (error) return <div className="card" role="status" style={{ padding: 24, color: 'var(--text-muted)' }}>Next-set projection unavailable. Try again shortly.</div>;
 
-  if (loading || !data) {
+  if (!data) {
     return (
       <div className="card" style={{ padding: 24, color: 'var(--text-muted)' }}>
         Loading next-set projection…

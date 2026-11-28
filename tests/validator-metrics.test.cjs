@@ -63,6 +63,29 @@ test('beneficiary observations and block IDs are isolated by network', async () 
   assert.equal(b.getValidatorIdForBlock(10000,'mainnet'),null);
 });
 
+test('a missing log result leaves the scanner at its last successful range', async () => {
+  let tip = 5100;
+  let logResult = {};
+  const {loadTS} = createLoader({mocks: {'./config': {MONAD_RPC_URL: 'https://test.invalid'}},
+    globals: {fetch: async (_url, opts) => {
+      const q = JSON.parse(opts.body);
+      return {ok: true, json: async () => q.method === 'eth_blockNumber' ? {result: tip.toString(16)} : logResult};
+    }}});
+  const scanner = loadTS('lib/beneficiaryMap.ts');
+  await scanner.tickBeneficiaryScanner();
+  assert.equal(scanner.getBeneficiaryMapState().highestBlock, 0);
+  assert.equal(scanner.getBeneficiaryMapState().ageMs, -1);
+  logResult = {result: []};
+  await scanner.tickBeneficiaryScanner();
+  const good = scanner.getBeneficiaryMapState();
+  assert.equal(good.highestBlock, tip);
+  tip++;
+  logResult = {result: null};
+  await scanner.tickBeneficiaryScanner();
+  assert.equal(scanner.getBeneficiaryMapState().highestBlock, good.highestBlock);
+  assert.equal(scanner.getBeneficiaryMapState().lastUpdatedAt, good.lastUpdatedAt);
+});
+
 test('conflicting rewarded IDs are unknown rather than first event wins', async () => {
   const {loadTS}=createLoader({mocks:{'./config':{MONAD_RPC_URL:'https://test.invalid'},
     './networks':{NETWORKS:{mainnet:{rpc:'https://main.invalid'}}}},

@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useExplorerRecord } from '@/lib/useExplorerRecord';
 import Link from 'next/link';
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine, Area, AreaChart,
@@ -81,24 +81,13 @@ function nakamotoColor(n: number, threshold: 33 | 50 | 66): string {
 
 export default function ConcentrationPage() {
   const [network, setNetwork] = useNetwork();
-  const [data, setData] = useState<ConcentrationData | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const ctrl = new AbortController();
-    setLoading(true);
-    fetch(`/api/network/concentration?network=${network}`, { signal: ctrl.signal })
-      .then(r => r.json())
-      .then(d => { setData(d); setLoading(false); })
-      .catch(e => { if (e?.name !== 'AbortError') setLoading(false); });
-    return () => ctrl.abort();
-  }, [network]);
+  const { data, error } = useExplorerRecord<ConcentrationData>(`/api/network/concentration?network=${network}`);
 
   return (
     <>
       <HexBg />
       <div style={{ position: 'relative', zIndex: 1, minHeight: '100vh' }}>
-        <SiteHeader network={network} onNetworkChange={setNetwork} liveState={loading ? 'loading' : 'live'} lastUpdate={null} />
+        <SiteHeader network={network} onNetworkChange={setNetwork} liveState={error ? 'offline' : data ? 'live' : 'loading'} lastUpdate={null} />
 
         <main className="site-main">
           <TabNav />
@@ -122,9 +111,9 @@ export default function ConcentrationPage() {
             </div>
           </div>
 
-          {loading || !data ? (
+          {!data ? (
             <div className="card" style={{ padding: 40, textAlign: 'center', color: 'var(--text-muted)' }}>
-              Loading concentration data…
+              {error || 'Loading concentration data…'}
             </div>
           ) : data.building ? (
             <div className="card" style={{ padding: 40, textAlign: 'center', color: 'var(--text-muted)' }}>

@@ -52,6 +52,15 @@ export default function MyDelegationsPage() {
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
+  const [scanNetwork, setScanNetwork] = useState(network);
+  if (scanNetwork !== network) {
+    setScanNetwork(network);
+    setData(null);
+    setLoading(!!submitted);
+    setBuilding(false);
+    setErr(null);
+  }
+
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 15_000);
     return () => clearInterval(timer);
@@ -62,10 +71,6 @@ export default function MyDelegationsPage() {
     const ctrl = new AbortController();
     let cancelled = false;
     let retry: ReturnType<typeof setTimeout> | undefined;
-    setData(null);
-    setLoading(true);
-    setBuilding(false);
-    setErr(null);
     const load = async () => {
       try {
         const response = await fetch(`/api/my-delegations?address=${submitted}&network=${network}`, {

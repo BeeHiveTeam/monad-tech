@@ -288,7 +288,7 @@ export default function ToolsScriptsPage() {
                    target="_blank" rel="noreferrer" style={{ color: 'var(--gold-dim)' }}>
                   Validator Delegation Program
                 </a>{' '}
-                — flags publicly-exposed RPC ports (VDP forbids "external RPC servicing"),
+                — flags publicly-exposed RPC ports (VDP forbids &quot;external RPC servicing&quot;),
                 bare-metal verification, CVE-2026-31431 mitigation tracking
               </li>
             </ul>

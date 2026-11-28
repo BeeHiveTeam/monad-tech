@@ -4,6 +4,9 @@
 // into separate webpack chunks — a plain module-level `const` would otherwise
 // give each chunk its own copy and readers would see empty data.
 
+import { parsePrometheus, findLatest } from './prom-parser';
+import { getRpcTargets, NETWORK_VERSIONS_URL } from './rpcTargets';
+import type { NetworkId } from './networks';
 import { influxFetch } from './influxFetch';
 import { MONAD_RPC_URL as RPC_URL, LOKI_URL, INFLUX_DB, NODE_METRICS_URL } from './config';
 
@@ -390,18 +393,18 @@ export function getReorgState() {
 }
 
 // ─── Client version tracking ───────────────────────────────────────
-// We can only observe the RPC server's version. We don't have a way to
-// enumerate per-validator versions from a public endpoint, so this is
-// a network-wide signal (RPC = whatever version the public gateway is on).
+// Pair the installed build and network from the same metric sample.
+// The RPC gateway is observed independently and may run a different build.
 
 export async function getClientVersion(): Promise<{
   rpc: string | null;          // Public RPC gateway's reported version (may differ from our node)
   installed: string | null;    // OUR validator's actually running version (from otelcol metric label)
   fetchedAt: number | null;
-  latest: string | null;       // Latest release on GitHub
+  network: NetworkId | null;
+  latest: string | null;       // Foundation recommendation for the observed network
   latestUrl: string | null;
   latestFetchedAt: number | null;
-  isUpToDate: boolean | null;  // installed >= latest
+  isUpToDate: boolean | null;  // null when ahead of the target or when the comparison is unavailable
   rpcMatchesInstalled: boolean | null;
 }> {
   if (!S.clientVersion || Date.now() - S.clientVersion.ts > 5 * 60_000) {
@@ -412,8 +415,9 @@ export async function getClientVersion(): Promise<{
   }
   const rpcVer = S.clientVersion?.value ?? null;
 
-  const installed = await getInstalledVersion();
-  const latest = await getLatestMonadRelease();
+  const node = await getInstalledVersion();
+  const installed = node?.version ?? null;
+  const latest = node?.network ? await getNetworkRelease(node.network) : null;
 
   // Compare semver loosely: strip "Monad/" prefix and "v", compare by tuple.
   // Truth for "up to date" is INSTALLED version (on our validator), not RPC.
@@ -423,10 +427,10 @@ export async function getClientVersion(): Promise<{
   const latestSemver    = latest?.tag ? latest.tag.replace(/^v/, '') : null;
 
   let isUpToDate: boolean | null = null;
-  if (installedSemver && latestSemver) {
-    isUpToDate = compareSemver(installedSemver, latestSemver) >= 0;
-  } else if (rpcSemver && latestSemver) {
-    isUpToDate = compareSemver(rpcSemver, latestSemver) >= 0;
+  const stableVersion = /^\d+\.\d+\.\d+$/;
+  if (installedSemver && latestSemver && stableVersion.test(installedSemver) && stableVersion.test(latestSemver)) {
+    const order = compareSemver(installedSemver, latestSemver);
+    if (order <= 0) isUpToDate = order === 0;
   }
 
   let rpcMatchesInstalled: boolean | null = null;
@@ -436,6 +440,7 @@ export async function getClientVersion(): Promise<{
 
   return {
     rpc: rpcVer,
+    network: node?.network ?? null,
     installed,
     fetchedAt: S.clientVersion?.ts ?? null,
     latest: latest?.tag ?? null,
@@ -453,68 +458,41 @@ export async function getClientVersion(): Promise<{
 // fall through to NODE_METRICS_URL via config.
 const OTELCOL_METRICS = process.env.MONAD_METRICS_URL || NODE_METRICS_URL;
 
-async function getInstalledVersion(): Promise<string | null> {
-  interface Cache { ver: string | null; ts: number }
-  const gCache = globalThis as unknown as { __installedVer__?: Cache };
-  const c = gCache.__installedVer__;
-  if (c && Date.now() - c.ts < 60_000) return c.ver;
+type NodeBuild = { version: string; network: NetworkId | null };
+let cachedBuild: { value: NodeBuild; at: number } | null = null;
+
+async function getInstalledVersion(): Promise<NodeBuild | null> {
+  if (cachedBuild && Date.now() - cachedBuild.at < 60_000) return cachedBuild.value;
   try {
     const res = await fetch(OTELCOL_METRICS, { signal: AbortSignal.timeout(5_000) });
-    if (!res.ok) return c?.ver ?? null;
-    const text = await res.text();
-    // After a binary upgrade, otelcol briefly exports BOTH the old and new
-    // `monad_node_info` series (e.g. service_version 0.14.4 AND 0.14.5). A plain
-    // first-match grabs whichever appears first — usually the STALE one — so the
-    // badge showed the old version after an upgrade. Pick the service_version
-    // from the monad_node_info line with the LATEST timestamp (same rule as
-    // findLatest in /api/beehive). Line: `monad_node_info{...service_version="X"} 1 <tsMs>`
-    let ver: string | null = null;
-    let bestTs = -1;
-    for (const line of text.split('\n')) {
-      if (!line.startsWith('monad_node_info')) continue;
-      const vm = line.match(/service_version="([^"]+)"/);
-      if (!vm) continue;
-      const parts = line.trim().split(/\s+/);
-      const ts = Number(parts[parts.length - 1]);
-      const t = Number.isFinite(ts) ? ts : 0;
-      if (t >= bestTs) { bestTs = t; ver = vm[1]; }
-    }
-    // Fallback for exporters that don't emit monad_node_info: old first-match.
-    if (ver === null) {
-      const m = text.match(/service_version="([^"]+)"/);
-      ver = m ? m[1] : null;
-    }
-    gCache.__installedVer__ = { ver, ts: Date.now() };
-    return ver;
-  } catch {
-    return c?.ver ?? null;
-  }
+    if (!res.ok) return null;
+    const lines = (await res.text()).split('\n');
+    const info = lines.filter(line => line.startsWith('monad_node_info{') && line.includes('service_version="'));
+    const sample = findLatest(parsePrometheus(info.join('\n')), 'monad_node_info')
+      ?? parsePrometheus(lines.find(line => line.startsWith('monad_') && line.includes('service_version="')) ?? '')[0];
+    if (!sample?.labels.service_version) return null;
+    const network = sample.labels.network;
+    const value: NodeBuild = { version: sample.labels.service_version,
+      network: network === 'testnet' || network === 'mainnet' ? network : null };
+    cachedBuild = { value, at: Date.now() };
+    return value;
+  } catch { return null; }
 }
 
-// Public repo with Monad node sources. Confirmed working 2026-04-22.
-const MONAD_RELEASES_REPO = process.env.MONAD_RELEASES_REPO || 'category-labs/monad-bft';
+type NetworkRelease = { tag: string; url: string; fetchedAt: number };
+const networkReleases = new Map<NetworkId, NetworkRelease>();
 
-async function getLatestMonadRelease(): Promise<{ tag: string; url: string; fetchedAt: number } | null> {
-  // Cache aggressively — GitHub has a 60 req/hour unauthenticated rate limit,
-  // and releases don't change more than once per week.
-  interface CacheEntry { tag: string; url: string; fetchedAt: number }
-  const gCache = globalThis as unknown as { __monadRelease__?: CacheEntry };
-  const e = gCache.__monadRelease__;
-  if (e && Date.now() - e.fetchedAt < 60 * 60_000) return e;
-  try {
-    const res = await fetch(`https://api.github.com/repos/${MONAD_RELEASES_REPO}/releases/latest`, {
-      headers: { 'Accept': 'application/vnd.github+json' },
-      signal: AbortSignal.timeout(8_000),
-    });
-    if (!res.ok) return e ?? null;
-    const j = await res.json() as { tag_name?: string; html_url?: string };
-    if (!j.tag_name) return e ?? null;
-    const fresh = { tag: j.tag_name, url: j.html_url ?? '', fetchedAt: Date.now() };
-    gCache.__monadRelease__ = fresh;
-    return fresh;
-  } catch {
-    return e ?? null;
-  }
+async function getNetworkRelease(network: NetworkId): Promise<NetworkRelease | null> {
+  const known = networkReleases.get(network);
+  if (known && Date.now() - known.fetchedAt < 600_000) return known;
+  const version = (await getRpcTargets())[network];
+  if (!version) return null;
+  const tag = 'v' + version;
+  const repo = process.env.MONAD_RELEASES_REPO;
+  const release = { tag, url: repo ? `https://github.com/${repo}/releases/tag/${tag}` : NETWORK_VERSIONS_URL,
+    fetchedAt: Date.now() };
+  networkReleases.set(network, release);
+  return release;
 }
 
 // Compare two dotted numeric version strings. Returns -1, 0, 1.

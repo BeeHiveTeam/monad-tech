@@ -96,7 +96,7 @@ A single horizontal strip giving an at-a-glance health summary. Includes:
 
 | Field | What it means |
 |-------|---------------|
-| **Client version (RPC / installed)** | Version of the Monad node software on (a) the public RPC gateway, (b) our own validator. Compared against the latest GitHub release. If our version is behind, an update is recommended. |
+| **Client version (RPC / installed)** | Version of the Monad node software on (a) the public RPC gateway, (b) our own validator. The installed build is compared with the Monad Foundation recommendation for the network reported by that build. An older stable build shows an available update. |
 | **Peer Geo Distribution** | Top countries and ASNs (hosting providers) hosting the network's validators. Healthy networks are geographically and infrastructurally diverse. |
 
 The `DETAILS →` link opens the [Network Health page](#network-health-page) for the full breakdown.
@@ -412,7 +412,7 @@ The `/node` endpoint and its sub-routes are HTTP-Basic-auth protected (operator-
 | **Loki** (`http://127.0.0.1:3100`) | journald logs from monad-bft, monad-execution, monad-rpc | Logs, `__exec_block` parsing, peer IPs, critical-log detection. |
 | **InfluxDB 1.x** (`https://localhost:8086`, db `monad`) | Persisted metrics: `monad_chain`, `monad_exec`, `monad_reorgs`, `monad_valset_changes` | Long-range history (>15min Loki window). |
 | **otelcol Prometheus** (`$NODE_METRICS_URL`, our own node) | Validator's own metrics export | Resource usage, peer counts, version. |
-| **GitHub** (`category-labs/monad-bft` releases) | Latest release tag | Client version comparison. |
+| **Monad Foundation** (`docs.monad.xyz/networks.json`) | Recommended version per network | Client version comparison. |
 | **ip-api.com** | Peer IP → country / ASN | Geo distribution. |
 
 ---
