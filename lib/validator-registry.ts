@@ -157,50 +157,6 @@ function decodeValidatorResult(raw: string): ChainValidatorData | null {
   };
 }
 
-async function fetchChainData(
-  validators: GithubValidatorInfo[],
-  rpcUrl: string
-): Promise<Map<number, ChainValidatorData>> {
-  const result = new Map<number, ChainValidatorData>();
-  // batchSize 100→25 to stay under [[monad-rpc-pacing]] hard rule. eth_call to
-  // the staking precompile probably uses a different internal path than
-  // eth_getBlockByNumber (it doesn't go through MonadDb state lookups), but
-  // we keep batch=25 for consistency with the rule until empirically proven
-  // safe at higher sizes.
-  const batchSize = 25;
-
-  for (let i = 0; i < validators.length; i += batchSize) {
-    const batch = validators.slice(i, i + batchSize);
-    const requests = batch.map((v, idx) => ({
-      jsonrpc: '2.0',
-      id: idx,
-      method: 'eth_call',
-      params: [
-        {
-          to: STAKING_PRECOMPILE,
-          data: '0x2b6d639a' + v.id.toString(16).padStart(64, '0'),
-        },
-        'latest',
-      ],
-    }));
-
-    const res = await fetch(rpcUrl, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(requests),
-      signal: AbortSignal.timeout(30000),
-    });
-    if (!res.ok) continue;
-
-    const items = await res.json() as { id: number; result?: string }[];
-    for (const item of items) {
-      const data = decodeValidatorResult(item.result ?? '');
-      if (data) result.set(batch[item.id].id, data);
-    }
-  }
-  return result;
-}
-
 export function getRegistryEntries(network: NetworkId = 'testnet') {
   return getRegistrySnapshot(network);
 }

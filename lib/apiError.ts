@@ -19,7 +19,6 @@ export function apiError(
 ): NextResponse {
   const requestId = crypto.randomBytes(6).toString('hex');
   // Full error to server log (PM2 captures stderr).
-  // eslint-disable-next-line no-console
   console.error(`[apiError ${requestId}] (${context})`, err);
   return NextResponse.json(
     {

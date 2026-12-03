@@ -143,7 +143,6 @@ interface GhCommit {
   sha: string;
   commit: { committer: { date: string } };
 }
-interface GhContent { size: number }
 
 async function buildCatalog(): Promise<CatalogResponse> {
   const apiBase = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}`;

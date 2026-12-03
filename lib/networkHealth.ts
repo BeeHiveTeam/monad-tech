@@ -523,7 +523,6 @@ async function extractPeerIps(): Promise<string[]> {
     `&start=${startNs}&end=${endNs}&limit=1500&direction=backward`;
   const res = await fetch(url, { signal: AbortSignal.timeout(45_000) });
   if (!res.ok) {
-    // eslint-disable-next-line no-console
     console.log(`[geo] Loki fetch failed: ${res.status}`);
     return [];
   }
@@ -532,7 +531,6 @@ async function extractPeerIps(): Promise<string[]> {
   };
   const streams = j.data?.result ?? [];
   const totalLines = streams.reduce((n, s) => n + (s.values?.length ?? 0), 0);
-  // eslint-disable-next-line no-console
   console.log(`[geo] Loki returned ${streams.length} streams, ${totalLines} lines`);
   const ips = new Set<string>();
   // Matches any occurrence `remote_addr` followed by IP, tolerant of quoting
@@ -575,14 +573,11 @@ async function geolocateBatch(ips: string[]): Promise<void> {
 
 export async function refreshGeoDistribution(): Promise<void> {
   try {
-    // eslint-disable-next-line no-console
     console.log(`[geo] refresh start, LOKI_URL=${LOKI_URL}`);
     const ips = await extractPeerIps();
-    // eslint-disable-next-line no-console
     console.log(`[geo] extracted ${ips.length} peer IPs from Loki`);
     if (ips.length === 0) return;
     await geolocateBatch(ips);
-    // eslint-disable-next-line no-console
     console.log(`[geo] geolocation complete, ipCache size=${S.ipCache.size}`);
 
     const byCountry = new Map<string, { country: string; countryCode: string; count: number }>();
@@ -606,10 +601,8 @@ export async function refreshGeoDistribution(): Promise<void> {
       byAsn: [...byAsn.values()].sort((a, b) => b.count - a.count).slice(0, 15),
       sampleIps: S.ipCache.size,
     };
-    // eslint-disable-next-line no-console
     console.log(`[geo] summary built: countries=${S.geoSummary.byCountry.length} asns=${S.geoSummary.byAsn.length}`);
   } catch (e) {
-    // eslint-disable-next-line no-console
     console.log(`[geo] refresh error: ${e}`);
   }
 }
@@ -665,7 +658,6 @@ export async function tickValidatorSetTracker(): Promise<void> {
     if (S.prevValidatorSet && S.prevValidatorSet.size > 50) {
       const shrinkPct = (S.prevValidatorSet.size - curr.size) / S.prevValidatorSet.size;
       if (shrinkPct > 0.20) {
-        // eslint-disable-next-line no-console
         console.warn(`[valset-tracker] curr=${curr.size} prev=${S.prevValidatorSet.size} (-${(shrinkPct*100).toFixed(1)}%) — likely partial response, skipping diff`);
         return;
       }

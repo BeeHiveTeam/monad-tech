@@ -10,7 +10,7 @@ import { useNetwork } from '@/lib/useNetwork';
 import MainnetSoonCard from '@/components/MainnetSoonCard';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid,
-  Tooltip, ResponsiveContainer, Brush, ReferenceLine, Cell,
+  Tooltip, ResponsiveContainer, Brush, ReferenceLine,
 } from 'recharts';
 
 interface HistoryPoint {

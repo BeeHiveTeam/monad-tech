@@ -157,22 +157,6 @@ async function influxWrite(lines: string): Promise<void> {
   }
 }
 
-async function influxQuery(q: string): Promise<unknown[] | null> {
-  try {
-    const res = await influxFetch(
-      `/query?db=${INFLUX_DB}&q=${encodeURIComponent(q)}`,
-      { signal: AbortSignal.timeout(4000) },
-    );
-    if (!res.ok) return null;
-    const json = await res.json() as {
-      results: Array<{ series?: Array<{ values?: unknown[][] }> }>
-    };
-    return json.results?.[0]?.series?.[0]?.values ?? null;
-  } catch {
-    return null;
-  }
-}
-
 interface SubtypeDelta {
   key: string;
   field: string; // InfluxDB field name — also the query key for the timeline endpoint
@@ -527,7 +511,6 @@ export async function GET() {
   } catch (err) {
     // Log full error server-side so operators can drill in from PM2 logs.
     // Client gets a generic offline state — no internal paths/URLs leak.
-    // eslint-disable-next-line no-console
     console.error('[api/node] metrics fetch failed', err);
     return NextResponse.json({
       error: 'Metrics endpoint unreachable',

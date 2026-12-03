@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { apiError } from '@/lib/apiError';
 import { getValidatorInfo } from '@/lib/validator-monikers';
-import { ensureRegistryLoaded, getConsensusIds, getChainDataById } from '@/lib/validator-registry';
+import { ensureRegistryLoaded, getChainDataById } from '@/lib/validator-registry';
 import { NETWORKS, NetworkId } from '@/lib/networks';
 
 export const dynamic = 'force-dynamic';

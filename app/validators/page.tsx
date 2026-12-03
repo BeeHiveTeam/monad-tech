@@ -372,7 +372,6 @@ function ValidatorsPageInner() {
     });
   }, [data, search, sortKey, sortDir, hideUnregistered, view, maxCommission, minStake, hideWhales]);
 
-  const explorer = NETWORKS[network].explorer;
   // Tolerant of single transient failures — same pattern as home page.
   const liveState = validatorLiveState(data, loading, failCount);
 

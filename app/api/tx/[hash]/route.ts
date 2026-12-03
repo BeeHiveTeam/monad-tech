@@ -100,7 +100,6 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ hash: strin
     const toBigInt = (h?: string | null) => h ? BigInt(h) : BigInt(0);
     const toNum    = (h?: string | null) => h ? parseInt(h, 16) : null;
     const valueWei = toBigInt(txRaw.value);
-    const gasLimit = toBigInt(txRaw.gas);
     const gasPrice = toBigInt(txRaw.gasPrice);
     const gasUsed  = receiptRaw ? toBigInt(receiptRaw.gasUsed) : BigInt(0);
     const effGasPrice = receiptRaw?.effectiveGasPrice

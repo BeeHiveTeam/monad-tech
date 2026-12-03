@@ -61,7 +61,6 @@ export function rotateMainnetRpc(reason?: string): string {
   const before = list[g.__monadRpcActiveIdx__!.mainnet % list.length];
   g.__monadRpcActiveIdx__!.mainnet = (g.__monadRpcActiveIdx__!.mainnet + 1) % list.length;
   const after = list[g.__monadRpcActiveIdx__!.mainnet % list.length];
-  // eslint-disable-next-line no-console
   console.warn(`[rpc-fallback] mainnet ${before} → ${after}${reason ? ` (${reason})` : ''}`);
   return after;
 }

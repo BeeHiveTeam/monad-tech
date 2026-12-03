@@ -3,7 +3,6 @@ const assert = require('node:assert/strict');
 const { loadTS } = require('./helpers/load-ts.cjs');
 
 const word = n => BigInt(n).toString(16).padStart(64, '0');
-const address = id => '0x' + id.toString(16).padStart(40, '0');
 const validatorResult = id => '0x' + [word(id), word(0), word(10n ** 25n), word(0), word(10n ** 17n), word(0), word(10n ** 25n), word(0), word(10n ** 25n), word(0)].join('');
 const consensusResult = '0x' + [word(1), word(0), word(96), word(2), word(1), word(2)].join('');
 const response = (value, ok = true) => ({ ok, status: ok ? 200 : 503, json: async () => value });

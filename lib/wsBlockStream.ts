@@ -264,10 +264,6 @@ async function enrichBlock(num: number): Promise<void> {
 // hydrate from the latest write so participationLong stays meaningful across
 // PM2 restarts. No RPC overhead — InfluxDB is on the same host as dashboard.
 
-function escapeStr(v: string): string {
-  return v.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
-}
-
 async function writeAggregateSnapshot(): Promise<void> {
   if (S.minerAggregate.size === 0) return;
   const ts = Date.now();
@@ -366,10 +362,8 @@ async function hydrateAggregateFromInflux(): Promise<void> {
         if (startedAt > 0) S.aggregateStartedAt = startedAt;
       }
     }
-    // eslint-disable-next-line no-console
     console.log(`[wsBlockStream] hydrated ${restored} miner aggregates from InfluxDB, total=${S.totalBlocksObserved} blocks`);
   } catch (e) {
-    // eslint-disable-next-line no-console
     console.log(`[wsBlockStream] hydrate failed: ${e instanceof Error ? e.message : e}`);
   }
 }
@@ -405,7 +399,6 @@ function connect() {
       method: 'eth_subscribe',
       params: ['newHeads'],
     }));
-    // eslint-disable-next-line no-console
     console.log('[wsBlockStream] connected, subscribing to newHeads');
   });
 
@@ -419,7 +412,6 @@ function connect() {
     // Subscription confirmation
     if (msg.id === 1 && typeof msg.result === 'string') {
       S.subscriptionId = msg.result;
-      // eslint-disable-next-line no-console
       console.log(`[wsBlockStream] subscribed sub=${msg.result}`);
       return;
     }
@@ -435,7 +427,6 @@ function connect() {
 
   ws.on('error', (err) => {
     S.lastError = err.message;
-    // eslint-disable-next-line no-console
     console.log(`[wsBlockStream] error: ${err.message}`);
   });
 
@@ -443,7 +434,6 @@ function connect() {
     S.connected = false;
     S.subscriptionId = null;
     S.ws = null;
-    // eslint-disable-next-line no-console
     console.log(`[wsBlockStream] closed, reconnect attempt ${S.reconnectAttempts + 1}`);
     scheduleReconnect();
   });
@@ -452,7 +442,6 @@ function connect() {
 // ── Public API ────────────────────────────────────────────────────────────
 export function startWsBlockStream() {
   if (S.ws || S.reconnectTimer) return; // already running
-  // eslint-disable-next-line no-console
   console.log(`[wsBlockStream] starting, ws=${WS_URL} ring=${RING_SIZE}`);
   S.startedAt = Date.now();
   // Hydrate from InfluxDB FIRST so participationLong is meaningful

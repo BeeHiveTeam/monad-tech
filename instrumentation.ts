@@ -153,6 +153,5 @@ export async function register() {
     setInterval(runTopContractsTick, 60_000);
   }, 45_000);
 
-  // eslint-disable-next-line no-console
   console.log(`[instrumentation] background pollers started: /api/node (10s), reorg (4s, depth=15), set-tracker (60s), geo (30m), exec-writer (30s), stats (15s), anomaly-detectors (30s), ws-block-stream (push), top-contracts-writer (60s)`);
 }
