@@ -51,14 +51,25 @@ function safeInteger(value: unknown) {
   return n;
 }
 
+function snapshotTimes(doc: Record<string, unknown>, now: number) {
+  const hasCurrent = 'generated_at_ts' in doc || 'published_at_ts' in doc;
+  const hasLegacy = 'fetched_at_epoch' in doc || 'published_at_epoch' in doc;
+  const observed = safeInteger(hasCurrent ? doc.generated_at_ts : doc.fetched_at_epoch);
+  const published = safeInteger(hasCurrent ? doc.published_at_ts : doc.published_at_epoch);
+  if (hasCurrent && hasLegacy && (safeInteger(doc.fetched_at_epoch) !== observed
+      || safeInteger(doc.published_at_epoch) !== published)) throw Error('Conflicting snapshot times');
+  const observedAt = observed * 1000;
+  const publishedAt = published * 1000;
+  if (!observedAt || observedAt > publishedAt || publishedAt > now + 60_000) throw Error('Invalid snapshot time');
+  return { observedAt, publishedAt };
+}
+
 export function parseInfra(text: string, network: NetworkId, now = Date.now()): InfraSnapshot {
   // These files encode wei as unquoted JSON integers. Preserve the original digits.
   const doc = object(parse(text, undefined, token => token));
   if (doc.network !== network || doc.chain_id !== chains[network] || !Array.isArray(doc.validators)
       || !doc.validators.length || safeInteger(doc.count) !== doc.validators.length) throw Error('Invalid network or count');
-  const observedAt = safeInteger(doc.fetched_at_epoch) * 1000;
-  const publishedAt = safeInteger(doc.published_at_epoch) * 1000;
-  if (!observedAt || observedAt > publishedAt || publishedAt > now + 60_000) throw Error('Invalid snapshot time');
+  const { observedAt, publishedAt } = snapshotTimes(doc, now);
   const ids = new Set<number>();
   const validators = doc.validators.map((value: unknown): InfraValidator => {
     const row = object(value), staking = object(row.staking), checks = object(row.compliance);

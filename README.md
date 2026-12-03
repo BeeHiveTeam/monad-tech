@@ -1,6 +1,6 @@
 # monad-tech
 
-Real-time **Monad observability dashboard** — testnet is fully live, mainnet runs in preview against public RPCs. Focus on the things other explorers don't show: parallel-execution metrics, a unified incident timeline, validator health scoring, network-wide decentralization insights, and a curated public-RPC catalog with live latency monitor.
+BeeHive’s Monad observability dashboard shows execution metrics, validator comparisons and an incident timeline on testnet. The mainnet preview uses public RPCs. The [validator registry](https://monad-tech.com/validators/registry) uses MonadInfra snapshots for both networks and shows when each snapshot was observed.
 
 🌐 Live: <https://monad-tech.com> · (legacy alias <https://monad-tech.bee-hive.work>)
 
