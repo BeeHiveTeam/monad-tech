@@ -45,7 +45,7 @@ function requiresAuth(pathname: string): boolean {
 }
 
 // ---------------------------------------------------------------------------
-// Middleware entry point
+// Proxy entry point
 // ---------------------------------------------------------------------------
 export const config = {
   matcher: [
@@ -57,7 +57,7 @@ export const config = {
   ],
 };
 
-export function middleware(req: NextRequest) {
+export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
   // Rate limit all /api/* routes.

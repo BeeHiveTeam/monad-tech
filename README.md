@@ -226,11 +226,11 @@ server {
 }
 ```
 
-Middleware in `middleware.ts` adds in-app rate limiting (300 req / min / IP). Cloudflare handles
+The Next.js proxy in `proxy.ts` enforces Basic authentication on internal routes and adds API rate limiting (300 req / min / IP). Cloudflare handles
 the outer layer.
 
 Requests are exempted from the limiter only if they are genuine loopback (Host is a loopback
-address and no forwarding header is present) or carry `X-Internal-API-Token` matching
+address and no forwarding header is present) or carry `X-Internal-Token` matching
 `INTERNAL_API_TOKEN`. Set that variable if background callers reach the app through anything
 other than loopback — a request with no client address is now rate-limited like any other,
 not treated as internal.

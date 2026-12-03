@@ -36,7 +36,7 @@ export async function register() {
         cache: 'no-store',
       });
       if (!res.ok && res.status !== 401) {
-        // 401 means middleware rejected — log once at startup so the operator notices.
+        // 401 means the proxy rejected the poller credentials.
         // Other errors (5xx, network) we just swallow — next tick retries.
       }
     } catch {
