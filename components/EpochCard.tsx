@@ -24,7 +24,7 @@ export default function EpochCard({ current, blockInEpoch, blocksPerEpoch, block
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 14 }}>
         <div>
           <div style={{
-            fontSize: 11, letterSpacing: '0.1em', textTransform: 'uppercase',
+            fontSize: 12, letterSpacing: '0.1em', textTransform: 'uppercase',
             color: 'var(--text-muted)', marginBottom: 6,
           }}>
             Current Epoch
@@ -39,7 +39,7 @@ export default function EpochCard({ current, blockInEpoch, blocksPerEpoch, block
         </div>
         <div style={{ textAlign: 'right' }}>
           <div style={{
-            fontSize: 11, letterSpacing: '0.1em', textTransform: 'uppercase',
+            fontSize: 12, letterSpacing: '0.1em', textTransform: 'uppercase',
             color: 'var(--text-muted)', marginBottom: 6,
           }}>
             {inEpochDelayPeriod ? 'Epoch transition pending' : 'Next boundary ≈'}
@@ -51,7 +51,7 @@ export default function EpochCard({ current, blockInEpoch, blocksPerEpoch, block
           }}>
             {inEpochDelayPeriod ? 'Delay period' : fmtDuration(secondsUntilNext)}
           </div>
-          <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4, fontFamily: 'DM Mono, monospace' }}>
+          <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 4, fontFamily: 'DM Mono, monospace' }}>
             {inEpochDelayPeriod ? 'Waiting for consensus rounds' : `${blocksUntilNext.toLocaleString('en-US')} blocks (estimate)`}
           </div>
         </div>
@@ -72,7 +72,7 @@ export default function EpochCard({ current, blockInEpoch, blocksPerEpoch, block
       </div>
       <div style={{
         display: 'flex', justifyContent: 'space-between',
-        fontSize: 11, color: 'var(--text-muted)', fontFamily: 'DM Mono, monospace',
+        fontSize: 12, color: 'var(--text-muted)', fontFamily: 'DM Mono, monospace',
       }}>
         <span title="Block-boundary position is approximate, not exact epoch progress.">{blockInEpoch.toLocaleString('en-US')} / {blocksPerEpoch.toLocaleString('en-US')}</span>
         <span>{progressPct.toFixed(1)}%</span>

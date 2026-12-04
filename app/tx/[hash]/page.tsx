@@ -54,7 +54,7 @@ function KV({ label, children }: { label: string; children: React.ReactNode }) {
       borderBottom: '1px solid rgba(201,168,76,0.06)',
       alignItems: 'start',
     }}>
-      <div style={{ fontSize: 10, letterSpacing: '0.08em', color: 'var(--text-muted)', textTransform: 'uppercase', paddingTop: 2 }}>
+      <div style={{ fontSize: 12, letterSpacing: '0.08em', color: 'var(--text-muted)', textTransform: 'uppercase', paddingTop: 2 }}>
         {label}
       </div>
       <div style={{ fontSize: 13, color: 'var(--text)', fontFamily: 'DM Mono, monospace', wordBreak: 'break-all' }}>
@@ -80,7 +80,7 @@ function Copyable({ value, href }: { value: string; href?: string }) {
         style={{
           background: 'transparent', border: '1px solid rgba(201,168,76,0.2)',
           color: 'var(--text-muted)', padding: '1px 6px', borderRadius: 3,
-          fontSize: 9, cursor: 'pointer', fontFamily: 'DM Mono, monospace',
+          fontSize: 12, cursor: 'pointer', fontFamily: 'DM Mono, monospace',
         }}
       >copy</button>
     </span>
@@ -129,7 +129,7 @@ export default function TxPage() {
           }}>
             Transaction Details
           </h1>
-          <div style={{ fontSize: 11, color: 'var(--text-muted)', fontFamily: 'DM Mono, monospace', wordBreak: 'break-all' }}>
+          <div style={{ fontSize: 12, color: 'var(--text-muted)', fontFamily: 'DM Mono, monospace', wordBreak: 'break-all' }}>
             {hash}
           </div>
         </div>
@@ -153,7 +153,7 @@ export default function TxPage() {
                 display: 'flex', justifyContent: 'space-between', alignItems: 'baseline',
                 gap: 16, marginBottom: 18, flexWrap: 'wrap',
               }}>
-                <div style={{ fontSize: 11, letterSpacing: '0.12em', color: 'var(--gold)' }}>
+                <div style={{ fontSize: 12, letterSpacing: '0.12em', color: 'var(--gold)' }}>
                   OVERVIEW
                 </div>
                 <div style={{
@@ -199,7 +199,7 @@ export default function TxPage() {
                 <span style={{ color: 'var(--gold)', fontSize: 14 }}>
                   {tx.value.mon} MON
                 </span>
-                <span style={{ color: 'var(--text-muted)', marginLeft: 12, fontSize: 11 }}>
+                <span style={{ color: 'var(--text-muted)', marginLeft: 12, fontSize: 12 }}>
                   ({tx.value.wei} wei)
                 </span>
               </KV>
@@ -217,7 +217,7 @@ export default function TxPage() {
             </div>
 
             <div className="card" style={{ padding: '20px 24px', marginBottom: 16 }}>
-              <div style={{ fontSize: 11, letterSpacing: '0.12em', color: 'var(--gold)', marginBottom: 10 }}>
+              <div style={{ fontSize: 12, letterSpacing: '0.12em', color: 'var(--gold)', marginBottom: 10 }}>
                 GAS & FEES
               </div>
               <KV label="Gas limit">{tx.gas.limit?.toLocaleString('en-US') ?? '—'}</KV>
@@ -239,7 +239,7 @@ export default function TxPage() {
             </div>
 
             <div className="card" style={{ padding: '20px 24px', marginBottom: 16 }}>
-              <div style={{ fontSize: 11, letterSpacing: '0.12em', color: 'var(--gold)', marginBottom: 10 }}>
+              <div style={{ fontSize: 12, letterSpacing: '0.12em', color: 'var(--gold)', marginBottom: 10 }}>
                 TECHNICAL
               </div>
               <KV label="Nonce">{tx.nonce ?? '—'}</KV>
@@ -255,7 +255,7 @@ export default function TxPage() {
                     <pre style={{
                       marginTop: 8, padding: '10px', borderRadius: 4,
                       background: 'rgba(0,0,0,0.4)', border: '1px solid rgba(201,168,76,0.08)',
-                      fontSize: 10, whiteSpace: 'pre-wrap', wordBreak: 'break-all',
+                      fontSize: 12, whiteSpace: 'pre-wrap', wordBreak: 'break-all',
                       color: 'rgba(200,200,180,0.75)',
                     }}>
                       {tx.input}
@@ -267,7 +267,7 @@ export default function TxPage() {
 
             {tx.logs.length > 0 && (
               <div className="card" style={{ padding: '20px 24px', marginBottom: 16 }}>
-                <div style={{ fontSize: 11, letterSpacing: '0.12em', color: 'var(--gold)', marginBottom: 10 }}>
+                <div style={{ fontSize: 12, letterSpacing: '0.12em', color: 'var(--gold)', marginBottom: 10 }}>
                   EVENT LOGS ({tx.logs.length})
                 </div>
                 {tx.logs.map((log, i) => (
@@ -277,16 +277,16 @@ export default function TxPage() {
                     background: 'rgba(0,0,0,0.3)',
                   }}>
                     <div style={{
-                      fontSize: 10, letterSpacing: '0.08em', color: 'var(--gold)',
+                      fontSize: 12, letterSpacing: '0.08em', color: 'var(--gold)',
                       marginBottom: 6, fontFamily: 'DM Mono, monospace',
                     }}>
                       LOG #{log.logIndex}
                     </div>
-                    <div style={{ fontSize: 11, fontFamily: 'DM Mono, monospace', marginBottom: 6 }}>
+                    <div style={{ fontSize: 12, fontFamily: 'DM Mono, monospace', marginBottom: 6 }}>
                       <span style={{ color: 'var(--text-muted)' }}>address: </span>
                       <span style={{ color: 'var(--text)' }}>{log.address}</span>
                     </div>
-                    <div style={{ fontSize: 11, fontFamily: 'DM Mono, monospace', marginBottom: 6 }}>
+                    <div style={{ fontSize: 12, fontFamily: 'DM Mono, monospace', marginBottom: 6 }}>
                       <div style={{ color: 'var(--text-muted)', marginBottom: 2 }}>topics:</div>
                       {log.topics.map((t, j) => (
                         <div key={j} style={{ color: 'var(--text)', marginLeft: 12, wordBreak: 'break-all' }}>
@@ -294,7 +294,7 @@ export default function TxPage() {
                         </div>
                       ))}
                     </div>
-                    <div style={{ fontSize: 11, fontFamily: 'DM Mono, monospace' }}>
+                    <div style={{ fontSize: 12, fontFamily: 'DM Mono, monospace' }}>
                       <span style={{ color: 'var(--text-muted)' }}>data: </span>
                       <span style={{ color: 'var(--text)', wordBreak: 'break-all' }}>{log.data}</span>
                     </div>
@@ -305,7 +305,7 @@ export default function TxPage() {
 
             <div style={{ textAlign: 'center', marginTop: 24 }}>
               <Link href={`/overview?network=${network}`} style={{
-                color: 'var(--text-muted)', fontSize: 11,
+                color: 'var(--text-muted)', fontSize: 12,
                 letterSpacing: '0.08em', textDecoration: 'none',
               }}>
                 ← back to Network Status

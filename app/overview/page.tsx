@@ -364,7 +364,7 @@ export default function Home() {
           </div>
 
           {/* Page-specific status — site-wide credits + contact links live in the global Footer */}
-          <div style={{ textAlign: 'center', marginTop: 40, paddingBottom: 0, color: 'var(--text-muted)', fontSize: 11, letterSpacing: '0.06em' }}>
+          <div style={{ textAlign: 'center', marginTop: 40, paddingBottom: 0, color: 'var(--text-muted)', fontSize: 12, letterSpacing: '0.06em' }}>
             Monad Network Monitor · Updates every {POLL_INTERVAL / 1000}s
           </div>
         </main>
@@ -439,7 +439,7 @@ function ChainChart({
                 padding: '4px 12px', borderRadius: 6, border: '1px solid var(--border)',
                 background: mode === m ? 'rgba(201,168,76,0.15)' : 'transparent',
                 color: mode === m ? 'var(--gold)' : 'var(--text-muted)',
-                fontSize: 11, letterSpacing: '0.08em', textTransform: 'uppercase', cursor: 'pointer',
+                fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', cursor: 'pointer',
               }}
             >
               {MODE_META[m].label}
@@ -461,7 +461,7 @@ function ChainChart({
                 onClick={() => onRangeChange(r.key)}
                 style={{
                   padding: '3px 9px',
-                  fontFamily: 'DM Mono, monospace', fontSize: 10, letterSpacing: '0.05em',
+                  fontFamily: 'DM Mono, monospace', fontSize: 12, letterSpacing: '0.05em',
                   background: active ? 'var(--gold)' : 'transparent',
                   color: active ? '#000' : 'var(--text-muted)',
                   border: `1px solid ${active ? 'var(--gold)' : 'var(--border)'}`,

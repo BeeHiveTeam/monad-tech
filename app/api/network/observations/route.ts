@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { INFLUX_DB } from '@/lib/config';
 import { influxFetch } from '@/lib/influxFetch';
+import { PROBE_INTERVAL } from '@/lib/observationWriter';
 
 export const dynamic = 'force-dynamic';
 type Day = Record<string, number | null>;
@@ -35,6 +36,6 @@ export async function GET(req: NextRequest) {
       cache.set(days,entry);
     } catch { return NextResponse.json({error:'Observation history is unavailable.'},{status:503}); }
   }
-  return NextResponse.json({network:'testnet', periodDays:days,asOf:entry.at,days:entry.days},
+  return NextResponse.json({network:'testnet', periodDays:days,scheduledChecks:days * 86_400_000 / PROBE_INTERVAL,asOf:entry.at,days:entry.days},
     {headers:{'Cache-Control':'public, max-age=30'}});
 }

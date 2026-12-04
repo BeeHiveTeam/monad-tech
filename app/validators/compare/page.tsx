@@ -208,7 +208,7 @@ function CompareInner() {
             <button
               onClick={copyShareLink}
               style={{
-                padding: '6px 14px', fontFamily: 'DM Mono, monospace', fontSize: 11,
+                padding: '6px 14px', fontFamily: 'DM Mono, monospace', fontSize: 12,
                 background: 'transparent', color: 'var(--gold)',
                 border: '1px solid var(--gold)', borderRadius: 4, cursor: 'pointer',
                 letterSpacing: '0.06em',
@@ -221,7 +221,7 @@ function CompareInner() {
         <div className="card" style={{ padding: 16, marginBottom: 16, position: 'relative' }}>
           <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
             <span style={{
-              fontSize: 11, fontFamily: 'DM Mono, monospace', color: 'var(--text-muted)',
+              fontSize: 12, fontFamily: 'DM Mono, monospace', color: 'var(--text-muted)',
               letterSpacing: '0.06em',
             }}>
               ADD VALIDATOR ({selected.length}/5)
@@ -256,7 +256,7 @@ function CompareInner() {
                     display: 'block', width: '100%', textAlign: 'left',
                     padding: '8px 12px', background: 'transparent', color: 'var(--text)',
                     border: 'none', borderBottom: '1px solid var(--border)',
-                    cursor: 'pointer', fontFamily: 'DM Mono, monospace', fontSize: 11,
+                    cursor: 'pointer', fontFamily: 'DM Mono, monospace', fontSize: 12,
                   }}
                 >
                   <span style={{ color: 'var(--gold)' }}>{v.moniker ?? '—'}</span>
@@ -276,7 +276,7 @@ function CompareInner() {
                 display: 'inline-flex', alignItems: 'center', gap: 8,
                 padding: '4px 10px', background: 'rgba(201,168,76,0.08)',
                 border: '1px solid rgba(201,168,76,0.3)', borderRadius: 4,
-                fontFamily: 'DM Mono, monospace', fontSize: 11,
+                fontFamily: 'DM Mono, monospace', fontSize: 12,
               }}>
                 <span style={{ color: 'var(--gold)' }}>{v.moniker ?? shorten(v.address)}</span>
                 <button onClick={() => removeValidator(v.address)} style={{
@@ -328,7 +328,7 @@ function CompareInner() {
                       }}>
                         {v.moniker ?? shorten(v.address)}
                       </div>
-                      <div style={{ fontFamily: 'DM Mono, monospace', fontSize: 9, color: 'var(--text-muted)' }}>
+                      <div style={{ fontFamily: 'DM Mono, monospace', fontSize: 13, color: 'var(--text-muted)' }}>
                         {shorten(v.address)}
                       </div>
                     </th>
@@ -379,7 +379,7 @@ function CompareInner() {
 
         {data?.aggregate && chosen.length > 0 && (
           <p style={{
-            marginTop: 14, fontSize: 10, color: 'var(--text-muted)',
+            marginTop: 14, fontSize: 12, color: 'var(--text-muted)',
             lineHeight: 1.5, fontFamily: 'DM Mono, monospace',
           }}>
             Long-window data covers {Math.round(data.aggregate.windowSec / 60)} min
@@ -399,7 +399,7 @@ const thStyle: React.CSSProperties = {
   textAlign: 'left',
   padding: '12px 14px',
   fontFamily: 'DM Mono, monospace',
-  fontSize: 10,
+  fontSize: 12,
   fontWeight: 'normal',
   letterSpacing: '0.08em',
   color: 'var(--text-muted)',
@@ -417,7 +417,7 @@ const tdStyle: React.CSSProperties = {
 
 const labelStyle: React.CSSProperties = {
   ...tdStyle,
-  fontSize: 10,
+  fontSize: 12,
   letterSpacing: '0.06em',
   color: 'var(--text-muted)',
   textTransform: 'uppercase',

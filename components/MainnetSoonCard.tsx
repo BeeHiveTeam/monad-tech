@@ -31,7 +31,7 @@ export default function MainnetSoonCard({ title, description }: Props) {
         {title}
       </div>
       <div style={{
-        fontSize: 11, letterSpacing: '0.1em',
+        fontSize: 12, letterSpacing: '0.1em',
         color: '#E8A020', marginBottom: 8,
       }}>
         ⚠ MAINNET — COMING SOON

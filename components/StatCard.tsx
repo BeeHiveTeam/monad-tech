@@ -11,7 +11,7 @@ export default function StatCard({ label, value, sub, icon, accent, unit }: Prop
   return (
     <div className="card card-hover stat-card" style={{ padding: '20px 24px', display: 'flex', flexDirection: 'column', gap: 8 }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <span className="stat-card-label" style={{ fontSize: 11, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--text-muted)' }}>
+        <span className="stat-card-label" style={{ fontSize: 12, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--text-muted)' }}>
           {label}
         </span>
         {icon && <span style={{ color: 'var(--gold)', opacity: 0.7 }}>{icon}</span>}

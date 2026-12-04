@@ -35,7 +35,7 @@ export default function NodeVersionCheck() {
         gap: '16px 24px', alignItems: 'flex-start', minWidth: 0,
       }}>
         <div style={{ flex: '1 1 140px', minWidth: 0 }}>
-          <div style={{ fontSize: 9, letterSpacing: '0.08em', color: 'var(--text-muted)', marginBottom: 2 }}>
+          <div style={{ fontSize: 12, letterSpacing: '0.08em', color: 'var(--text-muted)', marginBottom: 2 }}>
             INSTALLED (BeeHive)
           </div>
           <div style={{ fontFamily: 'DM Mono, monospace', fontSize: 16, color: 'var(--gold)', overflowWrap: 'anywhere' }}>
@@ -43,7 +43,7 @@ export default function NodeVersionCheck() {
           </div>
         </div>
         <div style={{ flex: '1 1 140px', minWidth: 0 }}>
-          <div style={{ fontSize: 9, letterSpacing: '0.08em', color: 'var(--text-muted)', marginBottom: 2 }}>
+          <div style={{ fontSize: 12, letterSpacing: '0.08em', color: 'var(--text-muted)', marginBottom: 2 }}>
             RPC GATEWAY
           </div>
           <div style={{
@@ -51,11 +51,11 @@ export default function NodeVersionCheck() {
             color: v.rpcMatchesInstalled === false ? '#E8A020' : 'var(--text-muted)',
           }}>
             {v.rpc ?? '—'}
-            {v.rpcMatchesInstalled === false && <span style={{ marginLeft: 6, fontSize: 10 }}>≠</span>}
+            {v.rpcMatchesInstalled === false && <span style={{ marginLeft: 6, fontSize: 12 }}>≠</span>}
           </div>
         </div>
         <div style={{ flex: '1 1 140px', minWidth: 0 }}>
-          <div style={{ fontSize: 9, letterSpacing: '0.08em', color: 'var(--text-muted)', marginBottom: 2 }}>
+          <div style={{ fontSize: 12, letterSpacing: '0.08em', color: 'var(--text-muted)', marginBottom: 2 }}>
             {v.network?.toUpperCase() ?? 'NETWORK'} RELEASE
           </div>
           <div style={{ fontFamily: 'DM Mono, monospace', fontSize: 16, color: 'var(--gold)', overflowWrap: 'anywhere' }}>
@@ -75,14 +75,14 @@ export default function NodeVersionCheck() {
             padding: '4px 10px', borderRadius: 4,
             background: v.isUpToDate == null ? 'rgba(138,136,112,0.08)' : `${statusColor}15`,
             border: v.isUpToDate == null ? '1px solid var(--border)' : `1px solid ${statusColor}40`,
-            fontFamily: 'DM Mono, monospace', fontSize: 11, letterSpacing: '0.08em',
+            fontFamily: 'DM Mono, monospace', fontSize: 12, letterSpacing: '0.08em',
             color: statusColor,
           }}>
             <span>{statusIcon}</span>
             <span>{statusLabel}</span>
           </div>
           {v.isUpToDate === false && (
-            <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 4 }}>
+            <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 4 }}>
               Review the recommended network release.
             </div>
           )}

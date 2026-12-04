@@ -133,7 +133,7 @@ export default function ConcentrationPage() {
                 <div style={{ fontFamily: 'var(--font-heading)', fontSize: 16, color: 'var(--gold)', letterSpacing: '0.08em', marginBottom: 6 }}>
                   Nakamoto Coefficient
                 </div>
-                <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 14 }}>
+                <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 14 }}>
                   Minimum operators whose combined stake exceeds the BFT threshold. <strong>n₃₃</strong> can halt liveness, <strong>n₆₆</strong> controls safety. Higher = more decentralized.
                 </div>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12 }}>
@@ -144,13 +144,13 @@ export default function ConcentrationPage() {
                     padding: 14, border: '1px solid var(--border)', borderRadius: 4,
                     background: `${giniColor(data.gini)}10`,
                   }}>
-                    <div style={{ fontSize: 10, color: 'var(--text-muted)', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 4 }}>
+                    <div style={{ fontSize: 12, color: 'var(--text-muted)', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 4 }}>
                       Gini coefficient
                     </div>
                     <div style={{ fontFamily: 'var(--font-heading)', fontSize: 26, color: giniColor(data.gini), lineHeight: 1 }}>
                       {data.gini.toFixed(3)}
                     </div>
-                    <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 6 }}>
+                    <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 6 }}>
                       0 = perfect equality, 1 = one operator owns all
                     </div>
                   </div>
@@ -163,17 +163,17 @@ export default function ConcentrationPage() {
                   <div style={{ fontFamily: 'var(--font-heading)', fontSize: 14, color: 'var(--gold)', letterSpacing: '0.08em', marginBottom: 4 }}>
                     Lorenz Curve
                   </div>
-                  <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 10 }}>
+                  <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 10 }}>
                     X = operator rank percentile (ascending by stake). Y = cumulative stake share. The straight diagonal is perfect equality; the further the curve bends below, the higher the concentration.
                   </div>
                   <div style={{ height: 260 }}>
                     <ResponsiveContainer width="100%" height="100%">
                       <LineChart data={data.lorenz}>
                         <CartesianGrid strokeDasharray="3 3" stroke="rgba(201,168,76,0.1)" />
-                        <XAxis dataKey="x" type="number" domain={[0, 100]} tick={{ fill: '#8A8870', fontSize: 10 }} label={{ value: 'Operators (cum %)', position: 'insideBottom', offset: -4, fill: '#8A8870', fontSize: 10 }} />
-                        <YAxis domain={[0, 100]} tick={{ fill: '#8A8870', fontSize: 10 }} label={{ value: 'Stake (cum %)', angle: -90, position: 'insideLeft', fill: '#8A8870', fontSize: 10 }} />
+                        <XAxis dataKey="x" type="number" domain={[0, 100]} tick={{ fill: '#8A8870', fontSize: 12 }} label={{ value: 'Operators (cum %)', position: 'insideBottom', offset: -4, fill: '#8A8870', fontSize: 12 }} />
+                        <YAxis domain={[0, 100]} tick={{ fill: '#8A8870', fontSize: 12 }} label={{ value: 'Stake (cum %)', angle: -90, position: 'insideLeft', fill: '#8A8870', fontSize: 12 }} />
                         <Tooltip
-                          contentStyle={{ background: '#1A1810', border: '1px solid var(--gold-dim)', borderRadius: 4, fontSize: 11 }}
+                          contentStyle={{ background: '#1A1810', border: '1px solid var(--gold-dim)', borderRadius: 4, fontSize: 12 }}
                           formatter={(v) => `${Number(v).toFixed(1)}%`}
                         />
                         <ReferenceLine segment={[{ x: 0, y: 0 }, { x: 100, y: 100 }]} stroke="rgba(76,175,110,0.4)" strokeDasharray="4 4" />
@@ -187,17 +187,17 @@ export default function ConcentrationPage() {
                   <div style={{ fontFamily: 'var(--font-heading)', fontSize: 14, color: 'var(--gold)', letterSpacing: '0.08em', marginBottom: 4 }}>
                     Cumulative Stake by Rank
                   </div>
-                  <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 10 }}>
+                  <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 10 }}>
                     Top-N operators (descending by stake). Steeper early rise = more whale-dominated.
                   </div>
                   <div style={{ height: 260 }}>
                     <ResponsiveContainer width="100%" height="100%">
                       <AreaChart data={data.cumulativeByRank.slice(0, 50)}>
                         <CartesianGrid strokeDasharray="3 3" stroke="rgba(201,168,76,0.1)" />
-                        <XAxis dataKey="rank" tick={{ fill: '#8A8870', fontSize: 10 }} label={{ value: 'Operator rank', position: 'insideBottom', offset: -4, fill: '#8A8870', fontSize: 10 }} />
-                        <YAxis domain={[0, 100]} tick={{ fill: '#8A8870', fontSize: 10 }} label={{ value: 'Cum stake %', angle: -90, position: 'insideLeft', fill: '#8A8870', fontSize: 10 }} />
+                        <XAxis dataKey="rank" tick={{ fill: '#8A8870', fontSize: 12 }} label={{ value: 'Operator rank', position: 'insideBottom', offset: -4, fill: '#8A8870', fontSize: 12 }} />
+                        <YAxis domain={[0, 100]} tick={{ fill: '#8A8870', fontSize: 12 }} label={{ value: 'Cum stake %', angle: -90, position: 'insideLeft', fill: '#8A8870', fontSize: 12 }} />
                         <Tooltip
-                          contentStyle={{ background: '#1A1810', border: '1px solid var(--gold-dim)', borderRadius: 4, fontSize: 11 }}
+                          contentStyle={{ background: '#1A1810', border: '1px solid var(--gold-dim)', borderRadius: 4, fontSize: 12 }}
                           formatter={(v) => `${Number(v).toFixed(2)}%`}
                           labelFormatter={(r) => {
                             const row = data.cumulativeByRank.find(x => x.rank === r);
@@ -217,16 +217,16 @@ export default function ConcentrationPage() {
                   <div style={{ fontFamily: 'var(--font-heading)', fontSize: 14, color: 'var(--gold)', letterSpacing: '0.08em', marginBottom: 4 }}>
                     Multi-ID Operators ({data.multiIdOperators.length})
                   </div>
-                  <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 12 }}>
+                  <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 12 }}>
                     Operators running more than one validator ID under a single auth address. Their total stake is what counts for BFT decentralization — counting each ID separately overstates the operator population.
                   </div>
                   <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
                     <thead>
                       <tr style={{ background: 'rgba(201,168,76,0.06)' }}>
-                        <th style={{ padding: '8px 12px', textAlign: 'left', color: 'var(--text-muted)', fontSize: 10, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Operator</th>
-                        <th style={{ padding: '8px 12px', textAlign: 'left', color: 'var(--text-muted)', fontSize: 10, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Validator IDs</th>
-                        <th style={{ padding: '8px 12px', textAlign: 'right', color: 'var(--text-muted)', fontSize: 10, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Stake</th>
-                        <th style={{ padding: '8px 12px', textAlign: 'right', color: 'var(--text-muted)', fontSize: 10, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Share</th>
+                        <th style={{ padding: '8px 12px', textAlign: 'left', color: 'var(--text-muted)', fontSize: 13, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Operator</th>
+                        <th style={{ padding: '8px 12px', textAlign: 'left', color: 'var(--text-muted)', fontSize: 13, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Validator IDs</th>
+                        <th style={{ padding: '8px 12px', textAlign: 'right', color: 'var(--text-muted)', fontSize: 13, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Stake</th>
+                        <th style={{ padding: '8px 12px', textAlign: 'right', color: 'var(--text-muted)', fontSize: 13, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Share</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -259,12 +259,12 @@ export default function ConcentrationPage() {
                 <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
                   <thead>
                     <tr style={{ background: 'rgba(201,168,76,0.06)' }}>
-                      <th style={{ padding: '8px 12px', textAlign: 'right', color: 'var(--text-muted)', fontSize: 10, letterSpacing: '0.08em', textTransform: 'uppercase' }}>#</th>
-                      <th style={{ padding: '8px 12px', textAlign: 'left', color: 'var(--text-muted)', fontSize: 10, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Operator</th>
-                      <th style={{ padding: '8px 12px', textAlign: 'left', color: 'var(--text-muted)', fontSize: 10, letterSpacing: '0.08em', textTransform: 'uppercase' }}>IDs</th>
-                      <th style={{ padding: '8px 12px', textAlign: 'right', color: 'var(--text-muted)', fontSize: 10, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Stake</th>
-                      <th style={{ padding: '8px 12px', textAlign: 'right', color: 'var(--text-muted)', fontSize: 10, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Share</th>
-                      <th style={{ padding: '8px 12px', textAlign: 'right', color: 'var(--text-muted)', fontSize: 10, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Cumulative</th>
+                      <th style={{ padding: '8px 12px', textAlign: 'right', color: 'var(--text-muted)', fontSize: 13, letterSpacing: '0.08em', textTransform: 'uppercase' }}>#</th>
+                      <th style={{ padding: '8px 12px', textAlign: 'left', color: 'var(--text-muted)', fontSize: 13, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Operator</th>
+                      <th style={{ padding: '8px 12px', textAlign: 'left', color: 'var(--text-muted)', fontSize: 13, letterSpacing: '0.08em', textTransform: 'uppercase' }}>IDs</th>
+                      <th style={{ padding: '8px 12px', textAlign: 'right', color: 'var(--text-muted)', fontSize: 13, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Stake</th>
+                      <th style={{ padding: '8px 12px', textAlign: 'right', color: 'var(--text-muted)', fontSize: 13, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Share</th>
+                      <th style={{ padding: '8px 12px', textAlign: 'right', color: 'var(--text-muted)', fontSize: 13, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Cumulative</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -291,7 +291,7 @@ export default function ConcentrationPage() {
                 <div style={{ fontFamily: 'var(--font-heading)', fontSize: 13, color: 'var(--gold-dim)', letterSpacing: '0.08em', marginBottom: 4 }}>
                   Geographic & AS Concentration — Coming Soon
                 </div>
-                <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>
+                <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
                   {data.geoNote}
                 </div>
               </div>
@@ -306,7 +306,7 @@ export default function ConcentrationPage() {
 function Tile({ label, value }: { label: string; value: string }) {
   return (
     <div className="card" style={{ padding: '12px 16px' }}>
-      <div style={{ fontSize: 10, color: 'var(--text-muted)', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 4 }}>{label}</div>
+      <div style={{ fontSize: 12, color: 'var(--text-muted)', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 4 }}>{label}</div>
       <div style={{ fontFamily: 'var(--font-heading)', fontSize: 22, color: 'var(--gold)' }}>{value}</div>
     </div>
   );
@@ -315,16 +315,16 @@ function Tile({ label, value }: { label: string; value: string }) {
 function NakamotoTile({ label, value, color, cumPct }: { label: string; value: number; color: string; cumPct: number }) {
   return (
     <div style={{ padding: 14, border: '1px solid var(--border)', borderRadius: 4, background: `${color}10` }}>
-      <div style={{ fontSize: 10, color: 'var(--text-muted)', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 4 }}>
+      <div style={{ fontSize: 12, color: 'var(--text-muted)', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 4 }}>
         {label}
       </div>
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
         <div style={{ fontFamily: 'var(--font-heading)', fontSize: 30, color, lineHeight: 1 }}>
           {value}
         </div>
-        <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>operators</div>
+        <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>operators</div>
       </div>
-      <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 6 }}>
+      <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 6 }}>
         their cumulative stake: {cumPct.toFixed(1)}%
       </div>
     </div>

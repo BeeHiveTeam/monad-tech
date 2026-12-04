@@ -31,7 +31,7 @@ const RANGES: Array<{ key: Range; label: string }> = [
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="card" style={{ padding: '20px 24px', marginBottom: 16 }}>
-      <div style={{ fontSize: 11, letterSpacing: '0.12em', color: 'var(--gold)', marginBottom: 12 }}>
+      <div style={{ fontSize: 12, letterSpacing: '0.12em', color: 'var(--gold)', marginBottom: 12 }}>
         {title}
       </div>
       {children}
@@ -45,7 +45,7 @@ function Bar({ label, value, max, extra }: { label: string; value: number; max: 
     <div style={{
       display: 'grid', gridTemplateColumns: '200px 1fr 70px',
       gap: 12, alignItems: 'center',
-      marginBottom: 4, fontFamily: 'DM Mono, monospace', fontSize: 11,
+      marginBottom: 4, fontFamily: 'DM Mono, monospace', fontSize: 12,
     }}>
       <span style={{
         color: 'var(--text)',
@@ -83,7 +83,7 @@ export default function AnalyticsPage() {
               <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: 36, letterSpacing: '0.04em', color: 'var(--gold)', marginBottom: 4 }}>
                 Site Analytics
               </h1>
-              <div style={{ fontSize: 11, color: 'var(--text-muted)', lineHeight: 1.6 }}>
+              <div style={{ fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.6 }}>
                 In-house analytics in InfluxDB. No cookies. IP is not stored — a daily-rotated hash is used instead.
               </div>
             </div>
@@ -127,7 +127,7 @@ export default function AnalyticsPage() {
                   gap: 24, alignItems: 'flex-start',
                 }}>
                   <div>
-                    <div style={{ fontSize: 10, letterSpacing: '0.08em', color: 'var(--text-muted)', marginBottom: 4 }}>
+                    <div style={{ fontSize: 12, letterSpacing: '0.08em', color: 'var(--text-muted)', marginBottom: 4 }}>
                       TOTAL VISITS
                     </div>
                     <div style={{ fontFamily: 'DM Mono, monospace', fontSize: 36, color: 'var(--gold)' }}>
@@ -135,7 +135,7 @@ export default function AnalyticsPage() {
                     </div>
                   </div>
                   <div>
-                    <div style={{ fontSize: 10, letterSpacing: '0.08em', color: 'var(--text-muted)', marginBottom: 4 }}>
+                    <div style={{ fontSize: 12, letterSpacing: '0.08em', color: 'var(--text-muted)', marginBottom: 4 }}>
                       UNIQUE VISITORS
                     </div>
                     <div style={{ fontFamily: 'DM Mono, monospace', fontSize: 36, color: 'var(--gold)' }}>
@@ -143,7 +143,7 @@ export default function AnalyticsPage() {
                     </div>
                   </div>
                   <div>
-                    <div style={{ fontSize: 10, letterSpacing: '0.08em', color: 'var(--text-muted)', marginBottom: 4 }}>
+                    <div style={{ fontSize: 12, letterSpacing: '0.08em', color: 'var(--text-muted)', marginBottom: 4 }}>
                       VISITS PER UNIQUE
                     </div>
                     <div style={{ fontFamily: 'DM Mono, monospace', fontSize: 36, color: 'var(--gold)' }}>
@@ -174,7 +174,7 @@ export default function AnalyticsPage() {
                       );
                     })}
                   </div>
-                  <div style={{ fontSize: 9, color: 'var(--text-muted)', fontFamily: 'DM Mono, monospace', display: 'flex', justifyContent: 'space-between' }}>
+                  <div style={{ fontSize: 12, color: 'var(--text-muted)', fontFamily: 'DM Mono, monospace', display: 'flex', justifyContent: 'space-between' }}>
                     <span>{new Date(d.timeseries[0].ts).toLocaleString('ru-RU', { hour12: false, month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })}</span>
                     <span>{new Date(d.timeseries[d.timeseries.length - 1].ts).toLocaleString('ru-RU', { hour12: false, month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })}</span>
                   </div>
@@ -184,7 +184,7 @@ export default function AnalyticsPage() {
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(420px, 100%), 1fr))', gap: 16 }}>
                 <Section title="TOP PAGES">
                   {d.topPaths.length === 0 ? (
-                    <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>No data yet.</div>
+                    <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>No data yet.</div>
                   ) : (
                     d.topPaths.map(p => (
                       <Bar key={p.key} label={p.key} value={p.visits}
@@ -196,7 +196,7 @@ export default function AnalyticsPage() {
 
                 <Section title="TOP REFERRERS">
                   {d.topReferrers.length === 0 ? (
-                    <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>No data yet.</div>
+                    <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>No data yet.</div>
                   ) : (
                     d.topReferrers.map(p => (
                       <Bar key={p.key} label={p.key} value={p.visits} max={d.topReferrers[0].visits} />
@@ -206,7 +206,7 @@ export default function AnalyticsPage() {
 
                 <Section title="COUNTRIES">
                   {d.topCountries.length === 0 ? (
-                    <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>
+                    <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
                       No country data — Cloudflare not proxying? (CF-IPCountry header missing)
                     </div>
                   ) : (

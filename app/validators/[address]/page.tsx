@@ -93,7 +93,7 @@ function Field({ label, value, mono, link }: {
 }) {
   return (
     <div className="validator-detail-field" style={{ display: 'grid', gridTemplateColumns: '160px minmax(0, 1fr)', gap: 8, padding: '10px 0', borderBottom: '1px solid var(--border)' }}>
-      <span style={{ fontSize: 11, color: 'var(--text-muted)', letterSpacing: '0.06em', textTransform: 'uppercase', alignSelf: 'center' }}>
+      <span style={{ fontSize: 12, color: 'var(--text-muted)', letterSpacing: '0.06em', textTransform: 'uppercase', alignSelf: 'center' }}>
         {label}
       </span>
       {value ? (
@@ -196,7 +196,7 @@ export default function ValidatorDetailPage() {
                         display: 'inline-flex', alignItems: 'center', gap: 6,
                         padding: '4px 12px', borderRadius: 12,
                         background: hs.bg, color: hs.fg,
-                        fontSize: 11, letterSpacing: '0.08em',
+                        fontSize: 12, letterSpacing: '0.08em',
                         border: `1px solid ${hs.fg}33`,
                       }}>
                         <span style={{ width: 6, height: 6, borderRadius: '50%', background: hs.fg,
@@ -204,14 +204,14 @@ export default function ValidatorDetailPage() {
                         {data.registered && data.isActiveSet === false ? 'REGISTERED · OUTSIDE ACTIVE SET' : hs.label}
                       </span>
                       {data.stats.lastBlockTs > 0 && (
-                        <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>
+                        <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>
                           last block {formatDistanceToNow(new Date(data.stats.lastBlockTs * 1000), { addSuffix: true })}
                         </span>
                       )}
                       <a
                         href={`${explorer}/address/${data.address}`}
                         target="_blank" rel="noopener noreferrer"
-                        style={{ fontSize: 11, color: 'var(--gold-dim)', textDecoration: 'none', opacity: 0.7 }}
+                        style={{ fontSize: 12, color: 'var(--gold-dim)', textDecoration: 'none', opacity: 0.7 }}
                         title="External MonadScan view (third-party)"
                       >
                         Also on MonadScan ↗
@@ -219,7 +219,7 @@ export default function ValidatorDetailPage() {
                       <Link
                         href={`/validators/${data.address}/audit?network=${network}`}
                         style={{
-                          fontSize: 11, color: 'var(--gold)', textDecoration: 'none',
+                          fontSize: 12, color: 'var(--gold)', textDecoration: 'none',
                           padding: '3px 10px', border: '1px solid var(--gold-dim)',
                           borderRadius: 3, letterSpacing: '0.06em',
                           background: 'rgba(201,168,76,0.08)',
@@ -267,9 +267,9 @@ export default function ValidatorDetailPage() {
                   ];
                 })().map(s => (
                   <div key={s.label} className="card" style={{ padding: '14px 18px', minWidth: 0, overflowWrap: 'anywhere' }}>
-                    <div style={{ fontSize: 10, color: 'var(--text-muted)', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 4 }}>{s.label}</div>
+                    <div style={{ fontSize: 12, color: 'var(--text-muted)', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 4 }}>{s.label}</div>
                     <div style={{ fontFamily: 'var(--font-heading)', fontSize: 20, color: 'var(--gold)', letterSpacing: '0.04em' }}>{s.value}</div>
-                    {s.sub && <div style={{ fontSize: 10, color: 'rgba(138,136,112,0.6)', marginTop: 2 }}>{s.sub}</div>}
+                    {s.sub && <div style={{ fontSize: 12, color: 'rgba(138,136,112,0.6)', marginTop: 2 }}>{s.sub}</div>}
                   </div>
                 ))}
               </div>
@@ -291,7 +291,7 @@ export default function ValidatorDetailPage() {
                     link={data.info?.x} />
                   <Field label="Description" value={data.info?.description} />
 
-                  <div style={{ marginTop: 14, fontSize: 11, color: 'var(--text-muted)', lineHeight: 1.5 }}>
+                  <div style={{ marginTop: 14, fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.5 }}>
                     Stake and Commission are read from the staking precompile (slot 4 / 8). Moniker,
                     Website, X and Description come from the{' '}
                     <a href="https://github.com/monad-developers/validator-info" target="_blank" rel="noopener noreferrer"
@@ -317,9 +317,9 @@ export default function ValidatorDetailPage() {
                       <table style={{ width: '100%' }}>
                         <thead>
                           <tr>
-                            <th style={{ textAlign: 'left', fontSize: 10, color: 'var(--text-muted)', letterSpacing: '0.06em' }}>Block</th>
-                            <th style={{ textAlign: 'right', fontSize: 10, color: 'var(--text-muted)', letterSpacing: '0.06em' }}>Txs</th>
-                            <th style={{ textAlign: 'right', fontSize: 10, color: 'var(--text-muted)', letterSpacing: '0.06em' }}>Age</th>
+                            <th style={{ textAlign: 'left', fontSize: 13, color: 'var(--text-muted)', letterSpacing: '0.06em' }}>Block</th>
+                            <th style={{ textAlign: 'right', fontSize: 13, color: 'var(--text-muted)', letterSpacing: '0.06em' }}>Txs</th>
+                            <th style={{ textAlign: 'right', fontSize: 13, color: 'var(--text-muted)', letterSpacing: '0.06em' }}>Age</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -336,7 +336,7 @@ export default function ValidatorDetailPage() {
                               <td style={{ textAlign: 'right', fontFamily: 'DM Mono, monospace', fontSize: 12, color: 'var(--text-muted)' }}>
                                 {b.txCount ?? '—'}
                               </td>
-                              <td style={{ textAlign: 'right', fontSize: 11, color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
+                              <td style={{ textAlign: 'right', fontSize: 13, color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
                                 {formatDistanceToNow(new Date(b.timestamp * 1000), { addSuffix: true })}
                               </td>
                             </tr>
@@ -352,7 +352,7 @@ export default function ValidatorDetailPage() {
             </>
           ) : null}
 
-          <div style={{ textAlign: 'center', marginTop: 40, paddingBottom: 32, color: 'var(--text-muted)', fontSize: 11, letterSpacing: '0.06em' }}>
+          <div style={{ textAlign: 'center', marginTop: 40, paddingBottom: 32, color: 'var(--text-muted)', fontSize: 12, letterSpacing: '0.06em' }}>
             <Link href={`/validators?network=${network}`} style={{ color: 'var(--gold-dim)', textDecoration: 'none' }}>BeeHive</Link>
             {' '}·{' '}Monad Network Monitor
           </div>

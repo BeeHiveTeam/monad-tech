@@ -49,25 +49,25 @@ export default function PeerGeoCard() {
         <div style={{ fontFamily: 'var(--font-heading)', fontSize: 18, color: 'var(--gold)', letterSpacing: '0.08em' }}>
           OUR PEER GEOGRAPHY
         </div>
-        <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4, lineHeight: 1.5 }}>
+        <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 4, lineHeight: 1.5 }}>
           {geo.totalPeers} peers connected to <strong>this BeeHive validator</strong> in the last 15 minutes, geoloc via ip-api.com. Refreshed {fmtAge(geo.fetchedAt)}. This is the operator&apos;s local peer set, not the network&apos;s ~280-validator geographic distribution.
         </div>
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(280px, 100%), 1fr))', gap: 24 }}>
         <div>
-          <div style={{ fontSize: 10, letterSpacing: '0.08em', color: 'var(--text-muted)', marginBottom: 6 }}>
+          <div style={{ fontSize: 12, letterSpacing: '0.08em', color: 'var(--text-muted)', marginBottom: 6 }}>
             BY COUNTRY
           </div>
           {geo.byCountry.length === 0 ? (
-            <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>No peers detected yet.</div>
+            <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>No peers detected yet.</div>
           ) : geo.byCountry.map(c => {
             const pct = geo.totalPeers > 0 ? (c.count / geo.totalPeers) * 100 : 0;
             return (
               <div key={c.countryCode} style={{
                 display: 'grid', gridTemplateColumns: '30px 1fr 60px',
                 gap: 8, alignItems: 'center', marginBottom: 3,
-                fontFamily: 'DM Mono, monospace', fontSize: 11,
+                fontFamily: 'DM Mono, monospace', fontSize: 12,
               }}>
                 <span style={{ color: 'var(--gold)' }}>{c.countryCode}</span>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
@@ -82,18 +82,18 @@ export default function PeerGeoCard() {
           })}
         </div>
         <div>
-          <div style={{ fontSize: 10, letterSpacing: '0.08em', color: 'var(--text-muted)', marginBottom: 6 }}>
+          <div style={{ fontSize: 12, letterSpacing: '0.08em', color: 'var(--text-muted)', marginBottom: 6 }}>
             BY AS (HOSTING PROVIDER)
           </div>
           {geo.byAsn.length === 0 ? (
-            <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>No AS data yet.</div>
+            <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>No AS data yet.</div>
           ) : geo.byAsn.slice(0, 10).map(a => {
             const pct = geo.totalPeers > 0 ? (a.count / geo.totalPeers) * 100 : 0;
             return (
               <div key={a.asn} style={{
                 display: 'grid', gridTemplateColumns: '1fr 80px',
                 gap: 8, alignItems: 'center', marginBottom: 3,
-                fontFamily: 'DM Mono, monospace', fontSize: 11,
+                fontFamily: 'DM Mono, monospace', fontSize: 12,
               }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
                   <span style={{ color: 'var(--text)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>

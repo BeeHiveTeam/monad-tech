@@ -62,11 +62,11 @@ function Section({ title, subtitle, children }: { title: string; subtitle?: stri
   return (
     <div className="card" style={{ padding: '20px 24px', marginBottom: 16 }}>
       <div style={{ marginBottom: 14 }}>
-        <div style={{ fontSize: 11, letterSpacing: '0.12em', color: 'var(--gold)' }}>
+        <div style={{ fontSize: 12, letterSpacing: '0.12em', color: 'var(--gold)' }}>
           {title}
         </div>
         {subtitle && (
-          <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4, lineHeight: 1.5 }}>
+          <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 4, lineHeight: 1.5 }}>
             {subtitle}
           </div>
         )}
@@ -162,7 +162,7 @@ export default function NetworkPage() {
               title="DECENTRALIZATION · NAKAMOTO COEFFICIENT"
               subtitle="Minimum number of operators (grouped by authorization address) whose combined consensus stake exceeds the threshold. BFT-safety requires >2/3, liveness-halt >1/3."
             >
-              <div style={{ marginBottom: 14, fontSize: 11 }}>
+              <div style={{ marginBottom: 14, fontSize: 12 }}>
                 <Link
                   href="/network/concentration"
                   style={{
@@ -185,7 +185,7 @@ export default function NetworkPage() {
                   { label: 'NAKAMOTO 66% (safety)',   entry: d.decentralization.nakamoto.threshold66, warn: d.decentralization.nakamoto.threshold66.n < 7 },
                 ].map(x => (
                   <div key={x.label}>
-                    <div style={{ fontSize: 10, letterSpacing: '0.08em', color: 'var(--text-muted)', marginBottom: 4 }}>
+                    <div style={{ fontSize: 12, letterSpacing: '0.08em', color: 'var(--text-muted)', marginBottom: 4 }}>
                       {x.label}
                     </div>
                     <div style={{
@@ -194,14 +194,14 @@ export default function NetworkPage() {
                     }}>
                       {x.entry.n}
                     </div>
-                    <div style={{ fontSize: 11, color: 'rgba(138,136,112,0.7)' }}>
+                    <div style={{ fontSize: 12, color: 'rgba(138,136,112,0.7)' }}>
                       cumulative: {x.entry.cumPct.toFixed(2)}%
                     </div>
                   </div>
                 )) : <p>Waiting for complete consensus weights.</p>}
               </div>
 
-              <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>
+              <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
                 Top operators by stake: <Link href="/network/concentration" style={{ color: 'var(--gold)' }}>see top-20 + Lorenz + Gini on the concentration deep-dive →</Link>
               </div>
             </Section>
@@ -215,18 +215,18 @@ export default function NetworkPage() {
             >
               <div style={{ display: 'flex', gap: 32, marginBottom: 14, flexWrap: 'wrap' }}>
                 <div>
-                  <div style={{ fontSize: 10, color: 'var(--text-muted)', letterSpacing: '0.08em', marginBottom: 4 }}>DETECTED</div>
+                  <div style={{ fontSize: 12, color: 'var(--text-muted)', letterSpacing: '0.08em', marginBottom: 4 }}>DETECTED</div>
                   <div style={{ fontFamily: 'DM Mono, monospace', fontSize: 28, color: d.reorgs.totalDetected > 0 ? '#E05252' : 'var(--gold)' }}>
                     {d.reorgs.totalDetected}
                   </div>
                 </div>
                 <div>
-                  <div style={{ fontSize: 10, color: 'var(--text-muted)', letterSpacing: '0.08em', marginBottom: 4 }}>TRACKED BLOCKS</div>
+                  <div style={{ fontSize: 12, color: 'var(--text-muted)', letterSpacing: '0.08em', marginBottom: 4 }}>TRACKED BLOCKS</div>
                   <div style={{ fontFamily: 'DM Mono, monospace', fontSize: 14, color: 'var(--text)' }}>{d.reorgs.trackedBlocks}</div>
                 </div>
               </div>
               {d.reorgs.recent.length === 0 ? (
-                <div style={{ padding: '10px', fontSize: 11, color: 'var(--text-muted)', border: '1px dashed rgba(201,168,76,0.1)', borderRadius: 4 }}>
+                <div style={{ padding: '10px', fontSize: 12, color: 'var(--text-muted)', border: '1px dashed rgba(201,168,76,0.1)', borderRadius: 4 }}>
                   No reorgs detected in this window — chain is stable.
                 </div>
               ) : (() => {
@@ -238,7 +238,7 @@ export default function NetworkPage() {
                 const pageItems = d.reorgs.recent.slice(startIdx, startIdx + REORGS_PAGE_SIZE);
                 return (
                   <>
-                    <div style={{ fontSize: 10, color: 'var(--text-muted)', marginBottom: 8, fontFamily: 'DM Mono, monospace' }}>
+                    <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 8, fontFamily: 'DM Mono, monospace' }}>
                       Showing {startIdx + 1}–{startIdx + pageItems.length} of {totalReorgs}
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -249,7 +249,7 @@ export default function NetworkPage() {
                           borderLeft: '3px solid #E05252',
                           borderRadius: 4,
                           background: 'rgba(224,82,82,0.02)',
-                          fontFamily: 'DM Mono, monospace', fontSize: 11,
+                          fontFamily: 'DM Mono, monospace', fontSize: 12,
                           lineHeight: 1.6,
                         }}>
                           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'baseline' }}>
@@ -265,20 +265,20 @@ export default function NetworkPage() {
                               <span style={{ color: 'var(--text-muted)' }}>{r.newTxCount} tx</span>
                             )}
                             {r.detectionLagSec !== undefined && (
-                              <span style={{ color: 'var(--text-muted)', fontSize: 10 }}>
+                              <span style={{ color: 'var(--text-muted)', fontSize: 12 }}>
                                 detected +{r.detectionLagSec}s
                               </span>
                             )}
                           </div>
                           {r.newMiner && (
-                            <div style={{ marginTop: 2, color: 'var(--text-muted)', fontSize: 10 }}>
+                            <div style={{ marginTop: 2, color: 'var(--text-muted)', fontSize: 12 }}>
                               replacement miner:{' '}
                               <a href={`/address/${r.newMiner}?network=${network}`} style={{ color: 'var(--gold-dim)', textDecoration: 'none' }}>
                                 {r.newMiner.slice(0, 14)}…{r.newMiner.slice(-6)}
                               </a>
                             </div>
                           )}
-                          <div style={{ marginTop: 2, color: 'var(--text-muted)', fontSize: 10, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                          <div style={{ marginTop: 2, color: 'var(--text-muted)', fontSize: 12, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                             {r.oldHash.slice(0, 14)}… → {r.newHash.slice(0, 14)}…
                           </div>
                         </div>
@@ -307,7 +307,7 @@ export default function NetworkPage() {
                   }`}
             >
               {d.validatorSetChanges.events.length === 0 ? (
-                <div style={{ padding: '10px', fontSize: 11, color: 'var(--text-muted)', border: '1px dashed rgba(201,168,76,0.1)', borderRadius: 4 }}>
+                <div style={{ padding: '10px', fontSize: 12, color: 'var(--text-muted)', border: '1px dashed rgba(201,168,76,0.1)', borderRadius: 4 }}>
                   Monad testnet does not expose slashing events via RPC. Any future stake drop or removal will be surfaced here.
                 </div>
               ) : (
@@ -317,7 +317,7 @@ export default function NetworkPage() {
                       <span className="col-time" style={{ color: 'var(--text-muted)' }}>{fmtTime(e.ts)}</span>
                       <span className="col-type" style={{
                         color: e.type === 'removed' ? '#E05252' : e.type === 'stake_decrease' ? '#E8A020' : 'var(--gold)',
-                        textTransform: 'uppercase', fontSize: 10, letterSpacing: '0.05em',
+                        textTransform: 'uppercase', fontSize: 12, letterSpacing: '0.05em',
                       }}>
                         {e.type}
                       </span>
@@ -329,7 +329,7 @@ export default function NetworkPage() {
                           </a>
                         ) : (
                           <a href={`/address/${e.address}?network=${network}`}
-                             style={{ color: 'var(--text-muted)', fontFamily: 'DM Mono, monospace', fontSize: 11, textDecoration: 'none' }}
+                             style={{ color: 'var(--text-muted)', fontFamily: 'DM Mono, monospace', fontSize: 12, textDecoration: 'none' }}
                              title={e.address}>
                             {e.address.slice(0, 10) + '…' + e.address.slice(-4)}
                           </a>

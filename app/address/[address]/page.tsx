@@ -87,7 +87,7 @@ export default function AddressPage() {
                   duplicating the data here. */}
               {data.validator && (
                 <div className="card" style={{ padding: '14px 18px', marginBottom: 14, borderColor: 'rgba(201,168,76,0.4)' }}>
-                  <div style={{ fontSize: 11, color: 'var(--gold-dim)', letterSpacing: '0.08em', marginBottom: 4 }}>
+                  <div style={{ fontSize: 12, color: 'var(--gold-dim)', letterSpacing: '0.08em', marginBottom: 4 }}>
                     REGISTERED VALIDATOR
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
@@ -104,7 +104,7 @@ export default function AddressPage() {
                       style={{
                         padding: '6px 14px', borderRadius: 4,
                         border: '1px solid var(--gold)', color: 'var(--gold)',
-                        fontFamily: 'DM Mono, monospace', fontSize: 11, letterSpacing: '0.06em',
+                        fontFamily: 'DM Mono, monospace', fontSize: 12, letterSpacing: '0.06em',
                         textDecoration: 'none', background: 'rgba(201,168,76,0.12)',
                       }}
                     >
@@ -116,7 +116,7 @@ export default function AddressPage() {
 
               {/* Header card */}
               <div className="card" style={{ padding: 20, marginBottom: 14 }}>
-                <div style={{ fontSize: 10, color: 'var(--text-muted)', letterSpacing: '0.08em', marginBottom: 6 }}>
+                <div style={{ fontSize: 12, color: 'var(--text-muted)', letterSpacing: '0.08em', marginBottom: 6 }}>
                   {data.isContract ? 'CONTRACT ADDRESS' : 'EXTERNALLY-OWNED ACCOUNT'}
                 </div>
                 <div style={{ fontFamily: 'DM Mono, monospace', fontSize: 14, color: 'var(--text)', wordBreak: 'break-all', marginBottom: 8 }}>
@@ -125,7 +125,7 @@ export default function AddressPage() {
                 <button
                   onClick={() => copy(data.address)}
                   style={{
-                    padding: '4px 10px', fontSize: 10,
+                    padding: '4px 10px', fontSize: 12,
                     background: 'transparent', color: 'var(--text-muted)',
                     border: '1px solid var(--border)', borderRadius: 4,
                     cursor: 'pointer', fontFamily: 'DM Mono, monospace', letterSpacing: '0.06em',
@@ -136,27 +136,27 @@ export default function AddressPage() {
               {/* Key stats */}
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 10, marginBottom: 14 }}>
                 <div className="card" style={{ padding: '14px 18px' }}>
-                  <div style={{ fontSize: 10, color: 'var(--text-muted)', letterSpacing: '0.08em', marginBottom: 4 }}>BALANCE</div>
+                  <div style={{ fontSize: 12, color: 'var(--text-muted)', letterSpacing: '0.08em', marginBottom: 4 }}>BALANCE</div>
                   <div style={{ fontFamily: 'var(--font-heading)', fontSize: 22, color: 'var(--gold)' }}>{fmtMon(data.balanceMon)}</div>
                 </div>
                 <div className="card" style={{ padding: '14px 18px' }}>
-                  <div style={{ fontSize: 10, color: 'var(--text-muted)', letterSpacing: '0.08em', marginBottom: 4 }}>NONCE</div>
+                  <div style={{ fontSize: 12, color: 'var(--text-muted)', letterSpacing: '0.08em', marginBottom: 4 }}>NONCE</div>
                   <div style={{ fontFamily: 'var(--font-heading)', fontSize: 22, color: 'var(--gold)' }}>{data.nonce.toLocaleString('en-US')}</div>
                 </div>
                 <div className="card" style={{ padding: '14px 18px' }}>
-                  <div style={{ fontSize: 10, color: 'var(--text-muted)', letterSpacing: '0.08em', marginBottom: 4 }}>TYPE</div>
+                  <div style={{ fontSize: 12, color: 'var(--text-muted)', letterSpacing: '0.08em', marginBottom: 4 }}>TYPE</div>
                   <div style={{ fontFamily: 'var(--font-heading)', fontSize: 18, color: 'var(--gold)' }}>
                     {data.isContract ? 'Contract' : 'EOA'}
                   </div>
                   {data.isContract && (
-                    <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 2 }}>
+                    <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 2 }}>
                       bytecode {data.codeSize.toLocaleString('en-US')} bytes
                     </div>
                   )}
                 </div>
                 {data.validator && (
                   <div className="card" style={{ padding: '14px 18px' }}>
-                    <div style={{ fontSize: 10, color: 'var(--text-muted)', letterSpacing: '0.08em', marginBottom: 4 }}>STAKE</div>
+                    <div style={{ fontSize: 12, color: 'var(--text-muted)', letterSpacing: '0.08em', marginBottom: 4 }}>STAKE</div>
                     <div style={{ fontFamily: 'var(--font-heading)', fontSize: 22, color: 'var(--gold)' }}>
                       {data.validator.stakeMon != null ? fmtMon(data.validator.stakeMon, 1) : '—'}
                     </div>
@@ -168,15 +168,15 @@ export default function AddressPage() {
               {data.minedBlocks.length > 0 && (
                 <div className="card" style={{ padding: '20px 24px', marginBottom: 14 }}>
                   <div style={{ fontFamily: 'var(--font-heading)', fontSize: 14, letterSpacing: '0.12em', color: 'var(--gold)', marginBottom: 12 }}>
-                    MINED BLOCKS · {data.minedBlocks.length} <span style={{ fontSize: 10, color: 'var(--text-muted)', letterSpacing: '0.05em' }}>(in last {data.ringSize} blocks)</span>
+                    MINED BLOCKS · {data.minedBlocks.length} <span style={{ fontSize: 12, color: 'var(--text-muted)', letterSpacing: '0.05em' }}>(in last {data.ringSize} blocks)</span>
                   </div>
                   <div style={{ overflowX: 'auto' }}>
                     <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                       <thead>
                         <tr>
-                          <th style={{ textAlign: 'left', fontSize: 10, color: 'var(--text-muted)', letterSpacing: '0.06em', padding: '6px 0' }}>Block</th>
-                          <th style={{ textAlign: 'right', fontSize: 10, color: 'var(--text-muted)', letterSpacing: '0.06em' }}>Txs</th>
-                          <th style={{ textAlign: 'right', fontSize: 10, color: 'var(--text-muted)', letterSpacing: '0.06em' }}>Age</th>
+                          <th style={{ textAlign: 'left', fontSize: 13, color: 'var(--text-muted)', letterSpacing: '0.06em', padding: '6px 0' }}>Block</th>
+                          <th style={{ textAlign: 'right', fontSize: 13, color: 'var(--text-muted)', letterSpacing: '0.06em' }}>Txs</th>
+                          <th style={{ textAlign: 'right', fontSize: 13, color: 'var(--text-muted)', letterSpacing: '0.06em' }}>Age</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -190,7 +190,7 @@ export default function AddressPage() {
                             <td style={{ textAlign: 'right', fontFamily: 'DM Mono, monospace', fontSize: 12, color: 'var(--text-muted)' }}>
                               {b.txCount ?? '—'}
                             </td>
-                            <td style={{ textAlign: 'right', fontSize: 11, color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
+                            <td style={{ textAlign: 'right', fontSize: 13, color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
                               {formatDistanceToNow(new Date(b.timestamp * 1000), { addSuffix: true })}
                             </td>
                           </tr>
@@ -205,17 +205,17 @@ export default function AddressPage() {
               {data.recentTxs.length > 0 ? (
                 <div className="card" style={{ padding: '20px 24px', marginBottom: 14 }}>
                   <div style={{ fontFamily: 'var(--font-heading)', fontSize: 14, letterSpacing: '0.12em', color: 'var(--gold)', marginBottom: 12 }}>
-                    RECENT TRANSACTIONS · {data.recentTxs.length} <span style={{ fontSize: 10, color: 'var(--text-muted)', letterSpacing: '0.05em' }}>(in last {data.ringSize} blocks)</span>
+                    RECENT TRANSACTIONS · {data.recentTxs.length} <span style={{ fontSize: 12, color: 'var(--text-muted)', letterSpacing: '0.05em' }}>(in last {data.ringSize} blocks)</span>
                   </div>
                   <div style={{ overflowX: 'auto' }}>
                     <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                       <thead>
                         <tr>
-                          <th style={{ textAlign: 'left', fontSize: 10, color: 'var(--text-muted)', letterSpacing: '0.06em', padding: '6px 0' }}>Direction</th>
-                          <th style={{ textAlign: 'left', fontSize: 10, color: 'var(--text-muted)', letterSpacing: '0.06em' }}>Hash</th>
-                          <th style={{ textAlign: 'left', fontSize: 10, color: 'var(--text-muted)', letterSpacing: '0.06em' }}>Counterparty</th>
-                          <th style={{ textAlign: 'right', fontSize: 10, color: 'var(--text-muted)', letterSpacing: '0.06em' }}>Value</th>
-                          <th style={{ textAlign: 'right', fontSize: 10, color: 'var(--text-muted)', letterSpacing: '0.06em' }}>Block</th>
+                          <th style={{ textAlign: 'left', fontSize: 13, color: 'var(--text-muted)', letterSpacing: '0.06em', padding: '6px 0' }}>Direction</th>
+                          <th style={{ textAlign: 'left', fontSize: 13, color: 'var(--text-muted)', letterSpacing: '0.06em' }}>Hash</th>
+                          <th style={{ textAlign: 'left', fontSize: 13, color: 'var(--text-muted)', letterSpacing: '0.06em' }}>Counterparty</th>
+                          <th style={{ textAlign: 'right', fontSize: 13, color: 'var(--text-muted)', letterSpacing: '0.06em' }}>Value</th>
+                          <th style={{ textAlign: 'right', fontSize: 13, color: 'var(--text-muted)', letterSpacing: '0.06em' }}>Block</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -227,7 +227,7 @@ export default function AddressPage() {
                           return (
                             <tr key={tx.hash}>
                               <td style={{ padding: '4px 0' }}>
-                                <span style={{ fontSize: 10, color: dirColor, letterSpacing: '0.06em', fontFamily: 'DM Mono, monospace' }}>
+                                <span style={{ fontSize: 13, color: dirColor, letterSpacing: '0.06em', fontFamily: 'DM Mono, monospace' }}>
                                   {tx.direction === 'out' ? '↗ OUT' : tx.direction === 'in' ? '↙ IN' : '⇄ SELF'}
                                 </span>
                               </td>
@@ -265,7 +265,7 @@ export default function AddressPage() {
                 </div>
               )}
 
-              <div style={{ marginTop: 14, fontSize: 11, color: 'var(--text-muted)', lineHeight: 1.5 }}>
+              <div style={{ marginTop: 14, fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.5 }}>
                 Balance, code and nonce are read live from the Monad node. Mined blocks and recent
                 transactions are scanned from the dashboard&apos;s in-memory ring buffer (last ~{data.ringSize}
                 blocks). For deep historical lookups across the entire chain, use a full block explorer.
@@ -273,7 +273,7 @@ export default function AddressPage() {
             </>
           ) : null}
 
-          <div style={{ textAlign: 'center', marginTop: 40, paddingBottom: 32, color: 'var(--text-muted)', fontSize: 11, letterSpacing: '0.06em' }}>
+          <div style={{ textAlign: 'center', marginTop: 40, paddingBottom: 32, color: 'var(--text-muted)', fontSize: 12, letterSpacing: '0.06em' }}>
             <Link href={`/beehive?network=${network}`} style={{ color: 'var(--gold-dim)', textDecoration: 'none' }}>BeeHive</Link>
             {' '}·{' '}Monad Network Monitor
           </div>

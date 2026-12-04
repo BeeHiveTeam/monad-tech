@@ -53,13 +53,13 @@ interface NetworkHealth {
 function Metric({ label, value, sub }: { label: string; value: React.ReactNode; sub?: string }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
-      <span style={{ fontSize: 10, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--text-muted)' }}>
+      <span style={{ fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--text-muted)' }}>
         {label}
       </span>
       <span style={{ fontFamily: 'DM Mono, monospace', fontSize: 22, color: 'var(--gold)' }}>
         {value}
       </span>
-      {sub && <span style={{ fontSize: 10, color: 'rgba(138,136,112,0.7)' }}>{sub}</span>}
+      {sub && <span style={{ fontSize: 12, color: 'rgba(138,136,112,0.7)' }}>{sub}</span>}
     </div>
   );
 }
@@ -107,15 +107,15 @@ export default function NetworkHealthCard() {
     <div className="card" style={{ padding: '20px 24px', marginBottom: 16 }}>
       <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 16, gap: 12, flexWrap: 'wrap' }}>
         <div>
-          <div style={{ fontSize: 11, letterSpacing: '0.12em', color: 'var(--gold)' }}>
+          <div style={{ fontSize: 12, letterSpacing: '0.12em', color: 'var(--gold)' }}>
             NETWORK HEALTH
           </div>
-          <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4 }}>
+          <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 4 }}>
             Decentralization, client, reorgs, peer geography — metrics not exposed by official tools.
           </div>
         </div>
         <Link href="/network" style={{
-          fontSize: 10, letterSpacing: '0.08em', color: 'var(--gold)',
+          fontSize: 12, letterSpacing: '0.08em', color: 'var(--gold)',
           textDecoration: 'none', border: '1px solid rgba(201,168,76,0.3)',
           padding: '6px 12px', borderRadius: 4,
         }}>
@@ -180,7 +180,7 @@ export default function NetworkHealthCard() {
 
       {topCountries.length > 0 && (
         <div>
-          <div style={{ fontSize: 9, letterSpacing: '0.08em', color: 'var(--text-muted)', marginBottom: 8 }}>
+          <div style={{ fontSize: 12, letterSpacing: '0.08em', color: 'var(--text-muted)', marginBottom: 8 }}>
             PEER GEO DISTRIBUTION
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -190,7 +190,7 @@ export default function NetworkHealthCard() {
                 // Cols: 2-letter flag code | country name | progress bar | peers | %
                 gridTemplateColumns: '32px 150px 1fr 50px 56px',
                 gap: 12, alignItems: 'center',
-                fontFamily: 'DM Mono, monospace', fontSize: 11,
+                fontFamily: 'DM Mono, monospace', fontSize: 12,
               }}>
                 <span style={{
                   color: 'var(--gold)', textAlign: 'center',

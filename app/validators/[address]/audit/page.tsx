@@ -105,7 +105,7 @@ export default function ValidatorAuditPage() {
                       {data.address}
                     </div>
                     {data.validatorIds.length > 0 && (
-                      <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 8 }}>
+                      <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 8 }}>
                         Validator IDs: {data.validatorIds.join(', ')}
                       </div>
                     )}
@@ -142,7 +142,7 @@ export default function ValidatorAuditPage() {
                   covers only `scannedBlocks` of the requested `windowBlocks`. */}
               {data.summary.summaryComplete === false && data.summary.scannedBlocks && (
                 <div className="card" style={{ padding: '10px 14px', marginBottom: 12, border: '1px solid var(--gold-dim)', background: 'rgba(201,168,76,0.06)' }}>
-                  <div style={{ fontSize: 11, color: 'var(--gold)', letterSpacing: '0.04em' }}>
+                  <div style={{ fontSize: 12, color: 'var(--gold)', letterSpacing: '0.04em' }}>
                     ⚠ Partial scan — high reward volume hit the 5,000-event cap. Summary covers the most recent <strong>{(data.summary.scannedBlocks / 1000).toFixed(0)}K of {(data.summary.windowBlocks / 1000).toFixed(0)}K</strong> requested blocks. Narrow the window for a complete view, or use CSV export which streams the same partial set.
                   </div>
                 </div>
@@ -156,7 +156,7 @@ export default function ValidatorAuditPage() {
                 const hours = Math.floor(ageSec / 3600);
                 return (
                   <div className="card" style={{ padding: '10px 14px', marginBottom: 12, border: '1px solid #E0525266', background: 'rgba(224,82,82,0.06)' }}>
-                    <div style={{ fontSize: 11, color: '#E05252', letterSpacing: '0.04em' }}>
+                    <div style={{ fontSize: 12, color: '#E05252', letterSpacing: '0.04em' }}>
                       ⚠ Latest reward is <strong>{hours}h old</strong> (block {data.rewards[0].blockNumber.toLocaleString()}). Validator may be inactive, missing the active set, or producing very rarely. The reward ledger below is correct but not current.
                     </div>
                   </div>
@@ -181,7 +181,7 @@ export default function ValidatorAuditPage() {
                       color: windowBlocks === opt.value ? 'var(--bg)' : 'var(--gold-dim)',
                       border: '1px solid var(--gold-dim)',
                       borderRadius: 3,
-                      fontSize: 11,
+                      fontSize: 12,
                       cursor: 'pointer',
                     }}
                   >
@@ -196,7 +196,7 @@ export default function ValidatorAuditPage() {
                   <div style={{ fontFamily: 'var(--font-heading)', fontSize: 16, color: 'var(--gold)', letterSpacing: '0.06em' }}>
                     Reward Receipts ({data.rewards.length})
                   </div>
-                  <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4 }}>
+                  <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 4 }}>
                     Every block produced emits a `ValidatorRewarded` event. Each row = one audit receipt.
                   </div>
                 </div>
@@ -209,11 +209,11 @@ export default function ValidatorAuditPage() {
                   <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
                     <thead>
                       <tr style={{ background: 'rgba(201,168,76,0.06)' }}>
-                        <th style={{ padding: '10px 16px', textAlign: 'left', color: 'var(--text-muted)', fontSize: 10, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Block</th>
-                        <th style={{ padding: '10px 16px', textAlign: 'left', color: 'var(--text-muted)', fontSize: 10, letterSpacing: '0.08em', textTransform: 'uppercase' }}>When</th>
-                        <th style={{ padding: '10px 16px', textAlign: 'right', color: 'var(--text-muted)', fontSize: 10, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Amount</th>
-                        <th style={{ padding: '10px 16px', textAlign: 'left', color: 'var(--text-muted)', fontSize: 10, letterSpacing: '0.08em', textTransform: 'uppercase' }}>VID</th>
-                        <th style={{ padding: '10px 16px', textAlign: 'left', color: 'var(--text-muted)', fontSize: 10, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Reason</th>
+                        <th style={{ padding: '10px 16px', textAlign: 'left', color: 'var(--text-muted)', fontSize: 13, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Block</th>
+                        <th style={{ padding: '10px 16px', textAlign: 'left', color: 'var(--text-muted)', fontSize: 13, letterSpacing: '0.08em', textTransform: 'uppercase' }}>When</th>
+                        <th style={{ padding: '10px 16px', textAlign: 'right', color: 'var(--text-muted)', fontSize: 13, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Amount</th>
+                        <th style={{ padding: '10px 16px', textAlign: 'left', color: 'var(--text-muted)', fontSize: 13, letterSpacing: '0.08em', textTransform: 'uppercase' }}>VID</th>
+                        <th style={{ padding: '10px 16px', textAlign: 'left', color: 'var(--text-muted)', fontSize: 13, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Reason</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -237,7 +237,7 @@ export default function ValidatorAuditPage() {
                           <td style={{ padding: '8px 16px', fontFamily: 'DM Mono, monospace', color: 'var(--text-muted)' }}>
                             #{r.validatorId}
                           </td>
-                          <td style={{ padding: '8px 16px', color: 'var(--text)', fontSize: 11 }}>
+                          <td style={{ padding: '8px 16px', color: 'var(--text)', fontSize: 13 }}>
                             {r.reason}
                           </td>
                         </tr>
@@ -247,7 +247,7 @@ export default function ValidatorAuditPage() {
                 )}
 
                 {data.rewards.length > 100 && (
-                  <div style={{ padding: '12px 16px', textAlign: 'center', fontSize: 11, color: 'var(--text-muted)', borderTop: '1px solid var(--border)' }}>
+                  <div style={{ padding: '12px 16px', textAlign: 'center', fontSize: 12, color: 'var(--text-muted)', borderTop: '1px solid var(--border)' }}>
                     Showing first 100 of {data.rewards.length}. Use CSV export for full data.
                   </div>
                 )}
@@ -263,7 +263,7 @@ export default function ValidatorAuditPage() {
 function SummaryCard({ label, value }: { label: string; value: string }) {
   return (
     <div className="card" style={{ padding: 16 }}>
-      <div style={{ fontSize: 10, color: 'var(--text-muted)', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 6 }}>
+      <div style={{ fontSize: 12, color: 'var(--text-muted)', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 6 }}>
         {label}
       </div>
       <div style={{ fontFamily: 'var(--font-heading)', fontSize: 22, color: 'var(--gold)' }}>

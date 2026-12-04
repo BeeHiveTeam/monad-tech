@@ -49,7 +49,7 @@ export default function CompositeScoreCard({ score }: { score: CompositeScore })
           <div style={{ fontFamily: 'var(--font-heading)', fontSize: 18, color: 'var(--gold)', letterSpacing: '0.06em' }}>
             Composite Score
           </div>
-          <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4, maxWidth: 540 }}>
+          <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 4, maxWidth: 540 }}>
             6-axis validator quality score. Weighted mean: Reliability 20% · Production 20% · Returns 15% · Decentralization 15% · Ops Maturity 15% · Info 15%.
           </div>
         </div>
@@ -63,7 +63,7 @@ export default function CompositeScoreCard({ score }: { score: CompositeScore })
           <div style={{ fontFamily: 'var(--font-heading)', fontSize: 38, color: compositeColor(score.composite), lineHeight: 1 }}>
             {score.composite}
           </div>
-          <div style={{ fontSize: 10, color: 'var(--text-muted)', letterSpacing: '0.08em', marginTop: 2 }}>
+          <div style={{ fontSize: 12, color: 'var(--text-muted)', letterSpacing: '0.08em', marginTop: 2 }}>
             COMPOSITE
           </div>
         </div>
@@ -77,7 +77,7 @@ export default function CompositeScoreCard({ score }: { score: CompositeScore })
               <PolarGrid stroke="rgba(201,168,76,0.18)" />
               <PolarAngleAxis
                 dataKey="axis"
-                tick={{ fill: '#8A8870', fontSize: 10, letterSpacing: '0.05em' }}
+                tick={{ fill: '#8A8870', fontSize: 12, letterSpacing: '0.05em' }}
               />
               <PolarRadiusAxis
                 angle={90}
@@ -103,7 +103,7 @@ export default function CompositeScoreCard({ score }: { score: CompositeScore })
             const c = axisColor(v);
             return (
               <div key={a.key} title={a.tooltip} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <div style={{ width: 130, fontSize: 11, color: 'var(--text-muted)', letterSpacing: '0.06em' }}>
+                <div style={{ width: 130, fontSize: 12, color: 'var(--text-muted)', letterSpacing: '0.06em' }}>
                   {a.label}
                 </div>
                 <div style={{ flex: 1, height: 6, background: 'rgba(201,168,76,0.08)', borderRadius: 3, overflow: 'hidden' }}>

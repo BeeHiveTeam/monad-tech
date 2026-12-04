@@ -33,7 +33,7 @@ function gasBar(used: number, limit: number) {
       <div style={{ width: 70, height: 4, background: 'rgba(201,168,76,0.1)', borderRadius: 2, overflow: 'hidden', flexShrink: 0 }}>
         <div style={{ width: `${pct}%`, height: '100%', background: 'var(--gold)', borderRadius: 2 }} />
       </div>
-      <span style={{ fontSize: 11, color: 'var(--text-muted)', fontFamily: 'DM Mono, monospace' }}>{pct}%</span>
+      <span style={{ fontSize: 12, color: 'var(--text-muted)', fontFamily: 'DM Mono, monospace' }}>{pct}%</span>
     </div>
   );
 }

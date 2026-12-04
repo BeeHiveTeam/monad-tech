@@ -146,18 +146,18 @@ function BeeHiveDashboard({ network, setNetwork }: {
                 {network === 'testnet' ? (
                   <>
                     {data && (isHealthy ? (
-                      <span className="badge-green" style={{ fontSize: 11 }}>● NODE HEALTHY</span>
+                      <span className="badge-green" style={{ fontSize: 12 }}>● NODE HEALTHY</span>
                     ) : (
-                      <span className="badge-red" style={{ fontSize: 11 }}>● NODE STALE</span>
+                      <span className="badge-red" style={{ fontSize: 12 }}>● NODE STALE</span>
                     ))}
                     {data && (
-                      <span style={{ fontSize: 10, color: 'var(--text-muted)', fontFamily: 'DM Mono, monospace' }}>
+                      <span style={{ fontSize: 12, color: 'var(--text-muted)', fontFamily: 'DM Mono, monospace' }}>
                         last heartbeat {fmtAge(now - data.lastSeenMs)}
                       </span>
                     )}
                   </>
                 ) : (
-                  <span style={{ fontSize: 11, padding: '4px 10px', borderRadius: 4, background: 'rgba(232,160,32,0.1)', color: '#E8A020', border: '1px solid rgba(232,160,32,0.3)' }}>
+                  <span style={{ fontSize: 12, padding: '4px 10px', borderRadius: 4, background: 'rgba(232,160,32,0.1)', color: '#E8A020', border: '1px solid rgba(232,160,32,0.3)' }}>
                     MAINNET — COMING SOON
                   </span>
                 )}
@@ -174,7 +174,7 @@ function BeeHiveDashboard({ network, setNetwork }: {
               borderLeft: '3px solid #E8A020',
               borderRadius: 6, fontSize: 12, color: 'var(--text)',
             }}>
-              <strong style={{ color: '#E8A020', textTransform: 'uppercase', letterSpacing: '0.05em', fontSize: 11 }}>
+              <strong style={{ color: '#E8A020', textTransform: 'uppercase', letterSpacing: '0.05em', fontSize: 12 }}>
                 {data.validator?.stale ? 'Registry data stale' : data.validator?.registered == null ? 'Registration unknown' : data.validator?.isActiveSet ? 'Active consensus validator' : data.validator?.registered ? 'Registered · outside active set' : 'Not registered'}
               </strong>
               <span style={{ marginLeft: 10, color: 'var(--text-muted)' }}>
@@ -304,9 +304,9 @@ function BeeHiveDashboard({ network, setNetwork }: {
                   padding: 12, marginBottom: 14,
                   background: 'var(--surface2)',
                   border: '1px solid var(--border)', borderRadius: 6,
-                  fontFamily: 'DM Mono, monospace', fontSize: 11,
+                  fontFamily: 'DM Mono, monospace', fontSize: 12,
                 }}>
-                  <div style={{ fontSize: 10, color: 'var(--text-muted)', letterSpacing: '0.08em', marginBottom: 4 }}>
+                  <div style={{ fontSize: 12, color: 'var(--text-muted)', letterSpacing: '0.08em', marginBottom: 4 }}>
                     VALIDATOR ADDRESS
                   </div>
                   <div style={{ color: 'var(--gold)', wordBreak: 'break-all' }}>
@@ -331,7 +331,7 @@ function BeeHiveDashboard({ network, setNetwork }: {
                   style={ctaBtn}
                 >
                   <span style={{ flex: 1 }}>Twitter / X</span>
-                  <span style={{ color: 'var(--gold)', fontFamily: 'DM Mono, monospace', fontSize: 11 }}>
+                  <span style={{ color: 'var(--gold)', fontFamily: 'DM Mono, monospace', fontSize: 12 }}>
                     @{data?.configured.twitter ?? 'BeeHive_NT'} ↗
                   </span>
                 </a>
@@ -342,7 +342,7 @@ function BeeHiveDashboard({ network, setNetwork }: {
                     style={ctaBtn}
                   >
                     <span style={{ flex: 1 }}>Discord</span>
-                    <span style={{ color: 'var(--gold)', fontFamily: 'DM Mono, monospace', fontSize: 11 }}>
+                    <span style={{ color: 'var(--gold)', fontFamily: 'DM Mono, monospace', fontSize: 12 }}>
                       {data.configured.discord} ↗
                     </span>
                   </a>
@@ -362,7 +362,7 @@ function BeeHiveDashboard({ network, setNetwork }: {
                     style={ctaBtn}
                   >
                     <span style={{ flex: 1 }}>Discord</span>
-                    <span style={{ color: 'var(--gold)', fontFamily: 'DM Mono, monospace', fontSize: 11 }}>
+                    <span style={{ color: 'var(--gold)', fontFamily: 'DM Mono, monospace', fontSize: 12 }}>
                       {data?.configured.discord ?? 'mav3rick_iphone'} ↗ ⎘
                     </span>
                   </a>
@@ -373,7 +373,7 @@ function BeeHiveDashboard({ network, setNetwork }: {
                   style={ctaBtn}
                 >
                   <span style={{ flex: 1 }}>Main site</span>
-                  <span style={{ color: 'var(--gold)', fontFamily: 'DM Mono, monospace', fontSize: 11 }}>
+                  <span style={{ color: 'var(--gold)', fontFamily: 'DM Mono, monospace', fontSize: 12 }}>
                     bee-hive.work ↗
                   </span>
                 </a>
@@ -381,7 +381,7 @@ function BeeHiveDashboard({ network, setNetwork }: {
 
               {network === 'testnet' && data?.configured.validatorAddress && (
                 <div style={{
-                  fontSize: 10, color: 'var(--text-muted)', lineHeight: 1.5,
+                  fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.5,
                   paddingTop: 12, borderTop: '1px solid var(--border)',
                 }}>
                   Commission: <strong style={{ color: 'var(--gold)' }}>{data.validator?.commissionPct != null ? `${data.validator.commissionPct}%` : '—'}</strong> ·
@@ -418,7 +418,7 @@ function BeeHiveDashboard({ network, setNetwork }: {
 
           {err && (
             <div style={{
-              padding: 12, fontSize: 11, color: '#E05252',
+              padding: 12, fontSize: 12, color: '#E05252',
               border: '1px solid rgba(224,82,82,0.3)', borderRadius: 6,
             }}>
               {err}
@@ -440,7 +440,7 @@ function Stat({ label, value, sub, accent, danger }: {
       display: 'flex', flexDirection: 'column', gap: 6,
     }}>
       <span style={{
-        fontSize: 10, letterSpacing: '0.1em',
+        fontSize: 12, letterSpacing: '0.1em',
         textTransform: 'uppercase', color: 'var(--text-muted)',
       }}>
         {label}
@@ -453,7 +453,7 @@ function Stat({ label, value, sub, accent, danger }: {
         {value}
       </span>
       {sub && (
-        <span style={{ fontSize: 11, color: danger ? '#E05252' : 'var(--text-muted)' }}>{sub}</span>
+        <span style={{ fontSize: 12, color: danger ? '#E05252' : 'var(--text-muted)' }}>{sub}</span>
       )}
     </div>
   );
@@ -477,7 +477,7 @@ const linkPill: React.CSSProperties = {
   border: '1px solid var(--border)',
   borderRadius: 4,
   color: 'var(--gold)',
-  fontSize: 10,
+  fontSize: 12,
   letterSpacing: '0.08em',
   textTransform: 'uppercase',
   textDecoration: 'none',

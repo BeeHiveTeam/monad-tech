@@ -53,7 +53,7 @@ function CopyBlock({ cmd }: { cmd: string }) {
         border: '1px solid rgba(201,168,76,0.15)',
         borderRadius: 4,
         fontFamily: 'DM Mono, monospace',
-        fontSize: 11,
+        fontSize: 12,
         color: 'var(--text)',
         whiteSpace: 'pre-wrap',
         overflowWrap: 'anywhere',
@@ -69,7 +69,7 @@ function CopyBlock({ cmd }: { cmd: string }) {
         }}
         style={{
           position: 'absolute', top: 8, right: 8,
-          padding: '4px 10px', fontSize: 10, fontFamily: 'DM Mono, monospace',
+          padding: '4px 10px', fontSize: 12, fontFamily: 'DM Mono, monospace',
           letterSpacing: '0.06em',
           background: copied ? 'rgba(76,175,110,0.15)' : 'rgba(201,168,76,0.05)',
           color: copied ? '#4CAF6E' : 'var(--gold-dim)',
@@ -106,7 +106,7 @@ export default function ToolsScriptsPage() {
 
 
           {/* Breadcrumb */}
-          <div style={{ marginBottom: 12, fontSize: 11, color: 'var(--text-muted)', letterSpacing: '0.06em' }}>
+          <div style={{ marginBottom: 12, fontSize: 12, color: 'var(--text-muted)', letterSpacing: '0.06em' }}>
             <a href="/tools" style={{ color: 'var(--gold-dim)', textDecoration: 'none' }}>TOOLS</a>
             {' / '}
             <span>OPERATOR SCRIPTS</span>
@@ -138,7 +138,7 @@ export default function ToolsScriptsPage() {
             <div className="card" style={{
               padding: '14px 18px', marginBottom: 22,
               display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 18,
-              fontFamily: 'DM Mono, monospace', fontSize: 11,
+              fontFamily: 'DM Mono, monospace', fontSize: 12,
               color: 'var(--text-muted)',
             }}>
               <a href={data.repo.url} target="_blank" rel="noreferrer"
@@ -190,7 +190,7 @@ export default function ToolsScriptsPage() {
                     </div>
                   </div>
                   <div style={{
-                    fontFamily: 'DM Mono, monospace', fontSize: 10,
+                    fontFamily: 'DM Mono, monospace', fontSize: 12,
                     color: 'var(--text-muted)', letterSpacing: '0.05em',
                     textAlign: 'right',
                   }}>
@@ -222,12 +222,12 @@ export default function ToolsScriptsPage() {
                   {s.highlights.map(h => <li key={h}>{h}</li>)}
                 </ul>
 
-                <div style={{ fontSize: 10, letterSpacing: '0.08em', color: 'var(--text-muted)', marginTop: 6 }}>
+                <div style={{ fontSize: 12, letterSpacing: '0.08em', color: 'var(--text-muted)', marginTop: 6 }}>
                   QUICK START
                 </div>
                 <CopyBlock cmd={s.installCmd} />
 
-                <div style={{ marginTop: 14, display: 'flex', gap: 14, flexWrap: 'wrap', fontSize: 11 }}>
+                <div style={{ marginTop: 14, display: 'flex', gap: 14, flexWrap: 'wrap', fontSize: 12 }}>
                   <a href={s.githubUrl} target="_blank" rel="noreferrer"
                      style={{ color: 'var(--gold-dim)', letterSpacing: '0.06em' }}>
                     SOURCE ↗
@@ -249,7 +249,7 @@ export default function ToolsScriptsPage() {
           {/* Coverage section */}
           <div className="card" style={{ padding: '22px 24px', marginTop: 22 }}>
             <div style={{
-              fontSize: 11, letterSpacing: '0.12em', color: 'var(--gold)',
+              fontSize: 12, letterSpacing: '0.12em', color: 'var(--gold)',
               marginBottom: 12,
             }}>
               ALIGNMENT WITH OFFICIAL DOCS
@@ -300,7 +300,7 @@ export default function ToolsScriptsPage() {
             borderColor: 'rgba(76,175,110,0.18)',
           }}>
             <div style={{
-              fontSize: 11, letterSpacing: '0.12em', color: '#4CAF6E',
+              fontSize: 12, letterSpacing: '0.12em', color: '#4CAF6E',
               marginBottom: 8,
             }}>
               OPEN SOURCE · MIT

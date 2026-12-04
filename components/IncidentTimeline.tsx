@@ -165,15 +165,15 @@ export default function IncidentTimeline({ onStatusChange }: {
           <h2 style={{ fontFamily: 'var(--font-heading)', fontSize: 20, letterSpacing: '0.08em', color: 'var(--gold)', margin: 0, fontWeight: 400 }}>
             Incident timeline
           </h2>
-          <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>
+          <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>
             retry spikes · vote delay · tip lag · block stalls · reorgs · state root · state sync · consensus stress · exec lag · critical logs · commission changes · real undelegations
           </span>
-          <span style={{ fontSize: 10, color: 'var(--text-muted)', display: 'block', marginTop: 4 }}>
+          <span style={{ fontSize: 12, color: 'var(--text-muted)', display: 'block', marginTop: 4 }}>
             Epoch-rotation artifacts (snapshotStake → 0 when an operator rotates out of the 200-slot active set) are filtered out — see <a href="/network" style={{ color: 'var(--gold-dim)' }}>/network</a> for the Validator Set Changes counterpart.
           </span>
         </div>
         {data && (
-          <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>
+          <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
             {data.incidents.length} events in last {range} ·
             {' '}<span style={{ color: SEV_COLOR.critical }}>{data.counts.critical} critical</span> ·
             {' '}<span style={{ color: SEV_COLOR.warn }}>{data.counts.warn} warn</span> ·
@@ -195,7 +195,7 @@ export default function IncidentTimeline({ onStatusChange }: {
               onClick={() => setRange(r)}
               style={{
                 padding: '4px 10px',
-                fontFamily: 'DM Mono, monospace', fontSize: 10,
+                fontFamily: 'DM Mono, monospace', fontSize: 12,
                 letterSpacing: '0.05em',
                 background: r === range ? 'var(--gold)' : 'transparent',
                 color: r === range ? '#000' : 'var(--text-muted)',
@@ -215,7 +215,7 @@ export default function IncidentTimeline({ onStatusChange }: {
               onClick={() => setSeverity(s)}
               style={{
                 padding: '4px 10px',
-                fontFamily: 'DM Mono, monospace', fontSize: 10,
+                fontFamily: 'DM Mono, monospace', fontSize: 12,
                 letterSpacing: '0.05em', textTransform: 'uppercase',
                 background: s === severity
                   ? (s === 'all' ? 'var(--gold)' : SEV_COLOR[s as Severity])
@@ -282,13 +282,13 @@ export default function IncidentTimeline({ onStatusChange }: {
                 {/* Type chip + age */}
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                   <span style={{
-                    fontSize: 9, letterSpacing: '0.08em', textTransform: 'uppercase',
+                    fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase',
                     color: SEV_COLOR[i.severity], fontWeight: 500,
                   }}>
                     {TYPE_LABEL[i.type]}
                   </span>
                   <span style={{
-                    fontSize: 10, color: 'var(--text-muted)',
+                    fontSize: 12, color: 'var(--text-muted)',
                     fontFamily: 'DM Mono, monospace',
                   }}>
                     {fmtAge(i.ts)}
@@ -305,7 +305,7 @@ export default function IncidentTimeline({ onStatusChange }: {
                   </div>
                   {isOpen && (
                     <div style={{
-                      marginTop: 6, fontSize: 11, color: 'var(--text-muted)',
+                      marginTop: 6, fontSize: 12, color: 'var(--text-muted)',
                       lineHeight: 1.5, wordBreak: 'break-word',
                     }}>
                       <div>{i.detail}</div>
@@ -313,7 +313,7 @@ export default function IncidentTimeline({ onStatusChange }: {
                         <div style={{
                           marginTop: 6, display: 'flex', gap: 12,
                           flexWrap: 'wrap', fontFamily: 'DM Mono, monospace',
-                          fontSize: 10,
+                          fontSize: 12,
                         }}>
                           {i.blockNumber && (
                             <Link
@@ -350,7 +350,7 @@ export default function IncidentTimeline({ onStatusChange }: {
 
                 {/* Time — hidden on mobile (the chip column already shows "Xm ago") */}
                 <span className="incident-time-abs" style={{
-                  fontSize: 10, color: 'var(--text-muted)',
+                  fontSize: 12, color: 'var(--text-muted)',
                   fontFamily: 'DM Mono, monospace', whiteSpace: 'nowrap',
                 }}>
                   {fmtTime(i.ts)}

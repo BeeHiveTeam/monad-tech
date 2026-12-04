@@ -32,7 +32,7 @@ export default function Footer() {
         paddingRight: 16,
         borderTop: '1px solid var(--border-dim, rgba(255,255,255,0.06))',
         color: 'var(--text-muted)',
-        fontSize: 11,
+        fontSize: 12,
         fontFamily: '"DM Mono", monospace',
         letterSpacing: '0.06em',
         textAlign: 'center',

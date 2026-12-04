@@ -21,7 +21,7 @@ export default function WalletWithdrawals({network,address,data}: {network:strin
       Validator #{r.validatorId} · request {r.requestId} · {formatMON(r.amountWei)} MON · deactivation epoch {r.withdrawEpoch}</li>)}</ul>
       : <p>{data.complete ? 'No outstanding requests found in this block range.' : 'No outstanding requests verified in this scan.'}</p>}
     <form onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);
-      setLookup('/api/my-delegations/withdrawal?'+new URLSearchParams({network,address,validator:String(f.get('validator')),request:String(f.get('request'))}));}}>
+      setLookup('/api/my-delegations/withdrawal?'+new URLSearchParams({network,address,validator:String(f.get('validator')),request:String(f.get('request')),at:String(Date.now())}));}}>
       <label>Validator ID <input name="validator" inputMode="numeric" pattern="[1-9][0-9]{0,19}" required /></label>
       <label>Withdrawal ID <input type="number" name="request" min="0" max="255" required /></label>
       <button type="submit">Check a request from any block</button>

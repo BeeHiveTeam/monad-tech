@@ -33,7 +33,7 @@ export default function DelegatorsPanel({ address }: { address: string }) {
             DELEGATIONS
           </span>
           {data && (
-            <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>
+            <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>
               {data.delegatorCount} delegators · {data.totalStakeMon.toLocaleString('en-US', { maximumFractionDigits: 0 })} MON
               {data.truncated && ' · top 200 shown'}
             </span>
@@ -74,7 +74,7 @@ export default function DelegatorsPanel({ address }: { address: string }) {
                     <td style={td}>
                       <a
                         href={`/address/${d.address}?network=testnet`}
-                        style={{ fontFamily: 'DM Mono, monospace', fontSize: 11, color: 'var(--gold)', textDecoration: 'none' }}
+                        style={{ fontFamily: 'DM Mono, monospace', fontSize: 13, color: 'var(--gold)', textDecoration: 'none' }}
                       >
                         {shortAddr(d.address)}
                       </a>
@@ -93,7 +93,7 @@ export default function DelegatorsPanel({ address }: { address: string }) {
         </div>
       )}
 
-      <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 10, lineHeight: 1.5 }}>
+      <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 10, lineHeight: 1.5 }}>
         Source: <strong style={{ color: 'var(--text)' }}>staking precompile</strong> (<code>0x…1000</code>) — current on-chain delegator state via <code>getDelegators</code> + <code>getDelegator</code>. Cached 60s.
       </div>
     </div>
@@ -101,7 +101,7 @@ export default function DelegatorsPanel({ address }: { address: string }) {
 }
 
 const th: React.CSSProperties = {
-  fontSize: 10, fontWeight: 500, letterSpacing: '0.08em',
+  fontSize: 12, fontWeight: 500, letterSpacing: '0.08em',
   color: 'var(--text-muted)', textTransform: 'uppercase',
   padding: '8px 10px', textAlign: 'left',
 };

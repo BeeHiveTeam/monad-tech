@@ -90,14 +90,14 @@ export default function NextSetProjection({ network }: { network: string }) {
           <div style={{ fontFamily: 'var(--font-heading)', fontSize: 16, color: 'var(--gold)', letterSpacing: '0.08em' }}>
             Next-Set Projection
           </div>
-          <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4, maxWidth: 620 }}>
+          <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 4, maxWidth: 620 }}>
             Estimated set changes from stake snapshots. This is a projection, not a confirmed future consensus set. Epoch state is read from the staking contract.
           </div>
         </div>
         <div style={{
           padding: '6px 12px', borderRadius: 12,
           background: phase.bg, color: phase.fg,
-          fontSize: 11, letterSpacing: '0.08em',
+          fontSize: 12, letterSpacing: '0.08em',
           border: `1px solid ${phase.fg}33`,
           alignSelf: 'flex-start',
         }} title={phase.hint}>
@@ -106,7 +106,7 @@ export default function NextSetProjection({ network }: { network: string }) {
       </div>
 
       {data.epoch && (
-        <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 14 }}>
+        <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 14 }}>
           Epoch <strong style={{ color: 'var(--gold)' }}>#{data.epoch.currentEpoch}</strong>
           {data.epoch.inEpochDelayPeriod ? ' · transition pending (consensus round delay)'
             : data.epoch.blocksUntilNext != null ? ` · approximately ${data.epoch.blocksUntilNext.toLocaleString()} blocks to the next boundary` : ''}
@@ -162,16 +162,16 @@ export default function NextSetProjection({ network }: { network: string }) {
           <div style={{ fontFamily: 'var(--font-heading)', fontSize: 13, color: 'var(--gold)', letterSpacing: '0.08em', marginBottom: 4 }}>
             Stake Movers
           </div>
-          <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 10 }}>
+          <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 10 }}>
             Live stake (slot 2) diverged from snapshot stake (slot 8) by ≥{fmtStake(data.thresholds.moveMon)} MON or ≥{data.thresholds.movePct}%. These deltas will be absorbed into the next snapshot.
           </div>
           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
             <thead>
               <tr style={{ background: 'rgba(201,168,76,0.06)' }}>
-                <th style={{ padding: '8px 12px', textAlign: 'left', color: 'var(--text-muted)', fontSize: 10, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Validator</th>
-                <th style={{ padding: '8px 12px', textAlign: 'right', color: 'var(--text-muted)', fontSize: 10, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Snapshot</th>
-                <th style={{ padding: '8px 12px', textAlign: 'right', color: 'var(--text-muted)', fontSize: 10, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Active</th>
-                <th style={{ padding: '8px 12px', textAlign: 'right', color: 'var(--text-muted)', fontSize: 10, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Δ</th>
+                <th style={{ padding: '8px 12px', textAlign: 'left', color: 'var(--text-muted)', fontSize: 13, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Validator</th>
+                <th style={{ padding: '8px 12px', textAlign: 'right', color: 'var(--text-muted)', fontSize: 13, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Snapshot</th>
+                <th style={{ padding: '8px 12px', textAlign: 'right', color: 'var(--text-muted)', fontSize: 13, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Active</th>
+                <th style={{ padding: '8px 12px', textAlign: 'right', color: 'var(--text-muted)', fontSize: 13, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Δ</th>
               </tr>
             </thead>
             <tbody>
@@ -181,7 +181,7 @@ export default function NextSetProjection({ network }: { network: string }) {
                     <Link href={`/validators/${r.authAddress}?network=${network}`} style={{ color: 'var(--gold)', textDecoration: 'none' }}>
                       {r.moniker || shortAddr(r.authAddress)}
                     </Link>
-                    <span style={{ marginLeft: 6, color: 'var(--text-muted)', fontSize: 10, fontFamily: 'DM Mono, monospace' }}>#{r.validatorId}</span>
+                    <span style={{ marginLeft: 6, color: 'var(--text-muted)', fontSize: 13, fontFamily: 'DM Mono, monospace' }}>#{r.validatorId}</span>
                   </td>
                   <td style={{ padding: '8px 12px', textAlign: 'right', fontFamily: 'DM Mono, monospace' }}>{fmtStake(r.snapshotStakeMon)}</td>
                   <td style={{ padding: '8px 12px', textAlign: 'right', fontFamily: 'DM Mono, monospace' }}>{fmtStake(r.activeStakeMon)}</td>
@@ -217,7 +217,7 @@ function StakeWaterfall({ values }: { values: NonNullable<NextSetData['waterfall
 function Tile({ label, value, color }: { label: string; value: string; color: string }) {
   return (
     <div style={{ padding: 12, border: '1px solid var(--border)', borderRadius: 4, background: 'rgba(255,255,255,0.01)' }}>
-      <div style={{ fontSize: 10, color: 'var(--text-muted)', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 4 }}>{label}</div>
+      <div style={{ fontSize: 12, color: 'var(--text-muted)', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 4 }}>{label}</div>
       <div style={{ fontFamily: 'var(--font-heading)', fontSize: 22, color }}>{value}</div>
     </div>
   );
@@ -232,29 +232,29 @@ function ValidatorList({ title, color, empty, rows, network }: { network: string
         </div>
       </div>
       {rows.length === 0 ? (
-        <div style={{ padding: 16, fontSize: 11, color: 'var(--text-muted)', textAlign: 'center' }}>
+        <div style={{ padding: 16, fontSize: 12, color: 'var(--text-muted)', textAlign: 'center' }}>
           {empty}
         </div>
       ) : (
         <div style={{ maxHeight: 280, overflowY: 'auto' }}>
           {rows.map(r => (
-            <div key={r.validatorId} style={{ padding: '8px 14px', borderTop: '1px solid var(--border)', fontSize: 11, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+            <div key={r.validatorId} style={{ padding: '8px 14px', borderTop: '1px solid var(--border)', fontSize: 12, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
               <div style={{ minWidth: 0, flex: 1 }}>
                 <Link href={`/validators/${r.authAddress}?network=${network}`} style={{ color: 'var(--gold)', textDecoration: 'none', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', display: 'block' }}>
                   {r.moniker || shortAddr(r.authAddress)}
                 </Link>
-                <div style={{ fontFamily: 'DM Mono, monospace', fontSize: 10, color: 'var(--text-muted)' }}>
+                <div style={{ fontFamily: 'DM Mono, monospace', fontSize: 12, color: 'var(--text-muted)' }}>
                   #{r.validatorId}
                 </div>
               </div>
-              <div style={{ textAlign: 'right', fontFamily: 'DM Mono, monospace', fontSize: 11 }}>
+              <div style={{ textAlign: 'right', fontFamily: 'DM Mono, monospace', fontSize: 12 }}>
                 {fmtStake(r.snapshotStakeMon)} MON
                 {/* L1 fix: when snapshot=0 but active>0, the validator isn't
                     being slashed/unbonded — they just dropped below threshold
                     for the next active set. Surfacing the active stake makes
                     the rotation reason readable. */}
                 {r.snapshotStakeMon === 0 && r.activeStakeMon > 0 && (
-                  <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 2 }}>
+                  <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 2 }}>
                     snapshot 0 · active {fmtStake(r.activeStakeMon)}
                   </div>
                 )}

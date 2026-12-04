@@ -42,7 +42,7 @@ const KPI_CARD: React.CSSProperties = {
 };
 
 const KPI_LABEL: React.CSSProperties = {
-  fontSize: 10,
+  fontSize: 12,
   letterSpacing: '0.1em',
   textTransform: 'uppercase',
   color: 'var(--text-muted)',
@@ -56,7 +56,7 @@ const KPI_VALUE: React.CSSProperties = {
 };
 
 const KPI_SUB: React.CSSProperties = {
-  fontSize: 11,
+  fontSize: 12,
   color: 'var(--text-muted)',
 };
 
@@ -97,12 +97,12 @@ export default function ParallelismPanel({ range }: { range: Range }) {
           <span style={{ fontFamily: 'var(--font-heading)', fontSize: 18, letterSpacing: '0.08em', color: 'var(--gold)' }}>
             PARALLEL EXECUTION
           </span>
-          <span style={{ fontSize: 11, color: 'var(--text-muted)', letterSpacing: '0.04em' }}>
+          <span style={{ fontSize: 12, color: 'var(--text-muted)', letterSpacing: '0.04em' }}>
             monad-specific · last {range}
           </span>
         </div>
         {s && (
-          <span style={{ fontSize: 10, color: 'var(--text-muted)' }}>
+          <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>
             {s.count} blocks sampled
           </span>
         )}
@@ -169,7 +169,7 @@ export default function ParallelismPanel({ range }: { range: Range }) {
       </div>
 
       {/* Retry % chart */}
-      <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 6, letterSpacing: '0.06em' }}>
+      <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 6, letterSpacing: '0.06em' }}>
         RETRY % PER BLOCK
       </div>
       <div style={{ height: 160 }}>
@@ -187,13 +187,13 @@ export default function ParallelismPanel({ range }: { range: Range }) {
               <CartesianGrid strokeDasharray="3 3" stroke="rgba(201,168,76,0.08)" vertical={false} />
               <XAxis
                 dataKey="block"
-                tick={{ fontSize: 10, fill: 'var(--text-muted)' }}
+                tick={{ fontSize: 12, fill: 'var(--text-muted)' }}
                 interval="preserveStartEnd"
                 tickFormatter={(v) => String(v).slice(-4)}
               />
               <YAxis
                 domain={[0, 100]}
-                tick={{ fontSize: 10, fill: 'var(--text-muted)' }}
+                tick={{ fontSize: 12, fill: 'var(--text-muted)' }}
                 tickFormatter={(v) => `${v}%`}
                 width={38}
               />
@@ -203,7 +203,7 @@ export default function ParallelismPanel({ range }: { range: Range }) {
                   background: 'var(--surface2)',
                   border: '1px solid var(--border)',
                   borderRadius: 8,
-                  fontSize: 11,
+                  fontSize: 12,
                 }}
                 labelStyle={{ color: 'var(--gold)' }}
                 itemStyle={{ color: 'var(--text)' }}
@@ -227,7 +227,7 @@ export default function ParallelismPanel({ range }: { range: Range }) {
         )}
       </div>
 
-      <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 8, lineHeight: 1.5 }}>
+      <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 8, lineHeight: 1.5 }}>
         <strong style={{ color: 'var(--text)' }}>retry_pct</strong> = share of transactions re-executed after a parallel-execution conflict.
         Unique to Monad&apos;s OCC engine. Low = independent tx, high = hot contract contention.
         Source: local validator <code>__exec_block</code> logs.
@@ -241,10 +241,10 @@ export default function ParallelismPanel({ range }: { range: Range }) {
           display: 'flex', alignItems: 'center', justifyContent: 'space-between',
           flexWrap: 'wrap', gap: 8, marginBottom: 6,
         }}>
-          <div style={{ fontSize: 11, color: 'var(--text-muted)', letterSpacing: '0.06em' }}>
+          <div style={{ fontSize: 12, color: 'var(--text-muted)', letterSpacing: '0.06em' }}>
             BLOCK EXECUTION TIME BREAKDOWN (µs)
           </div>
-          <div style={{ display: 'flex', gap: 12, fontSize: 10, color: 'var(--text-muted)' }}>
+          <div style={{ display: 'flex', gap: 12, fontSize: 12, color: 'var(--text-muted)' }}>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
               <span style={{ width: 9, height: 9, background: '#5B8FB9', borderRadius: 2, display: 'inline-block' }} />
               state_reset
@@ -274,12 +274,12 @@ export default function ParallelismPanel({ range }: { range: Range }) {
                 <CartesianGrid strokeDasharray="3 3" stroke="rgba(201,168,76,0.08)" vertical={false} />
                 <XAxis
                   dataKey="block"
-                  tick={{ fontSize: 10, fill: 'var(--text-muted)' }}
+                  tick={{ fontSize: 12, fill: 'var(--text-muted)' }}
                   interval="preserveStartEnd"
                   tickFormatter={(v) => String(v).slice(-4)}
                 />
                 <YAxis
-                  tick={{ fontSize: 10, fill: 'var(--text-muted)' }}
+                  tick={{ fontSize: 12, fill: 'var(--text-muted)' }}
                   tickFormatter={(v) => v >= 1000 ? `${(v / 1000).toFixed(1)}ms` : `${v}µs`}
                   width={52}
                 />
@@ -289,7 +289,7 @@ export default function ParallelismPanel({ range }: { range: Range }) {
                     background: 'var(--surface2)',
                     border: '1px solid var(--border)',
                     borderRadius: 8,
-                    fontSize: 11,
+                    fontSize: 12,
                   }}
                   labelStyle={{ color: 'var(--gold)' }}
                   itemStyle={{ color: 'var(--text)' }}
@@ -310,7 +310,7 @@ export default function ParallelismPanel({ range }: { range: Range }) {
             </ResponsiveContainer>
           )}
         </div>
-        <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 8, lineHeight: 1.5 }}>
+        <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 8, lineHeight: 1.5 }}>
           <strong style={{ color: '#5B8FB9' }}>state_reset</strong> = preparing state snapshot ·
           {' '}<strong style={{ color: '#C9A84C' }}>tx_exec</strong> = actual parallel tx execution (+ any retries) ·
           {' '}<strong style={{ color: '#D97D54' }}>commit</strong> = merging results to trie + journald write.

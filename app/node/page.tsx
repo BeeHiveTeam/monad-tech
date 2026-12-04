@@ -320,7 +320,7 @@ export default function NodePage() {
               </span>
             )}
             {data?.latencyMs !== undefined && (
-              <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>
+              <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>
                 metrics pull {data.latencyMs}ms
               </span>
             )}
@@ -418,7 +418,7 @@ export default function NodePage() {
                       onClick={() => { setRange(r.key); setCustomWindow(null); }}
                       style={{
                         padding: '4px 10px',
-                        fontFamily: 'DM Mono, monospace', fontSize: 11, letterSpacing: '0.05em',
+                        fontFamily: 'DM Mono, monospace', fontSize: 12, letterSpacing: '0.05em',
                         background: active ? 'var(--gold)' : 'transparent',
                         color: active ? '#000' : 'var(--text-muted)',
                         border: `1px solid ${active ? 'var(--gold)' : 'var(--border)'}`,
@@ -434,7 +434,7 @@ export default function NodePage() {
                   onClick={() => setRange('custom')}
                   style={{
                     padding: '4px 10px',
-                    fontFamily: 'DM Mono, monospace', fontSize: 11, letterSpacing: '0.05em',
+                    fontFamily: 'DM Mono, monospace', fontSize: 12, letterSpacing: '0.05em',
                     background: range === 'custom' ? 'rgba(201,168,76,0.15)' : 'transparent',
                     color: range === 'custom' ? 'var(--gold)' : 'var(--text-muted)',
                     border: `1px solid ${range === 'custom' ? 'var(--gold)' : 'var(--border)'}`,
@@ -455,7 +455,7 @@ export default function NodePage() {
                   onChange={e => setCustomStart(e.target.value)}
                   style={{
                     background: 'var(--surface2)', border: '1px solid var(--border)',
-                    borderRadius: 6, padding: '4px 10px', fontSize: 11,
+                    borderRadius: 6, padding: '4px 10px', fontSize: 12,
                     color: 'var(--text)', outline: 'none', fontFamily: 'DM Mono, monospace',
                     colorScheme: 'dark',
                   }}
@@ -467,7 +467,7 @@ export default function NodePage() {
                   onChange={e => setCustomEnd(e.target.value)}
                   style={{
                     background: 'var(--surface2)', border: '1px solid var(--border)',
-                    borderRadius: 6, padding: '4px 10px', fontSize: 11,
+                    borderRadius: 6, padding: '4px 10px', fontSize: 12,
                     color: 'var(--text)', outline: 'none', fontFamily: 'DM Mono, monospace',
                     colorScheme: 'dark',
                   }}
@@ -480,7 +480,7 @@ export default function NodePage() {
                   }}
                   style={{
                     padding: '4px 14px',
-                    fontFamily: 'DM Mono, monospace', fontSize: 11, letterSpacing: '0.05em',
+                    fontFamily: 'DM Mono, monospace', fontSize: 12, letterSpacing: '0.05em',
                     background: 'var(--gold)', color: '#000',
                     border: '1px solid var(--gold)',
                     borderRadius: 4, cursor: 'pointer',
@@ -489,7 +489,7 @@ export default function NodePage() {
                   APPLY
                 </button>
                 {customWindow && (
-                  <span style={{ fontSize: 10, color: 'rgba(138,136,112,0.6)', fontFamily: 'DM Mono, monospace' }}>
+                  <span style={{ fontSize: 12, color: 'rgba(138,136,112,0.6)', fontFamily: 'DM Mono, monospace' }}>
                     {customWindow.start.toLocaleTimeString('ru-RU', { hour12: false })} — {customWindow.end.toLocaleTimeString('ru-RU', { hour12: false })}
                   </span>
                 )}
@@ -518,7 +518,7 @@ export default function NodePage() {
                   <ServiceCard key={sv.key} service={sv} />
                 ))}
               </div>
-              <div style={{ marginTop: 10, fontSize: 10, color: 'var(--text-muted)', lineHeight: 1.5 }}>
+              <div style={{ marginTop: 10, fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.5 }}>
                 Status is inferred from the presence and freshness of metrics with the matching prefix (fresh &lt; 30s). True systemd state (active/activating/failed) requires an agent on the validator — not yet available.
               </div>
             </div>
@@ -552,7 +552,7 @@ export default function NodePage() {
                   />
                   <label style={{
                     display: 'inline-flex', alignItems: 'center', gap: 6, cursor: 'pointer',
-                    fontSize: 11, color: 'var(--text-muted)', letterSpacing: '0.05em',
+                    fontSize: 12, color: 'var(--text-muted)', letterSpacing: '0.05em',
                   }}>
                     <input
                       type="checkbox"
@@ -710,7 +710,7 @@ export default function NodePage() {
                     </div>
                   ))}
                 </div>
-                <div style={{ marginTop: 12, fontSize: 11, color: 'var(--text-muted)', lineHeight: 1.5 }}>
+                <div style={{ marginTop: 12, fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.5 }}>
                   trieDB is stored inside this filesystem. A dedicated DB-size metric would require a host agent on the validator — see note below.
                 </div>
               </div>
@@ -728,14 +728,14 @@ export default function NodePage() {
             </div>
           )}
 
-          <div style={{ fontSize: 11, color: 'var(--text-muted)', lineHeight: 1.6, marginBottom: 32 }}>
+          <div style={{ fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.6, marginBottom: 32 }}>
             Data from the otelcol Prometheus endpoint on the BeeHive validator ({data?.source || 'no source'}).
             Refreshed every {POLL_INTERVAL / 1000}s. CPU and memory history is stored in InfluxDB (db &quot;monad&quot;).
             &quot;Node events&quot; counters tally errors for the selected interval (5m–24h); long windows become available as history accumulates.
             Validator logs are shipped via otelcol-contrib journald-receiver → Loki, retained 7 days.
           </div>
 
-          <div style={{ textAlign: 'center', marginTop: 40, paddingBottom: 0, color: 'var(--text-muted)', fontSize: 11, letterSpacing: '0.06em' }}>
+          <div style={{ textAlign: 'center', marginTop: 40, paddingBottom: 0, color: 'var(--text-muted)', fontSize: 12, letterSpacing: '0.06em' }}>
             Monad Network Monitor
           </div>
         </main>
@@ -749,7 +749,7 @@ function SwapCard({ swap }: { swap: { usedBytes: number; totalBytes: number; use
   return (
     <div className="card card-hover" style={{ padding: '18px 22px', display: 'flex', flexDirection: 'column', gap: 10 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 10 }}>
-        <span style={{ fontSize: 11, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--text-muted)' }}>
+        <span style={{ fontSize: 12, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--text-muted)' }}>
           Swap usage
         </span>
         <span style={{ fontSize: 24, fontFamily: 'var(--font-heading)', letterSpacing: '0.06em', color, lineHeight: 1 }}>
@@ -764,7 +764,7 @@ function SwapCard({ swap }: { swap: { usedBytes: number; totalBytes: number; use
           transition: 'width 0.3s',
         }} />
       </div>
-      <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>
+      <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
         {fmtBytes(swap.usedBytes)} used · {fmtBytes(swap.totalBytes)} total
       </div>
     </div>
@@ -782,7 +782,7 @@ function StatBox({
 }) {
   return (
     <div className="card card-hover" style={{ padding: '18px 22px', display: 'flex', flexDirection: 'column', gap: 8 }}>
-      <span style={{ fontSize: 11, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--text-muted)' }}>
+      <span style={{ fontSize: 12, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--text-muted)' }}>
         {label}
       </span>
       <div style={{
@@ -792,7 +792,7 @@ function StatBox({
       }}>
         {value}
       </div>
-      {sub && <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{sub}</div>}
+      {sub && <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{sub}</div>}
     </div>
   );
 }
@@ -824,14 +824,14 @@ function MetricChart({
   return (
     <div className="card" style={{ padding: '18px 22px', marginBottom: 12 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 12, flexWrap: 'wrap', gap: 8 }}>
-        <span style={{ fontSize: 11, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--text-muted)' }}>
+        <span style={{ fontSize: 12, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--text-muted)' }}>
           {label}
         </span>
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}>
           <span style={{ fontSize: 28, fontFamily: 'var(--font-heading)', letterSpacing: '0.06em', color, lineHeight: 1 }}>
             {currentValue.toFixed(1)}{unit}
           </span>
-          <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>{sub}</span>
+          <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>{sub}</span>
         </div>
       </div>
 
@@ -845,14 +845,14 @@ function MetricChart({
             <CartesianGrid strokeDasharray="3 3" stroke="rgba(201,168,76,0.07)" vertical={false} />
             <XAxis
               dataKey="time"
-              tick={{ fill: '#8A8870', fontSize: 9 }}
+              tick={{ fill: '#8A8870', fontSize: 12 }}
               tickLine={false}
               axisLine={{ stroke: 'rgba(201,168,76,0.1)' }}
               interval="preserveStartEnd"
             />
             <YAxis
               domain={[yMin, yMax]}
-              tick={{ fill: '#8A8870', fontSize: 9 }}
+              tick={{ fill: '#8A8870', fontSize: 12 }}
               tickLine={false}
               axisLine={false}
               tickFormatter={v => `${v}%`}
@@ -865,7 +865,7 @@ function MetricChart({
                 stroke="#C9A84C"
                 strokeDasharray="4 3"
                 strokeOpacity={0.5}
-                label={{ value: `${thresholdWarn}%`, fill: '#C9A84C', fontSize: 9, position: 'insideTopRight' }}
+                label={{ value: `${thresholdWarn}%`, fill: '#C9A84C', fontSize: 12, position: 'insideTopRight' }}
               />
             )}
             {thresholdCrit < yMax && (
@@ -874,7 +874,7 @@ function MetricChart({
                 stroke="#E05252"
                 strokeDasharray="4 3"
                 strokeOpacity={0.5}
-                label={{ value: `${thresholdCrit}%`, fill: '#E05252', fontSize: 9, position: 'insideTopRight' }}
+                label={{ value: `${thresholdCrit}%`, fill: '#E05252', fontSize: 12, position: 'insideTopRight' }}
               />
             )}
             <Bar dataKey={dataKey} shape={(props: unknown) => {
@@ -954,30 +954,30 @@ function EventCategoryCard({
         }}
       >
         <span style={{
-          fontFamily: 'DM Mono, monospace', fontSize: 11,
+          fontFamily: 'DM Mono, monospace', fontSize: 12,
           color: 'var(--gold)', width: 10, flexShrink: 0, transition: 'transform 0.15s',
           display: 'inline-block',
           transform: expanded ? 'rotate(90deg)' : 'rotate(0deg)',
         }}>▶</span>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 3, flex: 1, minWidth: 0 }}>
           <span style={{
-            fontSize: 10, letterSpacing: '0.08em', textTransform: 'uppercase',
+            fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase',
             color: 'var(--text-muted)',
           }}>
             {label}
           </span>
-          <span style={{ fontSize: 10, color: 'rgba(138,136,112,0.7)' }}>{help}</span>
+          <span style={{ fontSize: 12, color: 'rgba(138,136,112,0.7)' }}>{help}</span>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 2, flexShrink: 0 }}>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
             <span style={{ fontFamily: 'DM Mono, monospace', fontSize: 20, color }}>
               {delta.toLocaleString('en-US')}
             </span>
-            <span style={{ fontFamily: 'DM Mono, monospace', fontSize: 10, color: 'var(--text-muted)' }}>
+            <span style={{ fontFamily: 'DM Mono, monospace', fontSize: 12, color: 'var(--text-muted)' }}>
               {perMin >= 0.1 ? `≈ ${perMin.toFixed(1)}/min` : perMin > 0 ? `≈ ${(perMin * 60).toFixed(1)}/h` : 'steady'}
             </span>
           </div>
-          <span style={{ fontSize: 9, color: 'var(--text-muted)' }}>
+          <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>
             total since boot: {total.toLocaleString('en-US')}
           </span>
         </div>
@@ -989,7 +989,7 @@ function EventCategoryCard({
           background: 'rgba(0,0,0,0.25)',
         }}>
           {subtypes.length === 0 ? (
-            <div style={{ padding: '12px 0', textAlign: 'center', fontSize: 11, color: 'var(--text-muted)' }}>
+            <div style={{ padding: '12px 0', textAlign: 'center', fontSize: 12, color: 'var(--text-muted)' }}>
               {hasFilter
                 ? `No matching subtypes (of ${totalSubtypes})`
                 : 'No subtype data available.'}
@@ -1095,7 +1095,7 @@ function SubtypeRow({ subtype, range, customWindow }: {
         }}
       >
         <span style={{
-          fontFamily: 'DM Mono, monospace', fontSize: 9,
+          fontFamily: 'DM Mono, monospace', fontSize: 12,
           color: 'var(--text-muted)', opacity: 0.7,
           transition: 'transform 0.15s',
           transform: open ? 'rotate(90deg)' : 'rotate(0deg)',
@@ -1108,7 +1108,7 @@ function SubtypeRow({ subtype, range, customWindow }: {
           }}>
             {subtype.label}
           </span>
-          <span style={{ fontSize: 9, color: 'var(--text-muted)', fontFamily: 'DM Mono, monospace' }}>
+          <span style={{ fontSize: 12, color: 'var(--text-muted)', fontFamily: 'DM Mono, monospace' }}>
             {subtype.key}
           </span>
         </div>
@@ -1120,7 +1120,7 @@ function SubtypeRow({ subtype, range, customWindow }: {
           {active ? `+${subtype.delta.toLocaleString('en-US')}` : '0'}
         </span>
         <span style={{
-          fontFamily: 'DM Mono, monospace', fontSize: 10,
+          fontFamily: 'DM Mono, monospace', fontSize: 12,
           color: 'rgba(138,136,112,0.6)', textAlign: 'right',
         }}>
           total {subtype.total.toLocaleString('en-US')}
@@ -1130,7 +1130,7 @@ function SubtypeRow({ subtype, range, customWindow }: {
         <div style={{
           padding: '10px 14px 12px 34px',
           borderTop: '1px solid rgba(201,168,76,0.06)',
-          fontSize: 11, color: 'var(--text-muted)',
+          fontSize: 12, color: 'var(--text-muted)',
         }}>
           {guide && (() => {
             const actionColor = guide.action === 'none'
@@ -1148,13 +1148,13 @@ function SubtypeRow({ subtype, range, customWindow }: {
               }}>
                 <div style={{
                   display: 'flex', gap: 8, alignItems: 'center', marginBottom: 4,
-                  fontSize: 9, letterSpacing: '0.08em',
+                  fontSize: 12, letterSpacing: '0.08em',
                 }}>
                   <span style={{ color: actionColor, fontSize: 12 }}>{icon}</span>
                   <span style={{ color: actionColor, fontWeight: 600 }}>{label}</span>
                 </div>
                 <div style={{
-                  fontSize: 11, color: 'var(--text)', lineHeight: 1.5,
+                  fontSize: 12, color: 'var(--text)', lineHeight: 1.5,
                   fontFamily: 'DM Mono, monospace',
                 }}>
                   {guide.note}
@@ -1177,7 +1177,7 @@ function SubtypeRow({ subtype, range, customWindow }: {
               <div style={{
                 padding: '8px 10px',
                 border: '1px dashed rgba(138,136,112,0.15)', borderRadius: 4,
-                fontSize: 10, color: 'rgba(138,136,112,0.6)',
+                fontSize: 12, color: 'rgba(138,136,112,0.6)',
                 fontFamily: 'DM Mono, monospace', lineHeight: 1.6,
               }}>
                 <div>Counter incremented {totalInc} time{totalInc === 1 ? '' : 's'} in this window (current total: {subtype.total.toLocaleString('en-US')}).</div>
@@ -1223,12 +1223,12 @@ function LogRow({ log: l }: { log: LogLine }) {
           gap: 8, alignItems: 'start',
           padding: '5px 10px',
           fontFamily: 'DM Mono, monospace',
-          fontSize: 11, lineHeight: 1.4,
+          fontSize: 12, lineHeight: 1.4,
           cursor: hasRaw ? 'pointer' : 'default',
         }}
       >
         <span style={{
-          color: 'var(--text-muted)', fontSize: 9,
+          color: 'var(--text-muted)', fontSize: 12,
           transform: open ? 'rotate(90deg)' : 'none',
           transition: 'transform 0.1s',
           visibility: hasRaw ? 'visible' : 'hidden',
@@ -1245,11 +1245,11 @@ function LogRow({ log: l }: { log: LogLine }) {
           padding: '6px 14px 10px 34px',
           background: 'rgba(0,0,0,0.4)',
           fontFamily: 'DM Mono, monospace',
-          fontSize: 10, lineHeight: 1.5,
+          fontSize: 12, lineHeight: 1.5,
           color: 'rgba(200,200,180,0.75)',
           whiteSpace: 'pre-wrap', wordBreak: 'break-all',
         }}>
-          <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: '0.08em', marginBottom: 4 }}>
+          <div style={{ fontSize: 12, color: 'var(--text-muted)', letterSpacing: '0.08em', marginBottom: 4 }}>
             RAW JOURNALD LINE
           </div>
           {l.raw}
@@ -1267,7 +1267,7 @@ function LogsView({ resp, header, maxHeight = 260 }: {
   if (!resp) return null;
   if (resp.error) {
     return (
-      <div style={{ marginTop: 14, fontSize: 10, color: '#E05252', lineHeight: 1.5 }}>
+      <div style={{ marginTop: 14, fontSize: 12, color: '#E05252', lineHeight: 1.5 }}>
         logs: {resp.error}
       </div>
     );
@@ -1277,7 +1277,7 @@ function LogsView({ resp, header, maxHeight = 260 }: {
       <div style={{
         marginTop: 14, padding: '8px 10px',
         border: '1px dashed rgba(201,168,76,0.1)', borderRadius: 4,
-        fontSize: 10, color: 'rgba(138,136,112,0.7)', lineHeight: 1.5,
+        fontSize: 12, color: 'rgba(138,136,112,0.7)', lineHeight: 1.5,
       }}>
         {header ?? 'LOG MESSAGES (WARN+)'} — no entries in the selected window.
       </div>
@@ -1301,7 +1301,7 @@ function LogsView({ resp, header, maxHeight = 260 }: {
 
   return (
     <div style={{ marginTop: 14 }}>
-      <div style={{ fontSize: 10, color: 'rgba(138,136,112,0.7)', marginBottom: 6, letterSpacing: '0.05em' }}>
+      <div style={{ fontSize: 12, color: 'rgba(138,136,112,0.7)', marginBottom: 6, letterSpacing: '0.05em' }}>
         {header ?? 'LOG MESSAGES (WARN+)'} · {resp.count} lines
       </div>
 
@@ -1312,7 +1312,7 @@ function LogsView({ resp, header, maxHeight = 260 }: {
           border: '1px solid rgba(201,168,76,0.08)', borderRadius: 4,
           background: 'rgba(0,0,0,0.3)',
         }}>
-          <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: '0.08em', marginBottom: 5 }}>
+          <div style={{ fontSize: 12, color: 'var(--text-muted)', letterSpacing: '0.08em', marginBottom: 5 }}>
             KNOWN PATTERNS · {annMatches.length} detected
           </div>
           {annMatches.map(({ annIdx, count }) => {
@@ -1325,7 +1325,7 @@ function LogsView({ resp, header, maxHeight = 260 }: {
               <div key={annIdx} style={{
                 display: 'grid', gridTemplateColumns: '16px 50px 1fr',
                 gap: 6, alignItems: 'start', marginBottom: 3,
-                fontFamily: 'DM Mono, monospace', fontSize: 10, lineHeight: 1.4,
+                fontFamily: 'DM Mono, monospace', fontSize: 12, lineHeight: 1.4,
               }}>
                 <span style={{ color: actionColor }}>{icon}</span>
                 <span style={{ color: actionColor, fontWeight: 500 }}>×{count}</span>
@@ -1335,7 +1335,7 @@ function LogsView({ resp, header, maxHeight = 260 }: {
           })}
           {unknownCount > 0 && (
             <div style={{
-              fontSize: 10, color: 'rgba(138,136,112,0.4)',
+              fontSize: 12, color: 'rgba(138,136,112,0.4)',
               fontFamily: 'DM Mono, monospace', marginTop: 3,
             }}>
               ℹ ×{unknownCount} unrecognized — review logs below
@@ -1438,19 +1438,19 @@ function LogDerivedCategoryCard({
         }}
       >
         <span style={{
-          fontFamily: 'DM Mono, monospace', fontSize: 11,
+          fontFamily: 'DM Mono, monospace', fontSize: 12,
           color: 'var(--gold)', width: 10, flexShrink: 0, transition: 'transform 0.15s',
           display: 'inline-block',
           transform: expanded ? 'rotate(90deg)' : 'rotate(0deg)',
         }}>▶</span>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 3, flex: 1, minWidth: 0 }}>
           <span style={{
-            fontSize: 10, letterSpacing: '0.08em', textTransform: 'uppercase',
+            fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase',
             color: 'var(--text-muted)',
           }}>
             Log-only events (journald)
           </span>
-          <span style={{ fontSize: 10, color: 'rgba(138,136,112,0.7)' }}>
+          <span style={{ fontSize: 12, color: 'rgba(138,136,112,0.7)' }}>
             WARN/ERROR without a Prometheus counter (e.g. rebroadcast target unreachable)
           </span>
         </div>
@@ -1459,11 +1459,11 @@ function LogDerivedCategoryCard({
             <span style={{ fontFamily: 'DM Mono, monospace', fontSize: 20, color }}>
               {total.toLocaleString('en-US')}
             </span>
-            <span style={{ fontFamily: 'DM Mono, monospace', fontSize: 10, color: 'var(--text-muted)' }}>
+            <span style={{ fontFamily: 'DM Mono, monospace', fontSize: 12, color: 'var(--text-muted)' }}>
               {groups.length} group{groups.length === 1 ? '' : 's'}
             </span>
           </div>
-          <span style={{ fontSize: 9, color: 'var(--text-muted)' }}>
+          <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>
             source: journald via Loki
           </span>
         </div>
@@ -1477,20 +1477,20 @@ function LogDerivedCategoryCard({
           {/* Only show error prominently if we have no data at all.
               When we do have cached data, show a small inline hint instead. */}
           {err && !resp && (
-            <div style={{ fontSize: 11, color: '#E05252', padding: '8px 10px' }}>
+            <div style={{ fontSize: 12, color: '#E05252', padding: '8px 10px' }}>
               Error loading log events: {err}
             </div>
           )}
           {err && resp && (
             <div style={{
-              fontSize: 10, color: 'rgba(232,160,32,0.8)',
+              fontSize: 12, color: 'rgba(232,160,32,0.8)',
               padding: '4px 10px', marginBottom: 6, fontStyle: 'italic',
             }}>
               (showing cached data — refresh failed: {err.slice(0, 80)})
             </div>
           )}
           {!resp && !err && (
-            <div style={{ padding: '12px 0', textAlign: 'center', fontSize: 11, color: 'var(--text-muted)' }}>
+            <div style={{ padding: '12px 0', textAlign: 'center', fontSize: 12, color: 'var(--text-muted)' }}>
               Loading…
             </div>
           )}
@@ -1499,14 +1499,14 @@ function LogDerivedCategoryCard({
               padding: '8px 10px', marginBottom: 8,
               border: '1px solid rgba(232,160,32,0.3)', borderRadius: 4,
               background: 'rgba(232,160,32,0.05)',
-              fontSize: 10, color: '#E8A020',
+              fontSize: 12, color: '#E8A020',
               fontFamily: 'DM Mono, monospace', lineHeight: 1.5,
             }}>
               ⚠ {resp.clamped.note}
             </div>
           )}
           {resp && filtered.length === 0 && (
-            <div style={{ padding: '12px 0', textAlign: 'center', fontSize: 11, color: 'var(--text-muted)' }}>
+            <div style={{ padding: '12px 0', textAlign: 'center', fontSize: 12, color: 'var(--text-muted)' }}>
               {q || onlyWithEvents
                 ? `No matching log groups (of ${groups.length})`
                 : 'No WARN/ERROR events in this window.'}
@@ -1536,7 +1536,7 @@ function LogDerivedCategoryCard({
                       }}
                     >
                       <span style={{
-                        fontFamily: 'DM Mono, monospace', fontSize: 9,
+                        fontFamily: 'DM Mono, monospace', fontSize: 12,
                         color: 'var(--text-muted)', opacity: 0.7,
                         transition: 'transform 0.15s',
                         transform: open ? 'rotate(90deg)' : 'rotate(0deg)',
@@ -1550,7 +1550,7 @@ function LogDerivedCategoryCard({
                         }}>
                           {g.label}
                         </span>
-                        <span style={{ fontSize: 9, color: 'var(--text-muted)', fontFamily: 'DM Mono, monospace' }}>
+                        <span style={{ fontSize: 12, color: 'var(--text-muted)', fontFamily: 'DM Mono, monospace' }}>
                           {g.patternId ?? 'unknown'}{g.service ? ` · ${g.service}` : ''}
                         </span>
                       </div>
@@ -1562,7 +1562,7 @@ function LogDerivedCategoryCard({
                         {g.count > 0 ? `×${g.count.toLocaleString('en-US')}` : '0'}
                       </span>
                       <span style={{
-                        fontFamily: 'DM Mono, monospace', fontSize: 10,
+                        fontFamily: 'DM Mono, monospace', fontSize: 12,
                         color: 'rgba(138,136,112,0.6)', textAlign: 'right',
                       }}>
                         {g.lastSeen ? new Date(g.lastSeen).toLocaleTimeString('ru-RU',{hour12:false}) : '—'}
@@ -1572,7 +1572,7 @@ function LogDerivedCategoryCard({
                       <div style={{
                         padding: '10px 14px 12px 34px',
                         borderTop: '1px solid rgba(201,168,76,0.06)',
-                        fontSize: 11, color: 'var(--text-muted)',
+                        fontSize: 12, color: 'var(--text-muted)',
                       }}>
                         <div style={{
                           marginBottom: 12, padding: '8px 10px',
@@ -1581,7 +1581,7 @@ function LogDerivedCategoryCard({
                         }}>
                           <div style={{
                             display: 'flex', gap: 8, alignItems: 'center', marginBottom: 4,
-                            fontSize: 9, letterSpacing: '0.08em',
+                            fontSize: 12, letterSpacing: '0.08em',
                           }}>
                             <span style={{ color: gcolor, fontSize: 12 }}>{icon}</span>
                             <span style={{ color: gcolor, fontWeight: 600 }}>
@@ -1590,7 +1590,7 @@ function LogDerivedCategoryCard({
                             </span>
                           </div>
                           <div style={{
-                            fontSize: 11, color: 'var(--text)', lineHeight: 1.5,
+                            fontSize: 12, color: 'var(--text)', lineHeight: 1.5,
                             fontFamily: 'DM Mono, monospace',
                           }}>
                             {g.note}
@@ -1601,12 +1601,12 @@ function LogDerivedCategoryCard({
                             padding: '6px 10px', marginBottom: 8,
                             background: 'rgba(0,0,0,0.55)',
                             border: '1px solid rgba(201,168,76,0.08)', borderRadius: 4,
-                            fontSize: 10, fontFamily: 'DM Mono, monospace',
+                            fontSize: 12, fontFamily: 'DM Mono, monospace',
                             color: 'rgba(200,200,180,0.75)',
                             whiteSpace: 'pre-wrap', wordBreak: 'break-word',
                           }}>
                             <div style={{
-                              fontSize: 9, letterSpacing: '0.08em', marginBottom: 3,
+                              fontSize: 12, letterSpacing: '0.08em', marginBottom: 3,
                               color: 'var(--text-muted)',
                             }}>
                               EXAMPLE LOG LINE · last seen {g.lastSeen ? new Date(g.lastSeen).toLocaleTimeString('ru-RU',{hour12:false}) : '—'}
@@ -1615,7 +1615,7 @@ function LogDerivedCategoryCard({
                           </div>
                         )}
                         <div style={{
-                          fontSize: 10, color: 'rgba(138,136,112,0.6)',
+                          fontSize: 12, color: 'rgba(138,136,112,0.6)',
                           fontFamily: 'DM Mono, monospace',
                         }}>
                           {Object.entries(g.services).map(([svc, n]) => (
@@ -1665,7 +1665,7 @@ function LogPanel({ range, customWindow }: { range: RangeKey; customWindow: Time
         }}
       >
         <span style={{
-          fontFamily: 'DM Mono, monospace', fontSize: 10, color: 'var(--gold)',
+          fontFamily: 'DM Mono, monospace', fontSize: 12, color: 'var(--gold)',
           transition: 'transform 0.15s', display: 'inline-block',
           transform: open ? 'rotate(90deg)' : 'rotate(0deg)',
         }}>▶</span>
@@ -1675,10 +1675,10 @@ function LogPanel({ range, customWindow }: { range: RangeKey; customWindow: Time
         }}>
           NODE LOGS
         </span>
-        {busy && <span style={{ fontSize: 10, color: 'rgba(138,136,112,0.45)' }}>loading…</span>}
+        {busy && <span style={{ fontSize: 12, color: 'rgba(138,136,112,0.45)' }}>loading…</span>}
         {!open && resp && resp.count > 0 && (
           <span style={{
-            fontSize: 10, fontFamily: 'DM Mono, monospace',
+            fontSize: 12, fontFamily: 'DM Mono, monospace',
             color: warnCount > 0 ? '#E8A020' : 'rgba(138,136,112,0.6)',
             letterSpacing: '0.04em',
           }}>
@@ -1702,7 +1702,7 @@ function LogPanel({ range, customWindow }: { range: RangeKey; customWindow: Time
                 onClick={() => setLevel(l)}
                 style={{
                   padding: '3px 9px',
-                  fontFamily: 'DM Mono, monospace', fontSize: 10, letterSpacing: '0.04em',
+                  fontFamily: 'DM Mono, monospace', fontSize: 12, letterSpacing: '0.04em',
                   background: active ? c : 'transparent',
                   color: active ? '#000' : c,
                   border: `1px solid ${c}`,
@@ -1729,7 +1729,7 @@ function LogPanel({ range, customWindow }: { range: RangeKey; customWindow: Time
                 onClick={() => setSvc(s.key)}
                 style={{
                   padding: '3px 9px',
-                  fontFamily: 'DM Mono, monospace', fontSize: 10, letterSpacing: '0.04em',
+                  fontFamily: 'DM Mono, monospace', fontSize: 12, letterSpacing: '0.04em',
                   background: active ? 'var(--gold)' : 'transparent',
                   color: active ? '#000' : 'var(--text-muted)',
                   border: `1px solid ${active ? 'var(--gold)' : 'var(--border)'}`,
@@ -1758,7 +1758,7 @@ function LogPanel({ range, customWindow }: { range: RangeKey; customWindow: Time
             style={{
               flex: 1,
               background: 'var(--surface2)', border: '1px solid var(--border)',
-              borderRadius: 6, padding: '3px 10px', fontSize: 11,
+              borderRadius: 6, padding: '3px 10px', fontSize: 12,
               color: 'var(--text)', outline: 'none',
               fontFamily: 'DM Mono, monospace',
             }}
@@ -1769,7 +1769,7 @@ function LogPanel({ range, customWindow }: { range: RangeKey; customWindow: Time
               onClick={() => { setQuery(''); setQueryInput(''); }}
               style={{
                 padding: '3px 9px',
-                fontFamily: 'DM Mono, monospace', fontSize: 11,
+                fontFamily: 'DM Mono, monospace', fontSize: 12,
                 background: 'transparent', color: '#E05252',
                 border: '1px solid rgba(224,82,82,0.3)',
                 borderRadius: 6, cursor: 'pointer',
@@ -1846,17 +1846,17 @@ function ServiceCard({ service }: { service: ServiceInfo }) {
           </span>
         </div>
         <span style={{
-          fontSize: 9, letterSpacing: '0.1em', color: sc.fg,
+          fontSize: 12, letterSpacing: '0.1em', color: sc.fg,
           fontFamily: 'var(--font-heading)', flexShrink: 0,
         }}>
           {sc.label}
         </span>
       </div>
-      <div style={{ fontSize: 10, color: 'rgba(138,136,112,0.7)', lineHeight: 1.4 }}>
+      <div style={{ fontSize: 12, color: 'rgba(138,136,112,0.7)', lineHeight: 1.4 }}>
         {service.description}
       </div>
       {signals.length > 0 && (
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, fontSize: 10, color: 'var(--text-muted)' }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, fontSize: 12, color: 'var(--text-muted)' }}>
           {signals.map(([k, v]) => (
             <span key={k} style={{ fontFamily: 'DM Mono, monospace' }}>
               <span style={{ opacity: 0.7 }}>{k}</span> <span style={{ color: 'var(--text)' }}>{v}</span>
@@ -1864,7 +1864,7 @@ function ServiceCard({ service }: { service: ServiceInfo }) {
           ))}
         </div>
       )}
-      <div style={{ fontSize: 9, color: 'var(--text-muted)' }}>
+      <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
         {service.metricsCount > 0
           ? `${service.metricsCount} metrics · last sample ${service.ageSec != null ? `${service.ageSec}s ago` : '—'}`
           : 'no metrics in prefix — service likely not running'}

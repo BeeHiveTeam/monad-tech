@@ -46,7 +46,7 @@ function KV({ label, children }: { label: string; children: React.ReactNode }) {
       borderBottom: '1px solid rgba(201,168,76,0.06)',
       alignItems: 'start',
     }}>
-      <div style={{ fontSize: 10, letterSpacing: '0.08em', color: 'var(--text-muted)', textTransform: 'uppercase', paddingTop: 2 }}>
+      <div style={{ fontSize: 12, letterSpacing: '0.08em', color: 'var(--text-muted)', textTransform: 'uppercase', paddingTop: 2 }}>
         {label}
       </div>
       <div style={{ fontSize: 13, color: 'var(--text)', fontFamily: 'DM Mono, monospace', wordBreak: 'break-all' }}>
@@ -71,7 +71,7 @@ function Copyable({ value, href, short }: { value: string; href?: string; short?
         style={{
           background: 'transparent', border: '1px solid rgba(201,168,76,0.2)',
           color: 'var(--text-muted)', padding: '1px 6px', borderRadius: 3,
-          fontSize: 9, cursor: 'pointer', fontFamily: 'DM Mono, monospace',
+          fontSize: 12, cursor: 'pointer', fontFamily: 'DM Mono, monospace',
         }}
       >copy</button>
     </span>
@@ -124,7 +124,7 @@ export default function BlockPage() {
             {b && (
               <div style={{
                 display: 'flex', gap: 16, marginTop: 8,
-                fontSize: 11, fontFamily: 'DM Mono, monospace',
+                fontSize: 12, fontFamily: 'DM Mono, monospace',
               }}>
                 <Link
                   href={`/block/${b.number - 1}?network=${network}`}
@@ -157,7 +157,7 @@ export default function BlockPage() {
           {b && (
             <>
               <div className="card" style={{ padding: '20px 24px', marginBottom: 16 }}>
-                <div style={{ fontSize: 11, letterSpacing: '0.12em', color: 'var(--gold)', marginBottom: 10 }}>
+                <div style={{ fontSize: 12, letterSpacing: '0.12em', color: 'var(--gold)', marginBottom: 10 }}>
                   OVERVIEW
                 </div>
                 <KV label="Block number">
@@ -184,7 +184,7 @@ export default function BlockPage() {
               </div>
 
               <div className="card" style={{ padding: '20px 24px', marginBottom: 16 }}>
-                <div style={{ fontSize: 11, letterSpacing: '0.12em', color: 'var(--gold)', marginBottom: 10 }}>
+                <div style={{ fontSize: 12, letterSpacing: '0.12em', color: 'var(--gold)', marginBottom: 10 }}>
                   GAS
                 </div>
                 <KV label="Gas used">
@@ -202,7 +202,7 @@ export default function BlockPage() {
               </div>
 
               <div className="card" style={{ padding: '20px 24px', marginBottom: 16 }}>
-                <div style={{ fontSize: 11, letterSpacing: '0.12em', color: 'var(--gold)', marginBottom: 10 }}>
+                <div style={{ fontSize: 12, letterSpacing: '0.12em', color: 'var(--gold)', marginBottom: 10 }}>
                   MERKLE ROOTS
                 </div>
                 <KV label="State root">
@@ -224,7 +224,7 @@ export default function BlockPage() {
               {b.transactions.length > 0 && (
                 <div className="card" style={{ padding: '20px 24px', marginBottom: 16 }}>
                   <div style={{
-                    fontSize: 11, letterSpacing: '0.12em', color: 'var(--gold)',
+                    fontSize: 12, letterSpacing: '0.12em', color: 'var(--gold)',
                     marginBottom: 12,
                   }}>
                     TRANSACTIONS ({b.transactions.length})
@@ -285,7 +285,7 @@ export default function BlockPage() {
 
               <div style={{ textAlign: 'center', marginTop: 24 }}>
                 <Link href={`/overview?network=${network}`} style={{
-                  color: 'var(--text-muted)', fontSize: 11,
+                  color: 'var(--text-muted)', fontSize: 12,
                   letterSpacing: '0.08em', textDecoration: 'none',
                 }}>
                   ← back to Network Status

@@ -62,7 +62,7 @@ function CopyBlock({ cmd }: { cmd: string }) {
         border: '1px solid rgba(201,168,76,0.15)',
         borderRadius: 4,
         fontFamily: 'DM Mono, monospace',
-        fontSize: 11,
+        fontSize: 12,
         color: 'var(--text)',
         whiteSpace: 'pre-wrap',
         overflowWrap: 'anywhere',
@@ -78,7 +78,7 @@ function CopyBlock({ cmd }: { cmd: string }) {
         }}
         style={{
           position: 'absolute', top: 8, right: 8,
-          padding: '4px 10px', fontSize: 10, fontFamily: 'DM Mono, monospace',
+          padding: '4px 10px', fontSize: 12, fontFamily: 'DM Mono, monospace',
           letterSpacing: '0.06em',
           background: copied ? 'rgba(76,175,110,0.15)' : 'rgba(201,168,76,0.05)',
           color: copied ? '#4CAF6E' : 'var(--gold-dim)',
@@ -116,7 +116,7 @@ export default function ToolsMonitoringPage() {
 
 
           {/* Breadcrumb */}
-          <div style={{ marginBottom: 12, fontSize: 11, color: 'var(--text-muted)', letterSpacing: '0.06em' }}>
+          <div style={{ marginBottom: 12, fontSize: 12, color: 'var(--text-muted)', letterSpacing: '0.06em' }}>
             <a href="/tools" style={{ color: 'var(--gold-dim)', textDecoration: 'none' }}>TOOLS</a>
             {' / '}
             <span>MONITORING STACK</span>
@@ -150,7 +150,7 @@ export default function ToolsMonitoringPage() {
             <div className="card" style={{
               padding: '14px 18px', marginBottom: 22,
               display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 18,
-              fontFamily: 'DM Mono, monospace', fontSize: 11,
+              fontFamily: 'DM Mono, monospace', fontSize: 12,
               color: 'var(--text-muted)',
             }}>
               <a href={data.repo.url} target="_blank" rel="noreferrer"
@@ -207,14 +207,14 @@ export default function ToolsMonitoringPage() {
                 {data.stack.highlights.map(h => <li key={h}>{h}</li>)}
               </ul>
 
-              <div style={{ fontSize: 10, letterSpacing: '0.08em', color: 'var(--text-muted)', marginTop: 6 }}>
+              <div style={{ fontSize: 12, letterSpacing: '0.08em', color: 'var(--text-muted)', marginTop: 6 }}>
                 QUICK START
               </div>
               <CopyBlock cmd={data.stack.installCmd} />
 
               <details style={{ marginTop: 12 }}>
                 <summary style={{
-                  cursor: 'pointer', fontSize: 11, letterSpacing: '0.06em',
+                  cursor: 'pointer', fontSize: 12, letterSpacing: '0.06em',
                   color: 'var(--gold-dim)',
                 }}>
                   MANUAL INSTALL (review the script first)
@@ -222,7 +222,7 @@ export default function ToolsMonitoringPage() {
                 <CopyBlock cmd={data.stack.installCmdManual} />
               </details>
 
-              <div style={{ marginTop: 14, display: 'flex', gap: 14, flexWrap: 'wrap', fontSize: 11 }}>
+              <div style={{ marginTop: 14, display: 'flex', gap: 14, flexWrap: 'wrap', fontSize: 12 }}>
                 <a href={data.stack.githubUrl} target="_blank" rel="noreferrer"
                    style={{ color: 'var(--gold-dim)', letterSpacing: '0.06em' }}>
                   SOURCE ↗
@@ -243,7 +243,7 @@ export default function ToolsMonitoringPage() {
           {data && (
             <div className="card" style={{ padding: '22px 24px', marginBottom: 18 }}>
               <div style={{
-                fontSize: 11, letterSpacing: '0.12em', color: 'var(--gold)',
+                fontSize: 12, letterSpacing: '0.12em', color: 'var(--gold)',
                 marginBottom: 12,
               }}>
                 STACK COMPONENTS
@@ -261,8 +261,8 @@ export default function ToolsMonitoringPage() {
                   {data.stack.components.map(c => (
                     <tr key={c.name} style={{ borderBottom: '1px solid rgba(201,168,76,0.07)' }}>
                       <td style={{ padding: '10px', fontFamily: 'DM Mono, monospace', color: 'var(--text)' }}>{c.name}</td>
-                      <td style={{ padding: '10px', fontFamily: 'DM Mono, monospace', fontSize: 11, color: 'var(--text-muted)' }}>{c.port ?? '—'}</td>
-                      <td style={{ padding: '10px', fontFamily: 'DM Mono, monospace', fontSize: 11, color: 'var(--text-muted)' }}>{c.image}</td>
+                      <td style={{ padding: '10px', fontFamily: 'DM Mono, monospace', fontSize: 13, color: 'var(--text-muted)' }}>{c.port ?? '—'}</td>
+                      <td style={{ padding: '10px', fontFamily: 'DM Mono, monospace', fontSize: 13, color: 'var(--text-muted)' }}>{c.image}</td>
                       <td style={{ padding: '10px', color: 'var(--text-muted)', lineHeight: 1.55 }}>{c.purpose}</td>
                     </tr>
                   ))}
@@ -275,24 +275,24 @@ export default function ToolsMonitoringPage() {
           {data && (
             <div className="card" style={{ padding: '22px 24px', marginBottom: 18 }}>
               <div style={{
-                fontSize: 11, letterSpacing: '0.12em', color: 'var(--gold)',
+                fontSize: 12, letterSpacing: '0.12em', color: 'var(--gold)',
                 marginBottom: 12,
               }}>
                 MAINTENANCE
               </div>
 
-              <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4 }}>UPGRADE</div>
+              <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 4 }}>UPGRADE</div>
               <CopyBlock cmd={data.stack.upgradeCmd} />
 
-              <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 14 }}>
+              <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 14 }}>
                 ENABLE HOST METRICS (if Monad ships otelcol without hostmetrics receiver)
               </div>
               <CopyBlock cmd={data.stack.enableHostmetricsCmd} />
 
-              <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 14 }}>HEALTHCHECK</div>
+              <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 14 }}>HEALTHCHECK</div>
               <CopyBlock cmd={data.stack.healthcheckCmd} />
 
-              <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 14 }}>UNINSTALL</div>
+              <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 14 }}>UNINSTALL</div>
               <CopyBlock cmd={data.stack.uninstallCmd} />
             </div>
           )}
@@ -306,7 +306,7 @@ export default function ToolsMonitoringPage() {
           {/* Access guidance */}
           <div className="card" style={{ padding: '22px 24px', marginTop: 4, marginBottom: 16 }}>
             <div style={{
-              fontSize: 11, letterSpacing: '0.12em', color: 'var(--gold)',
+              fontSize: 12, letterSpacing: '0.12em', color: 'var(--gold)',
               marginBottom: 12,
             }}>
               ACCESSING THE DASHBOARD
@@ -318,16 +318,16 @@ export default function ToolsMonitoringPage() {
             <div style={{ fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.7, marginTop: 12 }}>
               If you want Grafana reachable from outside the host (and you trust your auth setup),
               re-run the installer with{' '}
-              <code style={{ fontFamily: 'DM Mono, monospace', fontSize: 11, color: 'var(--gold-dim)' }}>--public</code>.
+              <code style={{ fontFamily: 'DM Mono, monospace', fontSize: 12, color: 'var(--gold-dim)' }}>--public</code>.
               That binds Grafana on 0.0.0.0:3000 and opens UFW. Default admin password is generated
-              and stored in <code style={{ fontFamily: 'DM Mono, monospace', fontSize: 11, color: 'var(--gold-dim)' }}>/opt/monad-grafana/.env</code> mode 0600.
+              and stored in <code style={{ fontFamily: 'DM Mono, monospace', fontSize: 12, color: 'var(--gold-dim)' }}>/opt/monad-grafana/.env</code> mode 0600.
             </div>
           </div>
 
           {/* Coverage section */}
           <div className="card" style={{ padding: '22px 24px', marginBottom: 18 }}>
             <div style={{
-              fontSize: 11, letterSpacing: '0.12em', color: 'var(--gold)',
+              fontSize: 12, letterSpacing: '0.12em', color: 'var(--gold)',
               marginBottom: 12,
             }}>
               ALIGNMENT WITH OFFICIAL DOCS
@@ -359,7 +359,7 @@ export default function ToolsMonitoringPage() {
             borderColor: 'rgba(76,175,110,0.18)',
           }}>
             <div style={{
-              fontSize: 11, letterSpacing: '0.12em', color: '#4CAF6E',
+              fontSize: 12, letterSpacing: '0.12em', color: '#4CAF6E',
               marginBottom: 8,
             }}>
               OPEN SOURCE · MIT

@@ -72,7 +72,7 @@ export default function TxSearch({ network }: { network: NetworkId }) {
       {err && (
         <span style={{
           position: 'absolute', marginTop: 36, marginLeft: 4,
-          fontSize: 10, color: '#E05252',
+          fontSize: 12, color: '#E05252',
         }}>
           {err}
         </span>

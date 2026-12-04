@@ -121,7 +121,7 @@ export default function ToolsHub() {
                   </h2>
                   {t.badge && (
                     <span style={{
-                      fontSize: 9, letterSpacing: '0.1em',
+                      fontSize: 12, letterSpacing: '0.1em',
                       padding: '2px 7px', borderRadius: 4,
                       background: 'rgba(76,175,110,0.12)',
                       color: '#4CAF6E',
@@ -142,7 +142,7 @@ export default function ToolsHub() {
                   {t.details}
                 </div>
                 <div style={{
-                  marginTop: 14, fontSize: 11, letterSpacing: '0.06em',
+                  marginTop: 14, fontSize: 12, letterSpacing: '0.06em',
                   color: 'var(--gold-dim)', fontFamily: 'DM Mono, monospace',
                 }}>
                   {t.external ? 'OPEN ON GITHUB →' : 'OPEN →'}

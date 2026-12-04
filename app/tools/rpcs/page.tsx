@@ -62,7 +62,7 @@ function CopyButton({ text }: { text: string }) {
         setTimeout(() => setCopied(false), 1200);
       }}
       style={{
-        padding: '3px 8px', fontSize: 10, fontFamily: 'DM Mono, monospace',
+        padding: '3px 8px', fontSize: 12, fontFamily: 'DM Mono, monospace',
         background: copied ? 'rgba(76,175,110,0.2)' : 'transparent',
         color: copied ? '#4CAF6E' : 'var(--text-muted)',
         border: `1px solid ${copied ? '#4CAF6E' : 'var(--border)'}`,
@@ -104,7 +104,7 @@ function AddToMetaMaskButton({ network }: { network: NetworkInfo }) {
   return (
     <button onClick={onClick} disabled={busy}
       style={{
-        padding: '6px 14px', fontSize: 11, letterSpacing: '0.05em',
+        padding: '6px 14px', fontSize: 12, letterSpacing: '0.05em',
         fontFamily: 'DM Mono, monospace',
         background: done ? '#4CAF6E' : 'var(--gold)',
         color: '#000', border: 'none', borderRadius: 4,
@@ -180,7 +180,7 @@ function VersionSpread({ hist, target }: { hist: VersionHistogram | null; target
                 background: isTarget ? 'var(--gold)' : 'var(--gold-dim)',
               }} />
             </div>
-            <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 3, fontFamily: 'DM Mono, monospace' }}>
+            <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 3, fontFamily: 'DM Mono, monospace' }}>
               {c.providers.join(', ')}
             </div>
           </div>
@@ -188,7 +188,7 @@ function VersionSpread({ hist, target }: { hist: VersionHistogram | null; target
       })}
 
       {(hist.proxies.length > 0 || hist.unknown.length > 0) && (
-        <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 12, lineHeight: 1.7, fontFamily: 'DM Mono, monospace' }}>
+        <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 12, lineHeight: 1.7, fontFamily: 'DM Mono, monospace' }}>
           {hist.proxies.length > 0 && (
             <div>
               not Monad nodes, excluded from the counts:{' '}
@@ -251,7 +251,7 @@ export default function ToolsRpcsPage() {
           </a>.
         </div>
         {data && (
-          <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 10, fontFamily: 'DM Mono, monospace' }}>
+          <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 10, fontFamily: 'DM Mono, monospace' }}>
             last scan {new Date(data.lastFullScanAt).toISOString().slice(11,19)+' UTC'} · scan #{data.scanCount}
           </div>
         )}
@@ -292,7 +292,7 @@ export default function ToolsRpcsPage() {
                   fontFamily: 'var(--font-heading)', fontSize: 20, letterSpacing: '0.08em',
                   color: 'var(--gold)', margin: 0,
                 }}>{net.name}</h2>
-                <div style={{ fontSize: 11, color: 'var(--text-muted)', fontFamily: 'DM Mono, monospace', marginTop: 4 }}>
+                <div style={{ fontSize: 12, color: 'var(--text-muted)', fontFamily: 'DM Mono, monospace', marginTop: 4 }}>
                   chainId <strong style={{ color: 'var(--text)' }}>{net.chainId}</strong> ({net.chainIdHex})
                   {' · '}
                   symbol <strong style={{ color: 'var(--text)' }}>{net.currency.symbol}</strong>
@@ -329,7 +329,7 @@ export default function ToolsRpcsPage() {
                             marginRight: 6,
                           }} />
                           <span style={{
-                            fontSize: 10, letterSpacing: '0.05em',
+                            fontSize: 13, letterSpacing: '0.05em',
                             color: isOn ? '#4CAF6E' : (st ? '#E05252' : 'var(--text-muted)'),
                             fontFamily: 'DM Mono, monospace',
                           }}>
@@ -339,14 +339,14 @@ export default function ToolsRpcsPage() {
                         <td style={td}>
                           <span style={{ color: 'var(--text)', fontWeight: 500 }}>{rpc.provider}</span>
                           {rpc.notes && (
-                            <div style={{ fontSize: 9, color: 'var(--text-muted)' }} title={rpc.notes}>
+                            <div style={{ fontSize: 13, color: 'var(--text-muted)' }} title={rpc.notes}>
                               {rpc.notes.length > 30 ? rpc.notes.slice(0, 30) + '…' : rpc.notes}
                             </div>
                           )}
                         </td>
                         <td style={td}>
                           <code style={{
-                            fontFamily: 'DM Mono, monospace', fontSize: 11,
+                            fontFamily: 'DM Mono, monospace', fontSize: 13,
                             color: 'var(--gold-dim)', wordBreak: 'break-all',
                           }}>
                             {rpc.http}
@@ -355,10 +355,10 @@ export default function ToolsRpcsPage() {
                         <td style={{ ...td, textAlign: 'right', color: latencyColor(ms), fontFamily: 'DM Mono, monospace' }}>
                           {ms !== null ? `${ms}ms` : st?.lastError ? '—' : '...'}
                         </td>
-                        <td style={{ ...td, textAlign: 'right', color: 'var(--text-muted)', fontFamily: 'DM Mono, monospace', fontSize: 11 }}>
+                        <td style={{ ...td, textAlign: 'right', color: 'var(--text-muted)', fontFamily: 'DM Mono, monospace', fontSize: 13 }}>
                           {st?.tipBlock != null ? st.tipBlock.toLocaleString() : '—'}
                         </td>
-                        <td style={{ ...td, fontSize: 10, color: rpc.ws ? '#4CAF6E' : 'var(--text-muted)', fontFamily: 'DM Mono, monospace' }}>
+                        <td style={{ ...td, fontSize: 13, color: rpc.ws ? '#4CAF6E' : 'var(--text-muted)', fontFamily: 'DM Mono, monospace' }}>
                           {rpc.ws ? '✓' : '—'}
                         </td>
                         <td style={td}>
@@ -373,7 +373,7 @@ export default function ToolsRpcsPage() {
 
             {/* Explorers + faucets per network */}
             {(net.explorers || net.faucets) && (
-              <div style={{ marginTop: 14, fontSize: 11, color: 'var(--text-muted)' }}>
+              <div style={{ marginTop: 14, fontSize: 12, color: 'var(--text-muted)' }}>
                 {net.explorers && net.explorers.length > 0 && (
                   <div style={{ marginBottom: 4 }}>
                     <span style={{ letterSpacing: '0.06em' }}>EXPLORERS:</span>{' '}
@@ -408,7 +408,7 @@ export default function ToolsRpcsPage() {
 }
 
 const th: React.CSSProperties = {
-  fontSize: 10, fontWeight: 500, letterSpacing: '0.08em',
+  fontSize: 12, fontWeight: 500, letterSpacing: '0.08em',
   color: 'var(--text-muted)', textTransform: 'uppercase',
   padding: '10px 10px', textAlign: 'left',
 };
