@@ -8,10 +8,10 @@ import { Suspense } from "react";
 
 const SITE_URL = "https://monad-tech.com";
 const SITE_NAME = "Monad Tech";
-const SITE_TITLE = "Monad Tech — Network Monitor & Validator Observability";
+const SITE_TITLE = "Monad Validator Atlas · Monad Tech";
 const SITE_DESCRIPTION =
-  "Real-time Monad testnet observability: parallel execution metrics (retry_pct), " +
-  "validator health scoring, network decentralization (Nakamoto coefficient), peer geo, " +
+  "Explore the Monad mainnet and testnet validator map, registry, stake distribution, " +
+  "validator health, blocks, transactions, " +
   "reorgs, incident timeline. Operated by BeeHive.";
 const OG_IMAGE = `${SITE_URL}/og-image.svg`;
 
@@ -79,7 +79,7 @@ export const metadata: Metadata = {
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "any" },
-      { url: "/beehive-logo.svg", type: "image/svg+xml" },
+      { url: "/atlas/mark.svg", type: "image/svg+xml" },
     ],
     apple: "/beehive-logo.svg",
   },
@@ -95,7 +95,7 @@ export const viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
-  themeColor: "#080808",
+  themeColor: "#101210",
   colorScheme: "dark",
 };
 

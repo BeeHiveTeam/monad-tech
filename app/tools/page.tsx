@@ -1,7 +1,6 @@
 'use client';
 import HexBg from '@/components/HexBg';
 import SiteHeader from '@/components/SiteHeader';
-import TabNav from '@/components/TabNav';
 import { useNetwork } from '@/lib/useNetwork';
 
 interface ToolCard {
@@ -61,11 +60,11 @@ export default function ToolsHub() {
       <div style={{ position: 'relative', zIndex: 1, minHeight: '100vh' }}>
         <SiteHeader network={network} onNetworkChange={setNetwork} liveState="live" lastUpdate={null} />
         <main className="site-main">
-          <TabNav />
+
 
           <div style={{ marginBottom: 28 }}>
             <h1 style={{
-              fontFamily: 'Bebas Neue, sans-serif',
+              fontFamily: 'var(--font-heading)',
               fontSize: 32, letterSpacing: '0.06em',
               color: 'var(--gold)',
               margin: '12px 0 6px',
@@ -113,7 +112,7 @@ export default function ToolsHub() {
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, marginBottom: 8 }}>
                   <span style={{ fontSize: 28 }}>{t.emoji}</span>
                   <h2 style={{
-                    fontFamily: 'Bebas Neue, sans-serif',
+                    fontFamily: 'var(--font-heading)',
                     fontSize: 22, letterSpacing: '0.06em',
                     color: 'var(--gold)',
                     margin: 0,

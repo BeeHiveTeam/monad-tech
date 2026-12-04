@@ -63,7 +63,7 @@ export default function TxSearch({ network }: { network: NetworkId }) {
           border: '1px solid rgba(201,168,76,0.35)',
           borderRadius: 4,
           color: 'var(--gold)',
-          fontFamily: 'Bebas Neue, sans-serif', fontSize: 13, letterSpacing: '0.08em',
+          fontFamily: 'var(--font-heading)', fontSize: 13, letterSpacing: '0.08em',
           cursor: busy ? 'wait' : 'pointer',
         }}
       >

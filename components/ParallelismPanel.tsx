@@ -49,7 +49,7 @@ const KPI_LABEL: React.CSSProperties = {
 };
 
 const KPI_VALUE: React.CSSProperties = {
-  fontFamily: 'Bebas Neue, sans-serif',
+  fontFamily: 'var(--font-heading)',
   fontSize: 24,
   letterSpacing: '0.04em',
   lineHeight: 1,
@@ -94,7 +94,7 @@ export default function ParallelismPanel({ range }: { range: Range }) {
     <div className="card" style={{ padding: '20px 24px', marginBottom: 16 }}>
       <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 14, flexWrap: 'wrap', gap: 10 }}>
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>
-          <span style={{ fontFamily: 'Bebas Neue, sans-serif', fontSize: 18, letterSpacing: '0.08em', color: 'var(--gold)' }}>
+          <span style={{ fontFamily: 'var(--font-heading)', fontSize: 18, letterSpacing: '0.08em', color: 'var(--gold)' }}>
             PARALLEL EXECUTION
           </span>
           <span style={{ fontSize: 11, color: 'var(--text-muted)', letterSpacing: '0.04em' }}>

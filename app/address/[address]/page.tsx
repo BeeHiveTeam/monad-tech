@@ -4,7 +4,6 @@ import { useParams, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import HexBg from '@/components/HexBg';
 import SiteHeader from '@/components/SiteHeader';
-import TabNav from '@/components/TabNav';
 import { useNetwork } from '@/lib/useNetwork';
 import { formatDistanceToNow } from 'date-fns';
 
@@ -67,7 +66,7 @@ export default function AddressPage() {
         <SiteHeader network={network} onNetworkChange={setNetwork} liveState={error ? 'offline' : data ? 'live' : 'loading'} lastUpdate={null} />
 
         <main className="site-main">
-          <TabNav />
+
 
           <div style={{ marginBottom: 16, fontSize: 12, color: 'var(--text-muted)' }}>
             <Link href={`/?network=${network}`} style={{ color: 'var(--gold-dim)', textDecoration: 'none' }}>← Home</Link>
@@ -92,7 +91,7 @@ export default function AddressPage() {
                     REGISTERED VALIDATOR
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
-                    <div style={{ fontFamily: 'Bebas Neue, sans-serif', fontSize: 22, color: 'var(--gold)', letterSpacing: '0.04em' }}>
+                    <div style={{ fontFamily: 'var(--font-heading)', fontSize: 22, color: 'var(--gold)', letterSpacing: '0.04em' }}>
                       {data.validator.moniker}
                       {data.validator.validatorId != null && (
                         <span style={{ marginLeft: 10, fontSize: 13, color: 'var(--text-muted)' }}>
@@ -138,15 +137,15 @@ export default function AddressPage() {
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 10, marginBottom: 14 }}>
                 <div className="card" style={{ padding: '14px 18px' }}>
                   <div style={{ fontSize: 10, color: 'var(--text-muted)', letterSpacing: '0.08em', marginBottom: 4 }}>BALANCE</div>
-                  <div style={{ fontFamily: 'Bebas Neue, sans-serif', fontSize: 22, color: 'var(--gold)' }}>{fmtMon(data.balanceMon)}</div>
+                  <div style={{ fontFamily: 'var(--font-heading)', fontSize: 22, color: 'var(--gold)' }}>{fmtMon(data.balanceMon)}</div>
                 </div>
                 <div className="card" style={{ padding: '14px 18px' }}>
                   <div style={{ fontSize: 10, color: 'var(--text-muted)', letterSpacing: '0.08em', marginBottom: 4 }}>NONCE</div>
-                  <div style={{ fontFamily: 'Bebas Neue, sans-serif', fontSize: 22, color: 'var(--gold)' }}>{data.nonce.toLocaleString('en-US')}</div>
+                  <div style={{ fontFamily: 'var(--font-heading)', fontSize: 22, color: 'var(--gold)' }}>{data.nonce.toLocaleString('en-US')}</div>
                 </div>
                 <div className="card" style={{ padding: '14px 18px' }}>
                   <div style={{ fontSize: 10, color: 'var(--text-muted)', letterSpacing: '0.08em', marginBottom: 4 }}>TYPE</div>
-                  <div style={{ fontFamily: 'Bebas Neue, sans-serif', fontSize: 18, color: 'var(--gold)' }}>
+                  <div style={{ fontFamily: 'var(--font-heading)', fontSize: 18, color: 'var(--gold)' }}>
                     {data.isContract ? 'Contract' : 'EOA'}
                   </div>
                   {data.isContract && (
@@ -158,7 +157,7 @@ export default function AddressPage() {
                 {data.validator && (
                   <div className="card" style={{ padding: '14px 18px' }}>
                     <div style={{ fontSize: 10, color: 'var(--text-muted)', letterSpacing: '0.08em', marginBottom: 4 }}>STAKE</div>
-                    <div style={{ fontFamily: 'Bebas Neue, sans-serif', fontSize: 22, color: 'var(--gold)' }}>
+                    <div style={{ fontFamily: 'var(--font-heading)', fontSize: 22, color: 'var(--gold)' }}>
                       {data.validator.stakeMon != null ? fmtMon(data.validator.stakeMon, 1) : '—'}
                     </div>
                   </div>
@@ -168,7 +167,7 @@ export default function AddressPage() {
               {/* Mined blocks */}
               {data.minedBlocks.length > 0 && (
                 <div className="card" style={{ padding: '20px 24px', marginBottom: 14 }}>
-                  <div style={{ fontFamily: 'Bebas Neue, sans-serif', fontSize: 14, letterSpacing: '0.12em', color: 'var(--gold)', marginBottom: 12 }}>
+                  <div style={{ fontFamily: 'var(--font-heading)', fontSize: 14, letterSpacing: '0.12em', color: 'var(--gold)', marginBottom: 12 }}>
                     MINED BLOCKS · {data.minedBlocks.length} <span style={{ fontSize: 10, color: 'var(--text-muted)', letterSpacing: '0.05em' }}>(in last {data.ringSize} blocks)</span>
                   </div>
                   <div style={{ overflowX: 'auto' }}>
@@ -205,7 +204,7 @@ export default function AddressPage() {
               {/* Recent transactions */}
               {data.recentTxs.length > 0 ? (
                 <div className="card" style={{ padding: '20px 24px', marginBottom: 14 }}>
-                  <div style={{ fontFamily: 'Bebas Neue, sans-serif', fontSize: 14, letterSpacing: '0.12em', color: 'var(--gold)', marginBottom: 12 }}>
+                  <div style={{ fontFamily: 'var(--font-heading)', fontSize: 14, letterSpacing: '0.12em', color: 'var(--gold)', marginBottom: 12 }}>
                     RECENT TRANSACTIONS · {data.recentTxs.length} <span style={{ fontSize: 10, color: 'var(--text-muted)', letterSpacing: '0.05em' }}>(in last {data.ringSize} blocks)</span>
                   </div>
                   <div style={{ overflowX: 'auto' }}>
@@ -266,7 +265,7 @@ export default function AddressPage() {
                 </div>
               )}
 
-              <div style={{ marginTop: 14, fontSize: 11, color: 'rgba(138,136,112,0.5)', lineHeight: 1.5 }}>
+              <div style={{ marginTop: 14, fontSize: 11, color: 'var(--text-muted)', lineHeight: 1.5 }}>
                 Balance, code and nonce are read live from the Monad node. Mined blocks and recent
                 transactions are scanned from the dashboard&apos;s in-memory ring buffer (last ~{data.ringSize}
                 blocks). For deep historical lookups across the entire chain, use a full block explorer.
@@ -275,7 +274,7 @@ export default function AddressPage() {
           ) : null}
 
           <div style={{ textAlign: 'center', marginTop: 40, paddingBottom: 32, color: 'var(--text-muted)', fontSize: 11, letterSpacing: '0.06em' }}>
-            <Link href={`/?network=${network}`} style={{ color: 'var(--gold-dim)', textDecoration: 'none' }}>BeeHive</Link>
+            <Link href={`/beehive?network=${network}`} style={{ color: 'var(--gold-dim)', textDecoration: 'none' }}>BeeHive</Link>
             {' '}·{' '}Monad Network Monitor
           </div>
         </main>

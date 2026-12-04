@@ -46,7 +46,7 @@ export default function PeerGeoCard() {
   return (
     <div className="card" style={{ padding: '20px 24px', marginBottom: 16 }}>
       <div style={{ marginBottom: 14 }}>
-        <div style={{ fontFamily: 'Bebas Neue, sans-serif', fontSize: 18, color: 'var(--gold)', letterSpacing: '0.08em' }}>
+        <div style={{ fontFamily: 'var(--font-heading)', fontSize: 18, color: 'var(--gold)', letterSpacing: '0.08em' }}>
           OUR PEER GEOGRAPHY
         </div>
         <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4, lineHeight: 1.5 }}>

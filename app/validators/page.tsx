@@ -4,7 +4,6 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import HexBg from '@/components/HexBg';
 import SiteHeader from '@/components/SiteHeader';
-import TabNav from '@/components/TabNav';
 import Pagination from '@/components/Pagination';
 import { NETWORKS } from '@/lib/networks';
 import { useNetwork } from '@/lib/useNetwork';
@@ -397,7 +396,7 @@ function ValidatorsPageInner() {
         />
 
         <main className="site-main">
-          <TabNav />
+
 
           <div style={{ marginBottom: 20, display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
             <span className="badge-gold">{NETWORKS[network].name}</span>
@@ -434,7 +433,7 @@ function ValidatorsPageInner() {
                   matches what the chain actually exposes. */}
               <div style={{ display: 'flex', alignItems: 'baseline', gap: 14, flexWrap: 'wrap' }}>
                 <h1 style={{
-                  fontFamily: 'Bebas Neue, sans-serif', fontSize: 22,
+                  fontFamily: 'var(--font-heading)', fontSize: 22,
                   letterSpacing: '0.08em', color: 'var(--gold)', margin: 0, fontWeight: 400,
                 }}>
                   Validators
@@ -952,7 +951,7 @@ function ValidatorsPageInner() {
                           {view === 'delegator' && (
                             <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
                               {v.pick != null && v.pick > 0
-                                ? <span style={{ fontFamily: 'Bebas Neue, sans-serif', fontSize: 16, color: 'var(--gold)', letterSpacing: '0.04em' }}>{v.pick.toFixed(1)}</span>
+                                ? <span style={{ fontFamily: 'var(--font-heading)', fontSize: 16, color: 'var(--gold)', letterSpacing: '0.04em' }}>{v.pick.toFixed(1)}</span>
                                 : <span style={{ color: 'var(--text-muted)' }}>—</span>}
                             </td>
                           )}
@@ -962,7 +961,7 @@ function ValidatorsPageInner() {
                               <span
                                 title={`Health ${v.health} · Participation ${v.participationPct == null ? 'unavailable' : `${Math.min(v.participationPct, 100).toFixed(0)}%`}`}
                                 style={{
-                                  fontFamily: 'Bebas Neue, sans-serif', fontSize: 16,
+                                  fontFamily: 'var(--font-heading)', fontSize: 16,
                                   color: scColor, letterSpacing: '0.04em',
                                 }}
                               >

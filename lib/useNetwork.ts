@@ -10,7 +10,7 @@ function valid(value: string | null | undefined): value is NetworkId {
   return value === 'testnet' || value === 'mainnet';
 }
 
-function currentNetwork(): NetworkId {
+export function currentNetwork(): NetworkId {
   const requested = new URLSearchParams(window.location.search).get('network');
   if (valid(requested)) return requested;
   try {

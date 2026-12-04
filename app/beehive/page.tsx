@@ -3,7 +3,6 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import HexBg from '@/components/HexBg';
 import SiteHeader from '@/components/SiteHeader';
-import TabNav from '@/components/TabNav';
 import NodeVersionCheck from '@/components/NodeVersionCheck';
 import PeerGeoCard from '@/components/PeerGeoCard';
 import { useNetwork } from '@/lib/useNetwork';
@@ -91,7 +90,7 @@ function BeeHiveDashboard({ network, setNetwork }: {
           lastUpdate={null}
         />
         <main className="site-main">
-          <TabNav />
+
           <Link href="/validators/registry?network=testnet&q=BeeHive" style={{ display: 'inline-block', marginBottom: 12, color: 'var(--gold)' }}>BeeHive in the testnet registry →</Link>
 
           {/* HERO */}
@@ -118,7 +117,7 @@ function BeeHiveDashboard({ network, setNetwork }: {
               <div style={{ minWidth: 0 }}>
                 <h1 style={{
                   margin: 0, fontWeight: 400,
-                  fontFamily: 'Bebas Neue, sans-serif', fontSize: 32,
+                  fontFamily: 'var(--font-heading)', fontSize: 32,
                   letterSpacing: '0.1em', lineHeight: 1,
                 }}>
                   <span style={{ color: '#FFFFFF' }}>BEE</span>
@@ -250,7 +249,7 @@ function BeeHiveDashboard({ network, setNetwork }: {
             {/* Why us */}
             <div className="card" style={{ padding: 24 }}>
               <h2 style={{
-                fontFamily: 'Bebas Neue, sans-serif', fontSize: 18,
+                fontFamily: 'var(--font-heading)', fontSize: 18,
                 letterSpacing: '0.08em', color: 'var(--gold)',
                 margin: 0, marginBottom: 14,
               }}>
@@ -288,7 +287,7 @@ function BeeHiveDashboard({ network, setNetwork }: {
               background: 'linear-gradient(135deg, rgba(201,168,76,0.05) 0%, transparent 100%)',
             }}>
               <h2 style={{
-                fontFamily: 'Bebas Neue, sans-serif', fontSize: 18,
+                fontFamily: 'var(--font-heading)', fontSize: 18,
                 letterSpacing: '0.08em', color: 'var(--gold)',
                 margin: 0, marginBottom: 14,
               }}>
@@ -406,7 +405,7 @@ function BeeHiveDashboard({ network, setNetwork }: {
                 looking at raw operational telemetry.
               </div>
               <div style={{ display: 'flex', gap: 8 }}>
-                <Link href="/" style={linkPill}>Network Status</Link>
+                <Link href={`/overview?network=${network}`} style={linkPill}>Network Status</Link>
                 <Link href="/incidents" style={linkPill}>Incidents</Link>
               </div>
             </div>
@@ -442,7 +441,7 @@ function Stat({ label, value, sub, accent, danger }: {
         {label}
       </span>
       <span style={{
-        fontFamily: 'Bebas Neue, sans-serif', fontSize: 22,
+        fontFamily: 'var(--font-heading)', fontSize: 22,
         letterSpacing: '0.04em', lineHeight: 1,
         color: danger ? '#E05252' : accent ? 'var(--gold)' : 'var(--text)',
       }}>
@@ -477,5 +476,5 @@ const linkPill: React.CSSProperties = {
   letterSpacing: '0.08em',
   textTransform: 'uppercase',
   textDecoration: 'none',
-  fontFamily: 'Bebas Neue, sans-serif',
+  fontFamily: 'var(--font-heading)',
 };

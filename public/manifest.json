@@ -1,29 +1,29 @@
 {
-  "name": "Monad Tech — Network Monitor",
+  "name": "Monad Tech — Validator Atlas",
   "short_name": "Monad Tech",
   "description": "Real-time Monad network observability — parallel execution metrics, validator health scoring, incident timeline.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#080808",
-  "theme_color": "#080808",
+  "background_color": "#101210",
+  "theme_color": "#101210",
   "categories": ["developer", "finance", "utilities"],
   "icons": [
     {
-      "src": "/beehive-logo.svg",
+      "src": "/atlas/mark.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
     },
     {
-      "src": "/beehive-logo.svg",
+      "src": "/atlas/mark.svg",
       "sizes": "192x192",
       "type": "image/svg+xml",
       "purpose": "maskable"
     },
     {
-      "src": "/beehive-logo.svg",
+      "src": "/atlas/mark.svg",
       "sizes": "512x512",
       "type": "image/svg+xml",
       "purpose": "maskable"

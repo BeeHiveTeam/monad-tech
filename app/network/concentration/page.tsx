@@ -6,7 +6,6 @@ import {
 } from 'recharts';
 import HexBg from '@/components/HexBg';
 import SiteHeader from '@/components/SiteHeader';
-import TabNav from '@/components/TabNav';
 import { useNetwork } from '@/lib/useNetwork';
 
 interface NakamotoEntry { n: number; cumPct: number }
@@ -90,7 +89,7 @@ export default function ConcentrationPage() {
         <SiteHeader network={network} onNetworkChange={setNetwork} liveState={error ? 'offline' : data ? 'live' : 'loading'} lastUpdate={null} />
 
         <main className="site-main">
-          <TabNav />
+
 
           {/* Breadcrumb */}
           <div style={{ marginBottom: 16, fontSize: 12, color: 'var(--text-muted)' }}>
@@ -103,7 +102,7 @@ export default function ConcentrationPage() {
 
           {/* Header */}
           <div className="card" style={{ padding: '20px 24px', marginBottom: 16 }}>
-            <h1 style={{ fontFamily: 'Bebas Neue, sans-serif', fontSize: 22, color: 'var(--gold)', letterSpacing: '0.06em', lineHeight: 1.1, margin: 0, fontWeight: 400 }}>
+            <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: 22, color: 'var(--gold)', letterSpacing: '0.06em', lineHeight: 1.1, margin: 0, fontWeight: 400 }}>
               Stake Concentration
             </h1>
             <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 6, maxWidth: 760 }}>
@@ -131,7 +130,7 @@ export default function ConcentrationPage() {
 
               {/* Nakamoto cards */}
               <div className="card" style={{ padding: '20px 24px', marginBottom: 16 }}>
-                <div style={{ fontFamily: 'Bebas Neue, sans-serif', fontSize: 16, color: 'var(--gold)', letterSpacing: '0.08em', marginBottom: 6 }}>
+                <div style={{ fontFamily: 'var(--font-heading)', fontSize: 16, color: 'var(--gold)', letterSpacing: '0.08em', marginBottom: 6 }}>
                   Nakamoto Coefficient
                 </div>
                 <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 14 }}>
@@ -148,7 +147,7 @@ export default function ConcentrationPage() {
                     <div style={{ fontSize: 10, color: 'var(--text-muted)', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 4 }}>
                       Gini coefficient
                     </div>
-                    <div style={{ fontFamily: 'Bebas Neue, sans-serif', fontSize: 26, color: giniColor(data.gini), lineHeight: 1 }}>
+                    <div style={{ fontFamily: 'var(--font-heading)', fontSize: 26, color: giniColor(data.gini), lineHeight: 1 }}>
                       {data.gini.toFixed(3)}
                     </div>
                     <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 6 }}>
@@ -161,7 +160,7 @@ export default function ConcentrationPage() {
               {/* Lorenz + cumulative curves */}
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(420px, 100%), 1fr))', gap: 16, marginBottom: 16 }}>
                 <div className="card" style={{ padding: '20px 24px' }}>
-                  <div style={{ fontFamily: 'Bebas Neue, sans-serif', fontSize: 14, color: 'var(--gold)', letterSpacing: '0.08em', marginBottom: 4 }}>
+                  <div style={{ fontFamily: 'var(--font-heading)', fontSize: 14, color: 'var(--gold)', letterSpacing: '0.08em', marginBottom: 4 }}>
                     Lorenz Curve
                   </div>
                   <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 10 }}>
@@ -185,7 +184,7 @@ export default function ConcentrationPage() {
                 </div>
 
                 <div className="card" style={{ padding: '20px 24px' }}>
-                  <div style={{ fontFamily: 'Bebas Neue, sans-serif', fontSize: 14, color: 'var(--gold)', letterSpacing: '0.08em', marginBottom: 4 }}>
+                  <div style={{ fontFamily: 'var(--font-heading)', fontSize: 14, color: 'var(--gold)', letterSpacing: '0.08em', marginBottom: 4 }}>
                     Cumulative Stake by Rank
                   </div>
                   <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 10 }}>
@@ -215,7 +214,7 @@ export default function ConcentrationPage() {
               {/* Multi-ID operators */}
               {data.multiIdOperators.length > 0 && (
                 <div className="card" style={{ padding: '20px 24px', marginBottom: 16 }}>
-                  <div style={{ fontFamily: 'Bebas Neue, sans-serif', fontSize: 14, color: 'var(--gold)', letterSpacing: '0.08em', marginBottom: 4 }}>
+                  <div style={{ fontFamily: 'var(--font-heading)', fontSize: 14, color: 'var(--gold)', letterSpacing: '0.08em', marginBottom: 4 }}>
                     Multi-ID Operators ({data.multiIdOperators.length})
                   </div>
                   <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 12 }}>
@@ -253,7 +252,7 @@ export default function ConcentrationPage() {
               {/* Top-20 operators */}
               <div className="card" style={{ padding: 0, overflow: 'hidden', marginBottom: 16 }}>
                 <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border)' }}>
-                  <div style={{ fontFamily: 'Bebas Neue, sans-serif', fontSize: 14, color: 'var(--gold)', letterSpacing: '0.08em' }}>
+                  <div style={{ fontFamily: 'var(--font-heading)', fontSize: 14, color: 'var(--gold)', letterSpacing: '0.08em' }}>
                     Top-20 Operators
                   </div>
                 </div>
@@ -289,7 +288,7 @@ export default function ConcentrationPage() {
 
               {/* Geo placeholder */}
               <div className="card" style={{ padding: '16px 20px', marginBottom: 16, borderStyle: 'dashed', borderColor: 'var(--gold-dim)' }}>
-                <div style={{ fontFamily: 'Bebas Neue, sans-serif', fontSize: 13, color: 'var(--gold-dim)', letterSpacing: '0.08em', marginBottom: 4 }}>
+                <div style={{ fontFamily: 'var(--font-heading)', fontSize: 13, color: 'var(--gold-dim)', letterSpacing: '0.08em', marginBottom: 4 }}>
                   Geographic & AS Concentration — Coming Soon
                 </div>
                 <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>
@@ -308,7 +307,7 @@ function Tile({ label, value }: { label: string; value: string }) {
   return (
     <div className="card" style={{ padding: '12px 16px' }}>
       <div style={{ fontSize: 10, color: 'var(--text-muted)', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 4 }}>{label}</div>
-      <div style={{ fontFamily: 'Bebas Neue, sans-serif', fontSize: 22, color: 'var(--gold)' }}>{value}</div>
+      <div style={{ fontFamily: 'var(--font-heading)', fontSize: 22, color: 'var(--gold)' }}>{value}</div>
     </div>
   );
 }
@@ -320,7 +319,7 @@ function NakamotoTile({ label, value, color, cumPct }: { label: string; value: n
         {label}
       </div>
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
-        <div style={{ fontFamily: 'Bebas Neue, sans-serif', fontSize: 30, color, lineHeight: 1 }}>
+        <div style={{ fontFamily: 'var(--font-heading)', fontSize: 30, color, lineHeight: 1 }}>
           {value}
         </div>
         <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>operators</div>

@@ -5,7 +5,6 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useState } from 'react';
 import HexBg from '@/components/HexBg';
 import SiteHeader from '@/components/SiteHeader';
-import TabNav from '@/components/TabNav';
 import Pagination from '@/components/Pagination';
 import { useNetwork } from '@/lib/useNetwork';
 import type { NetworkId } from '@/lib/networks';
@@ -83,7 +82,7 @@ function Directory({ network, change, initialQuery }: {network: NetworkId; chang
       <SiteHeader network={network} onNetworkChange={change}
         liveState={stale ? 'unavailable' : data ? 'live' : 'loading'} lastUpdate={data ? new Date(data.observedAt) : null} />
       <main className="site-main">
-        <TabNav />
+
         <Link className={styles.back} href={`/validators?network=${network}`}>← Validator analytics</Link>
         <div className={styles.heading}><h1>Validator registry</h1><a href={'https://bucket.monadinfra.com/validator-data/'+network+'.json'}>MonadInfra JSON ↗</a></div>
         <p className={styles.context}>{network === 'mainnet' ? 'Monad Mainnet' : 'Monad Testnet'}{data && <> · Observed <time dateTime={new Date(data.observedAt).toISOString()}>{utc(data.observedAt)}</time></>}</p>

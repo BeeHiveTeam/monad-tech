@@ -16,7 +16,7 @@ export default function StatCard({ label, value, sub, icon, accent }: Props) {
         {icon && <span style={{ color: 'var(--gold)', opacity: 0.7 }}>{icon}</span>}
       </div>
       <div className="stat-card-value" style={{
-        fontSize: 28, fontFamily: 'Bebas Neue, sans-serif', letterSpacing: '0.06em',
+        fontSize: 28, fontFamily: 'var(--font-heading)', letterSpacing: '0.06em',
         color: accent ? 'var(--gold)' : 'var(--text)',
         lineHeight: 1,
       }}>

@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import HexBg from '@/components/HexBg';
 import SiteHeader from '@/components/SiteHeader';
-import TabNav from '@/components/TabNav';
 import { useNetwork } from '@/lib/useNetwork';
 
 interface Position {
@@ -141,10 +140,10 @@ export default function MyDelegationsPage() {
       <div style={{ position: 'relative', zIndex: 1, minHeight: '100vh' }}>
         <SiteHeader network={network} onNetworkChange={setNetwork} liveState={liveState} lastUpdate={visibleData ? new Date(visibleData.fetchedAt) : null} />
         <main className="site-main">
-          <TabNav />
+
 
           <div className="card" style={{ padding: '20px 24px', marginBottom: 16 }}>
-            <h1 style={{ fontFamily: 'Bebas Neue, sans-serif', fontSize: 22, color: 'var(--gold)', letterSpacing: '0.06em', margin: 0, fontWeight: 400 }}>
+            <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: 22, color: 'var(--gold)', letterSpacing: '0.06em', margin: 0, fontWeight: 400 }}>
               My delegations
             </h1>
             <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 6, maxWidth: 760, lineHeight: 1.5 }}>
@@ -238,15 +237,15 @@ export default function MyDelegationsPage() {
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12, marginBottom: 16 }}>
                 <div className="card" style={{ padding: 16 }}>
                   <div style={{ fontSize: 10, color: 'var(--text-muted)', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 6 }}>Positions</div>
-                  <div style={{ fontFamily: 'Bebas Neue, sans-serif', fontSize: 26, color: 'var(--gold)' }}>{visibleData.positionCount}</div>
+                  <div style={{ fontFamily: 'var(--font-heading)', fontSize: 26, color: 'var(--gold)' }}>{visibleData.positionCount}</div>
                 </div>
                 <div className="card" style={{ padding: 16 }}>
                   <div style={{ fontSize: 10, color: 'var(--text-muted)', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 6 }}>{visibleData.complete ? 'Total Delegated' : 'Verified Delegated (partial)'}</div>
-                  <div style={{ fontFamily: 'Bebas Neue, sans-serif', fontSize: 26, color: 'var(--gold)' }}>{fmt(visibleData.totalStakeMon)} MON</div>
+                  <div style={{ fontFamily: 'var(--font-heading)', fontSize: 26, color: 'var(--gold)' }}>{fmt(visibleData.totalStakeMon)} MON</div>
                 </div>
                 <div className="card" style={{ padding: 16 }}>
                   <div style={{ fontSize: 10, color: 'var(--text-muted)', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 6 }}>Validators scanned</div>
-                  <div style={{ fontFamily: 'Bebas Neue, sans-serif', fontSize: 26, color: 'var(--text)' }}>{visibleData.validatorsScanned} / {visibleData.validatorsTotal}</div>
+                  <div style={{ fontFamily: 'var(--font-heading)', fontSize: 26, color: 'var(--text)' }}>{visibleData.validatorsScanned} / {visibleData.validatorsTotal}</div>
                 </div>
               </div>
 

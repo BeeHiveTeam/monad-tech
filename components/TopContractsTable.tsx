@@ -83,7 +83,7 @@ export default function TopContractsTable({ network }: { network: 'testnet' | 'm
         flexWrap: 'wrap', gap: 10, marginBottom: 12,
       }}>
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>
-          <span style={{ fontFamily: 'Bebas Neue, sans-serif', fontSize: 18, letterSpacing: '0.08em', color: 'var(--gold)' }}>
+          <span style={{ fontFamily: 'var(--font-heading)', fontSize: 18, letterSpacing: '0.08em', color: 'var(--gold)' }}>
             TOP CONTRACTS BY RETRY RATE
           </span>
           <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>

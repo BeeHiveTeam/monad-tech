@@ -2,7 +2,6 @@
 import { useState } from 'react';
 import HexBg from '@/components/HexBg';
 import SiteHeader from '@/components/SiteHeader';
-import TabNav from '@/components/TabNav';
 import IncidentTimeline, { IncidentFeedStatus } from '@/components/IncidentTimeline';
 import MainnetSoonCard from '@/components/MainnetSoonCard';
 import { useNetwork } from '@/lib/useNetwork';
@@ -25,9 +24,9 @@ export default function IncidentsPage() {
           lastUpdate={network === 'testnet' && feedStatus.updatedAt != null ? new Date(feedStatus.updatedAt) : null}
         />
         <main className="site-main">
-          <TabNav />
 
-          <h1 style={{ fontFamily: 'Bebas Neue, sans-serif', fontSize: 28, letterSpacing: '0.08em', color: 'var(--gold)', margin: '0 0 12px', fontWeight: 400 }}>
+
+          <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: 28, letterSpacing: '0.08em', color: 'var(--gold)', margin: '0 0 12px', fontWeight: 400 }}>
             Incidents
           </h1>
           <div style={{

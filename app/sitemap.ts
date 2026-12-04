@@ -16,6 +16,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: 'always',
       priority: 1.0,
     },
+    { url: `${BASE_URL}/overview`, lastModified: now, changeFrequency: 'always', priority: 0.9 },
     {
       url: `${BASE_URL}/validators`,
       lastModified: now,

@@ -10,9 +10,11 @@ BeeHive’s Monad observability dashboard shows execution metrics, validator com
 
 ---
 
-## Screenshots
+The [Validator Atlas](https://monad-tech.com/) opens on the home page. Search by validator name, ID, or address, explore reported cities, and switch between mainnet and testnet. The [network overview](https://monad-tech.com/overview) retains the live block and transaction dashboard.
 
-### Network Status — home page with live KPIs and parallel-execution panel
+## Screenshots from the earlier dashboard
+
+### Network overview with live KPIs and parallel-execution panel
 ![Network Status](docs/screenshots/01-home.png)
 
 ### Validators — sortable table, health scoring, side-by-side comparison
@@ -51,7 +53,7 @@ The goal: be the single dashboard where an operator can diagnose "is my node lag
 
 ## Features (quick tour)
 
-### Network Status — the home page
+### Network overview — /overview
 - Live KPIs: latest block, TPS, gas, block time, utilization
 - Epoch progress
 - **Parallel execution panel**: retry_pct avg/peak, effective TPS peak, stacked execution-time breakdown

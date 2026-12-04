@@ -29,7 +29,7 @@ export default function DelegatorsPanel({ address }: { address: string }) {
         flexWrap: 'wrap', gap: 12, marginBottom: 14,
       }}>
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 12, flexWrap: 'wrap' }}>
-          <span style={{ fontFamily: 'Bebas Neue, sans-serif', fontSize: 18, letterSpacing: '0.08em', color: 'var(--gold)' }}>
+          <span style={{ fontFamily: 'var(--font-heading)', fontSize: 18, letterSpacing: '0.08em', color: 'var(--gold)' }}>
             DELEGATIONS
           </span>
           {data && (

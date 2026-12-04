@@ -5,7 +5,6 @@ import { useParams, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import HexBg from '@/components/HexBg';
 import SiteHeader from '@/components/SiteHeader';
-import TabNav from '@/components/TabNav';
 import { useNetwork } from '@/lib/useNetwork';
 import { formatDistanceToNow } from 'date-fns';
 
@@ -70,7 +69,7 @@ export default function ValidatorAuditPage() {
         <SiteHeader network={network} onNetworkChange={setNetwork} liveState={liveState} lastUpdate={null} />
 
         <main className="site-main">
-          <TabNav />
+
 
           {/* Breadcrumb */}
           <div style={{ marginBottom: 16, fontSize: 12, color: 'var(--text-muted)' }}>
@@ -99,7 +98,7 @@ export default function ValidatorAuditPage() {
               <div className="card" style={{ padding: '24px', marginBottom: 16 }}>
                 <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: 16 }}>
                   <div>
-                    <h1 style={{ fontFamily: 'Bebas Neue, sans-serif', fontSize: 24, color: 'var(--gold)', letterSpacing: '0.06em', lineHeight: 1.1, margin: 0, fontWeight: 400 }}>
+                    <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: 24, color: 'var(--gold)', letterSpacing: '0.06em', lineHeight: 1.1, margin: 0, fontWeight: 400 }}>
                       Audit Trail — {data.moniker || 'Unknown'}
                     </h1>
                     <div style={{ fontFamily: 'DM Mono, monospace', fontSize: 12, color: 'var(--text-muted)', marginTop: 4, wordBreak: 'break-all' }}>
@@ -194,7 +193,7 @@ export default function ValidatorAuditPage() {
               {/* Rewards table */}
               <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
                 <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border)' }}>
-                  <div style={{ fontFamily: 'Bebas Neue, sans-serif', fontSize: 16, color: 'var(--gold)', letterSpacing: '0.06em' }}>
+                  <div style={{ fontFamily: 'var(--font-heading)', fontSize: 16, color: 'var(--gold)', letterSpacing: '0.06em' }}>
                     Reward Receipts ({data.rewards.length})
                   </div>
                   <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4 }}>
@@ -267,7 +266,7 @@ function SummaryCard({ label, value }: { label: string; value: string }) {
       <div style={{ fontSize: 10, color: 'var(--text-muted)', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 6 }}>
         {label}
       </div>
-      <div style={{ fontFamily: 'Bebas Neue, sans-serif', fontSize: 22, color: 'var(--gold)' }}>
+      <div style={{ fontFamily: 'var(--font-heading)', fontSize: 22, color: 'var(--gold)' }}>
         {value}
       </div>
     </div>

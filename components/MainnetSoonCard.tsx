@@ -24,7 +24,7 @@ export default function MainnetSoonCard({ title, description }: Props) {
       textAlign: 'center',
     }}>
       <div style={{
-        fontFamily: 'Bebas Neue, sans-serif',
+        fontFamily: 'var(--font-heading)',
         letterSpacing: '0.08em', fontSize: 14,
         color: 'var(--gold)', marginBottom: 6,
       }}>

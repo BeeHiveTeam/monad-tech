@@ -46,7 +46,7 @@ export default function CompositeScoreCard({ score }: { score: CompositeScore })
     <div className="card" style={{ padding: 24, marginBottom: 16 }}>
       <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: 16, marginBottom: 8 }}>
         <div>
-          <div style={{ fontFamily: 'Bebas Neue, sans-serif', fontSize: 18, color: 'var(--gold)', letterSpacing: '0.06em' }}>
+          <div style={{ fontFamily: 'var(--font-heading)', fontSize: 18, color: 'var(--gold)', letterSpacing: '0.06em' }}>
             Composite Score
           </div>
           <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4, maxWidth: 540 }}>
@@ -60,7 +60,7 @@ export default function CompositeScoreCard({ score }: { score: CompositeScore })
           background: `${compositeColor(score.composite)}15`,
           borderRadius: 8,
         }}>
-          <div style={{ fontFamily: 'Bebas Neue, sans-serif', fontSize: 38, color: compositeColor(score.composite), lineHeight: 1 }}>
+          <div style={{ fontFamily: 'var(--font-heading)', fontSize: 38, color: compositeColor(score.composite), lineHeight: 1 }}>
             {score.composite}
           </div>
           <div style={{ fontSize: 10, color: 'var(--text-muted)', letterSpacing: '0.08em', marginTop: 2 }}>

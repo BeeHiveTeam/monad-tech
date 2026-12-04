@@ -86,7 +86,7 @@ export default function NextSetProjection({ network }: { network: string }) {
     <div className="card" style={{ padding: '20px 24px' }}>
       <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12, marginBottom: 14 }}>
         <div>
-          <div style={{ fontFamily: 'Bebas Neue, sans-serif', fontSize: 16, color: 'var(--gold)', letterSpacing: '0.08em' }}>
+          <div style={{ fontFamily: 'var(--font-heading)', fontSize: 16, color: 'var(--gold)', letterSpacing: '0.08em' }}>
             Next-Set Projection
           </div>
           <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4, maxWidth: 620 }}>
@@ -149,7 +149,7 @@ export default function NextSetProjection({ network }: { network: string }) {
       {/* Stake movers */}
       {data.movers.length > 0 && (
         <div>
-          <div style={{ fontFamily: 'Bebas Neue, sans-serif', fontSize: 13, color: 'var(--gold)', letterSpacing: '0.08em', marginBottom: 4 }}>
+          <div style={{ fontFamily: 'var(--font-heading)', fontSize: 13, color: 'var(--gold)', letterSpacing: '0.08em', marginBottom: 4 }}>
             Stake Movers
           </div>
           <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 10 }}>
@@ -192,7 +192,7 @@ function Tile({ label, value, color }: { label: string; value: string; color: st
   return (
     <div style={{ padding: 12, border: '1px solid var(--border)', borderRadius: 4, background: 'rgba(255,255,255,0.01)' }}>
       <div style={{ fontSize: 10, color: 'var(--text-muted)', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 4 }}>{label}</div>
-      <div style={{ fontFamily: 'Bebas Neue, sans-serif', fontSize: 22, color }}>{value}</div>
+      <div style={{ fontFamily: 'var(--font-heading)', fontSize: 22, color }}>{value}</div>
     </div>
   );
 }
@@ -201,7 +201,7 @@ function ValidatorList({ title, color, empty, rows, network }: { network: string
   return (
     <div style={{ border: '1px solid var(--border)', borderRadius: 4, overflow: 'hidden' }}>
       <div style={{ padding: '10px 14px', borderBottom: '1px solid var(--border)', background: `${color}10` }}>
-        <div style={{ fontFamily: 'Bebas Neue, sans-serif', fontSize: 12, letterSpacing: '0.1em', color }}>
+        <div style={{ fontFamily: 'var(--font-heading)', fontSize: 12, letterSpacing: '0.1em', color }}>
           {title} ({rows.length})
         </div>
       </div>

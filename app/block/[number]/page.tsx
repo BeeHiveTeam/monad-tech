@@ -5,7 +5,6 @@ import { useParams, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import HexBg from '@/components/HexBg';
 import SiteHeader from '@/components/SiteHeader';
-import TabNav from '@/components/TabNav';
 import Pagination from '@/components/Pagination';
 import { useNetwork } from '@/lib/useNetwork';
 
@@ -113,11 +112,11 @@ export default function BlockPage() {
       <div style={{ position: 'relative', zIndex: 1, minHeight: '100vh' }}>
         <SiteHeader network={network} onNetworkChange={setNetwork} liveState={err ? 'offline' : b ? 'live' : 'loading'} />
         <main className="site-main">
-          <TabNav />
+
 
           <div style={{ marginBottom: 20 }}>
             <h1 style={{
-              fontFamily: 'Bebas Neue, sans-serif', fontSize: 36, letterSpacing: '0.04em',
+              fontFamily: 'var(--font-heading)', fontSize: 36, letterSpacing: '0.04em',
               color: 'var(--gold)', marginBottom: 4,
             }}>
               Block {b ? `#${b.number.toLocaleString('en-US')}` : numberParam}
@@ -285,7 +284,7 @@ export default function BlockPage() {
               )}
 
               <div style={{ textAlign: 'center', marginTop: 24 }}>
-                <Link href={`/?network=${network}`} style={{
+                <Link href={`/overview?network=${network}`} style={{
                   color: 'var(--text-muted)', fontSize: 11,
                   letterSpacing: '0.08em', textDecoration: 'none',
                 }}>

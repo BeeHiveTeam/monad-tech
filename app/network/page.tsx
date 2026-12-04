@@ -4,7 +4,6 @@ import Link from 'next/link';
 import HexBg from '@/components/HexBg';
 import NextSetProjection from '@/components/NextSetProjection';
 import SiteHeader from '@/components/SiteHeader';
-import TabNav from '@/components/TabNav';
 import Pagination from '@/components/Pagination';
 import { useNetwork } from '@/lib/useNetwork';
 import MainnetSoonCard from '@/components/MainnetSoonCard';
@@ -110,7 +109,7 @@ export default function NetworkPage() {
         <div style={{ position: 'relative', zIndex: 1, minHeight: '100vh' }}>
           <SiteHeader network={network} onNetworkChange={setNetwork} liveState="unavailable" />
           <main className="site-main">
-            <TabNav />
+
             <MainnetSoonCard
               title="NETWORK HEALTH"
               description="Reorg detector, peer geo, validator-set churn, and decentralization metrics are computed from our own validator's Prometheus + journald via Loki. We'll bring this online for mainnet once we run a mainnet validator."
@@ -127,10 +126,10 @@ export default function NetworkPage() {
       <div style={{ position: 'relative', zIndex: 1, minHeight: '100vh' }}>
         <SiteHeader network={network} onNetworkChange={setNetwork} liveState={err ? 'offline' : d ? 'live' : 'loading'} />
         <main className="site-main">
-        <TabNav />
+
 
         <div style={{ marginBottom: 24 }}>
-          <h1 style={{ fontFamily: 'Bebas Neue, sans-serif', fontSize: 42, letterSpacing: '0.04em', color: 'var(--gold)', marginBottom: 4 }}>
+          <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: 42, letterSpacing: '0.04em', color: 'var(--gold)', marginBottom: 4 }}>
             Network Health
           </h1>
           <div style={{ fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.6 }}>

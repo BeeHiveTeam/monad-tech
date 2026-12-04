@@ -4,7 +4,6 @@ import { useParams, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import HexBg from '@/components/HexBg';
 import SiteHeader from '@/components/SiteHeader';
-import TabNav from '@/components/TabNav';
 import { useNetwork } from '@/lib/useNetwork';
 import { NETWORKS } from '@/lib/networks';
 import { formatDistanceToNow } from 'date-fns';
@@ -155,7 +154,7 @@ export default function ValidatorDetailPage() {
         <SiteHeader network={network} onNetworkChange={setNetwork} liveState={liveState} lastUpdate={data?.dataAsOf ? new Date(data.dataAsOf) : null} />
 
         <main className="site-main">
-          <TabNav />
+
 
           {data?.stale && <div role="status" style={{ color: '#E8A020', fontSize: 12, marginBottom: 12 }}>Showing an older snapshot. Current performance is unavailable until the source recovers.</div>}
           {/* Breadcrumb */}
@@ -186,7 +185,7 @@ export default function ValidatorDetailPage() {
                       canonical; legacy health score is one of its 6 axes. */}
 
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <h1 style={{ fontFamily: 'Bebas Neue, sans-serif', fontSize: 22, color: 'var(--gold)', letterSpacing: '0.06em', lineHeight: 1.3, margin: 0, fontWeight: 400, overflowWrap: 'anywhere' }}>
+                    <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: 22, color: 'var(--gold)', letterSpacing: '0.06em', lineHeight: 1.3, margin: 0, fontWeight: 400, overflowWrap: 'anywhere' }}>
                       {data.info?.moniker ?? 'Unknown Validator'}
                     </h1>
                     <div style={{ fontFamily: 'DM Mono, monospace', fontSize: 12, color: 'var(--text-muted)', marginTop: 4, wordBreak: 'break-all' }}>
@@ -269,7 +268,7 @@ export default function ValidatorDetailPage() {
                 })().map(s => (
                   <div key={s.label} className="card" style={{ padding: '14px 18px', minWidth: 0, overflowWrap: 'anywhere' }}>
                     <div style={{ fontSize: 10, color: 'var(--text-muted)', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 4 }}>{s.label}</div>
-                    <div style={{ fontFamily: 'Bebas Neue, sans-serif', fontSize: 20, color: 'var(--gold)', letterSpacing: '0.04em' }}>{s.value}</div>
+                    <div style={{ fontFamily: 'var(--font-heading)', fontSize: 20, color: 'var(--gold)', letterSpacing: '0.04em' }}>{s.value}</div>
                     {s.sub && <div style={{ fontSize: 10, color: 'rgba(138,136,112,0.6)', marginTop: 2 }}>{s.sub}</div>}
                   </div>
                 ))}
@@ -278,7 +277,7 @@ export default function ValidatorDetailPage() {
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(340px, 100%), 1fr))', gap: 16, marginBottom: 16 }}>
                 {/* Registry info */}
                 <div className="card validator-detail-card" style={{ padding: '20px 24px' }}>
-                  <h2 style={{ fontFamily: 'Bebas Neue, sans-serif', fontSize: 16, fontWeight: 400, letterSpacing: '0.12em', color: 'var(--gold)', margin: '0 0 14px' }}>
+                  <h2 style={{ fontFamily: 'var(--font-heading)', fontSize: 16, fontWeight: 400, letterSpacing: '0.12em', color: 'var(--gold)', margin: '0 0 14px' }}>
                     VALIDATOR INFO
                   </h2>
                   <Field label="Moniker" value={data.info?.moniker} />
@@ -292,7 +291,7 @@ export default function ValidatorDetailPage() {
                     link={data.info?.x} />
                   <Field label="Description" value={data.info?.description} />
 
-                  <div style={{ marginTop: 14, fontSize: 11, color: 'rgba(138,136,112,0.5)', lineHeight: 1.5 }}>
+                  <div style={{ marginTop: 14, fontSize: 11, color: 'var(--text-muted)', lineHeight: 1.5 }}>
                     Stake and Commission are read from the staking precompile (slot 4 / 8). Moniker,
                     Website, X and Description come from the{' '}
                     <a href="https://github.com/monad-developers/validator-info" target="_blank" rel="noopener noreferrer"
@@ -304,7 +303,7 @@ export default function ValidatorDetailPage() {
 
                 {/* Recent blocks */}
                 <div className="card validator-detail-card" style={{ padding: '20px 24px' }}>
-                  <h2 style={{ fontFamily: 'Bebas Neue, sans-serif', fontSize: 16, fontWeight: 400, letterSpacing: '0.12em', color: 'var(--gold)', margin: '0 0 14px' }}>
+                  <h2 style={{ fontFamily: 'var(--font-heading)', fontSize: 16, fontWeight: 400, letterSpacing: '0.12em', color: 'var(--gold)', margin: '0 0 14px' }}>
                     RECENT BLOCKS ({data.recentBlocks.length})
                   </h2>
                   {data.recentBlocks.length === 0 ? (

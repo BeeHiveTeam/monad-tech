@@ -4,7 +4,6 @@ import MetricTooltip from '@/components/MetricTooltip';
 import { useExplorerRecord } from '@/lib/useExplorerRecord';
 import HexBg from '@/components/HexBg';
 import SiteHeader from '@/components/SiteHeader';
-import TabNav from '@/components/TabNav';
 import NodeVersionCheck from '@/components/NodeVersionCheck';
 import { useNetwork } from '@/lib/useNetwork';
 import MainnetSoonCard from '@/components/MainnetSoonCard';
@@ -288,7 +287,7 @@ export default function NodePage() {
         <div style={{ position: 'relative', zIndex: 1, minHeight: '100vh' }}>
           <SiteHeader network={network} onNetworkChange={setNetwork} liveState="live" lastUpdate={null} />
           <main className="site-main">
-            <TabNav />
+
             <MainnetSoonCard
               title="VALIDATOR NODE"
               description="This page renders the live state of our own Monad validator (peer count, sync, executor metrics, log feed). Mainnet view will activate once we run a mainnet node."
@@ -311,7 +310,7 @@ export default function NodePage() {
         />
 
         <main className="site-main">
-          <TabNav />
+
 
           <div style={{ marginBottom: 20, display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
             <span className="badge-gold">BeeHive Validator Node</span>
@@ -321,7 +320,7 @@ export default function NodePage() {
               </span>
             )}
             {data?.latencyMs !== undefined && (
-              <span style={{ fontSize: 11, color: 'rgba(138,136,112,0.5)' }}>
+              <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>
                 metrics pull {data.latencyMs}ms
               </span>
             )}
@@ -344,7 +343,7 @@ export default function NodePage() {
               flexShrink: 0,
             }} />
             <div style={{ flex: 1 }}>
-              <div style={{ fontFamily: 'Bebas Neue, sans-serif', fontSize: 18, letterSpacing: '0.1em', color: hc.fg, lineHeight: 1 }}>
+              <div style={{ fontFamily: 'var(--font-heading)', fontSize: 18, letterSpacing: '0.1em', color: hc.fg, lineHeight: 1 }}>
                 NODE {hc.label}
               </div>
               <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 4 }}>
@@ -404,7 +403,7 @@ export default function NodePage() {
               flexWrap: 'wrap', gap: 10,
             }}>
               <span style={{
-                fontFamily: 'Bebas Neue, sans-serif', fontSize: 13, letterSpacing: '0.12em',
+                fontFamily: 'var(--font-heading)', fontSize: 13, letterSpacing: '0.12em',
                 color: 'var(--text-muted)',
               }}>
                 TIME RANGE
@@ -505,7 +504,7 @@ export default function NodePage() {
           {data?.node?.services && data.node.services.length > 0 && (
             <div className="card" style={{ padding: '20px 24px', marginBottom: 24 }}>
               <div style={{
-                fontFamily: 'Bebas Neue, sans-serif', fontSize: 14, letterSpacing: '0.12em',
+                fontFamily: 'var(--font-heading)', fontSize: 14, letterSpacing: '0.12em',
                 color: 'var(--gold)', marginBottom: 14,
               }}>
                 NODE SERVICES
@@ -519,7 +518,7 @@ export default function NodePage() {
                   <ServiceCard key={sv.key} service={sv} />
                 ))}
               </div>
-              <div style={{ marginTop: 10, fontSize: 10, color: 'rgba(138,136,112,0.5)', lineHeight: 1.5 }}>
+              <div style={{ marginTop: 10, fontSize: 10, color: 'var(--text-muted)', lineHeight: 1.5 }}>
                 Status is inferred from the presence and freshness of metrics with the matching prefix (fresh &lt; 30s). True systemd state (active/activating/failed) requires an agent on the validator — not yet available.
               </div>
             </div>
@@ -533,7 +532,7 @@ export default function NodePage() {
                 marginBottom: 14, gap: 12, flexWrap: 'wrap',
               }}>
                 <span style={{
-                  fontFamily: 'Bebas Neue, sans-serif', fontSize: 14, letterSpacing: '0.12em',
+                  fontFamily: 'var(--font-heading)', fontSize: 14, letterSpacing: '0.12em',
                   color: 'var(--gold)',
                 }}>
                   NODE EVENTS · LAST {range.toUpperCase()}
@@ -650,7 +649,7 @@ export default function NodePage() {
           {data?.system && (
           <>
             <div style={{
-              fontFamily: 'Bebas Neue, sans-serif', fontSize: 14, letterSpacing: '0.12em',
+              fontFamily: 'var(--font-heading)', fontSize: 14, letterSpacing: '0.12em',
               color: 'var(--text-muted)', marginBottom: 12, marginTop: 8,
             }}>
               HOST SYSTEM · LAST {range.toUpperCase()}
@@ -687,7 +686,7 @@ export default function NodePage() {
 
             {data.system.disks.length > 0 && (
               <div className="card" style={{ padding: '20px 24px', marginBottom: 16 }}>
-                <div style={{ fontFamily: 'Bebas Neue, sans-serif', fontSize: 14, letterSpacing: '0.12em', color: 'var(--gold)', marginBottom: 14 }}>
+                <div style={{ fontFamily: 'var(--font-heading)', fontSize: 14, letterSpacing: '0.12em', color: 'var(--gold)', marginBottom: 14 }}>
                   DISK USAGE
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -753,7 +752,7 @@ function SwapCard({ swap }: { swap: { usedBytes: number; totalBytes: number; use
         <span style={{ fontSize: 11, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--text-muted)' }}>
           Swap usage
         </span>
-        <span style={{ fontSize: 24, fontFamily: 'Bebas Neue, sans-serif', letterSpacing: '0.06em', color, lineHeight: 1 }}>
+        <span style={{ fontSize: 24, fontFamily: 'var(--font-heading)', letterSpacing: '0.06em', color, lineHeight: 1 }}>
           {swap.usedPct < 0.1 ? '0%' : `${swap.usedPct.toFixed(1)}%`}
         </span>
       </div>
@@ -787,7 +786,7 @@ function StatBox({
         {label}
       </span>
       <div style={{
-        fontSize: 26, fontFamily: 'Bebas Neue, sans-serif', letterSpacing: '0.06em',
+        fontSize: 26, fontFamily: 'var(--font-heading)', letterSpacing: '0.06em',
         color: valueColor ?? (accent ? 'var(--gold)' : 'var(--text)'),
         lineHeight: 1,
       }}>
@@ -829,7 +828,7 @@ function MetricChart({
           {label}
         </span>
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}>
-          <span style={{ fontSize: 28, fontFamily: 'Bebas Neue, sans-serif', letterSpacing: '0.06em', color, lineHeight: 1 }}>
+          <span style={{ fontSize: 28, fontFamily: 'var(--font-heading)', letterSpacing: '0.06em', color, lineHeight: 1 }}>
             {currentValue.toFixed(1)}{unit}
           </span>
           <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>{sub}</span>
@@ -978,7 +977,7 @@ function EventCategoryCard({
               {perMin >= 0.1 ? `≈ ${perMin.toFixed(1)}/min` : perMin > 0 ? `≈ ${(perMin * 60).toFixed(1)}/h` : 'steady'}
             </span>
           </div>
-          <span style={{ fontSize: 9, color: 'rgba(138,136,112,0.5)' }}>
+          <span style={{ fontSize: 9, color: 'var(--text-muted)' }}>
             total since boot: {total.toLocaleString('en-US')}
           </span>
         </div>
@@ -1109,7 +1108,7 @@ function SubtypeRow({ subtype, range, customWindow }: {
           }}>
             {subtype.label}
           </span>
-          <span style={{ fontSize: 9, color: 'rgba(138,136,112,0.5)', fontFamily: 'DM Mono, monospace' }}>
+          <span style={{ fontSize: 9, color: 'var(--text-muted)', fontFamily: 'DM Mono, monospace' }}>
             {subtype.key}
           </span>
         </div>
@@ -1196,7 +1195,7 @@ function SubtypeRow({ subtype, range, customWindow }: {
 
 const LEVEL_COLOR: Record<string, string> = {
   FATAL: '#E05252', ERROR: '#E05252', WARN: '#E8A020',
-  INFO: '#8A8870', DEBUG: 'rgba(138,136,112,0.6)', TRACE: 'rgba(138,136,112,0.5)',
+  INFO: '#8A8870', DEBUG: 'rgba(138,136,112,0.6)', TRACE: 'var(--text-muted)',
 };
 
 function LogRow({ log: l }: { log: LogLine }) {
@@ -1229,7 +1228,7 @@ function LogRow({ log: l }: { log: LogLine }) {
         }}
       >
         <span style={{
-          color: 'rgba(138,136,112,0.5)', fontSize: 9,
+          color: 'var(--text-muted)', fontSize: 9,
           transform: open ? 'rotate(90deg)' : 'none',
           transition: 'transform 0.1s',
           visibility: hasRaw ? 'visible' : 'hidden',
@@ -1250,7 +1249,7 @@ function LogRow({ log: l }: { log: LogLine }) {
           color: 'rgba(200,200,180,0.75)',
           whiteSpace: 'pre-wrap', wordBreak: 'break-all',
         }}>
-          <div style={{ fontSize: 9, color: 'rgba(138,136,112,0.5)', letterSpacing: '0.08em', marginBottom: 4 }}>
+          <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: '0.08em', marginBottom: 4 }}>
             RAW JOURNALD LINE
           </div>
           {l.raw}
@@ -1313,7 +1312,7 @@ function LogsView({ resp, header, maxHeight = 260 }: {
           border: '1px solid rgba(201,168,76,0.08)', borderRadius: 4,
           background: 'rgba(0,0,0,0.3)',
         }}>
-          <div style={{ fontSize: 9, color: 'rgba(138,136,112,0.5)', letterSpacing: '0.08em', marginBottom: 5 }}>
+          <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: '0.08em', marginBottom: 5 }}>
             KNOWN PATTERNS · {annMatches.length} detected
           </div>
           {annMatches.map(({ annIdx, count }) => {
@@ -1464,7 +1463,7 @@ function LogDerivedCategoryCard({
               {groups.length} group{groups.length === 1 ? '' : 's'}
             </span>
           </div>
-          <span style={{ fontSize: 9, color: 'rgba(138,136,112,0.5)' }}>
+          <span style={{ fontSize: 9, color: 'var(--text-muted)' }}>
             source: journald via Loki
           </span>
         </div>
@@ -1551,7 +1550,7 @@ function LogDerivedCategoryCard({
                         }}>
                           {g.label}
                         </span>
-                        <span style={{ fontSize: 9, color: 'rgba(138,136,112,0.5)', fontFamily: 'DM Mono, monospace' }}>
+                        <span style={{ fontSize: 9, color: 'var(--text-muted)', fontFamily: 'DM Mono, monospace' }}>
                           {g.patternId ?? 'unknown'}{g.service ? ` · ${g.service}` : ''}
                         </span>
                       </div>
@@ -1608,7 +1607,7 @@ function LogDerivedCategoryCard({
                           }}>
                             <div style={{
                               fontSize: 9, letterSpacing: '0.08em', marginBottom: 3,
-                              color: 'rgba(138,136,112,0.5)',
+                              color: 'var(--text-muted)',
                             }}>
                               EXAMPLE LOG LINE · last seen {g.lastSeen ? new Date(g.lastSeen).toLocaleTimeString('ru-RU',{hour12:false}) : '—'}
                             </div>
@@ -1671,7 +1670,7 @@ function LogPanel({ range, customWindow }: { range: RangeKey; customWindow: Time
           transform: open ? 'rotate(90deg)' : 'rotate(0deg)',
         }}>▶</span>
         <span style={{
-          fontFamily: 'Bebas Neue, sans-serif', fontSize: 14, letterSpacing: '0.12em',
+          fontFamily: 'var(--font-heading)', fontSize: 14, letterSpacing: '0.12em',
           color: 'var(--gold)', flex: 1,
         }}>
           NODE LOGS
@@ -1848,7 +1847,7 @@ function ServiceCard({ service }: { service: ServiceInfo }) {
         </div>
         <span style={{
           fontSize: 9, letterSpacing: '0.1em', color: sc.fg,
-          fontFamily: 'Bebas Neue, sans-serif', flexShrink: 0,
+          fontFamily: 'var(--font-heading)', flexShrink: 0,
         }}>
           {sc.label}
         </span>
@@ -1865,7 +1864,7 @@ function ServiceCard({ service }: { service: ServiceInfo }) {
           ))}
         </div>
       )}
-      <div style={{ fontSize: 9, color: 'rgba(138,136,112,0.5)' }}>
+      <div style={{ fontSize: 9, color: 'var(--text-muted)' }}>
         {service.metricsCount > 0
           ? `${service.metricsCount} metrics · last sample ${service.ageSec != null ? `${service.ageSec}s ago` : '—'}`
           : 'no metrics in prefix — service likely not running'}

@@ -2,7 +2,6 @@
 import { useEffect, useState } from 'react';
 import HexBg from '@/components/HexBg';
 import SiteHeader from '@/components/SiteHeader';
-import TabNav from '@/components/TabNav';
 import { useNetwork } from '@/lib/useNetwork';
 
 interface StackComponent {
@@ -114,7 +113,7 @@ export default function ToolsMonitoringPage() {
       <div style={{ position: 'relative', zIndex: 1, minHeight: '100vh' }}>
         <SiteHeader network={network} onNetworkChange={setNetwork} liveState="live" lastUpdate={null} />
         <main className="site-main">
-          <TabNav />
+
 
           {/* Breadcrumb */}
           <div style={{ marginBottom: 12, fontSize: 11, color: 'var(--text-muted)', letterSpacing: '0.06em' }}>
@@ -125,7 +124,7 @@ export default function ToolsMonitoringPage() {
 
           <div style={{ marginBottom: 24 }}>
             <h1 style={{
-              fontFamily: 'Bebas Neue, sans-serif',
+              fontFamily: 'var(--font-heading)',
               fontSize: 32, letterSpacing: '0.06em',
               color: 'var(--gold)',
               margin: '6px 0',
@@ -163,7 +162,7 @@ export default function ToolsMonitoringPage() {
               <span>last commit {data.repo.lastCommitSha ?? '—'}{' '}
                 ({fmtDate(data.repo.lastCommitDate)})
               </span>
-              <span style={{ marginLeft: 'auto', color: 'rgba(138,136,112,0.5)' }}>
+              <span style={{ marginLeft: 'auto', color: 'var(--text-muted)' }}>
                 cache {data.cacheAgeSeconds}s
               </span>
             </div>

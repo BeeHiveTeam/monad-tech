@@ -3,7 +3,6 @@ import { useState, useEffect, useMemo, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import HexBg from '@/components/HexBg';
 import SiteHeader from '@/components/SiteHeader';
-import TabNav from '@/components/TabNav';
 import { useNetwork } from '@/lib/useNetwork';
 
 interface Validator {
@@ -187,7 +186,7 @@ function CompareInner() {
       <HexBg />
       <SiteHeader network={network} onNetworkChange={setNetwork} liveState={loading || data?.building ? 'loading' : !data || data.stale ? 'offline' : 'live'} lastUpdate={data?.dataAsOf ? new Date(data.dataAsOf) : null} />
       <main style={{ maxWidth: 1200, margin: '0 auto', padding: '0 16px 60px' }}>
-        <TabNav />
+
 
         <div style={{
           marginTop: 16, marginBottom: 16,
@@ -196,7 +195,7 @@ function CompareInner() {
         }}>
           <div>
             <h1 style={{
-              margin: 0, fontFamily: 'Bebas Neue, sans-serif',
+              margin: 0, fontFamily: 'var(--font-heading)',
               fontSize: 32, letterSpacing: '0.05em', color: 'var(--gold)',
             }}>
               VALIDATOR COMPARISON
@@ -324,7 +323,7 @@ function CompareInner() {
                   {chosen.map(v => (
                     <th key={v.address} style={thStyle}>
                       <div style={{
-                        fontFamily: 'Bebas Neue, sans-serif', fontSize: 16,
+                        fontFamily: 'var(--font-heading)', fontSize: 16,
                         color: 'var(--gold)', letterSpacing: '0.04em', marginBottom: 2,
                       }}>
                         {v.moniker ?? shorten(v.address)}
@@ -454,7 +453,7 @@ function SectionHeader({ title }: { title: string }) {
     <tr>
       <td colSpan={6} style={{
         padding: '14px 14px 6px',
-        fontFamily: 'Bebas Neue, sans-serif', fontSize: 12,
+        fontFamily: 'var(--font-heading)', fontSize: 12,
         letterSpacing: '0.1em', color: 'var(--gold)',
         borderTop: '1px solid var(--border)',
       }}>

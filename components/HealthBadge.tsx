@@ -34,7 +34,7 @@ export default function HealthBadge({ state, reason }: Props) {
       }} />
       <div style={{ flex: 1 }}>
         <div style={{
-          fontFamily: 'Bebas Neue, sans-serif',
+          fontFamily: 'var(--font-heading)',
           fontSize: 18, letterSpacing: '0.1em',
           color: c.fg,
           lineHeight: 1,

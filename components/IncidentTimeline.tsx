@@ -159,7 +159,7 @@ export default function IncidentTimeline({ onStatusChange }: {
           display: 'flex', alignItems: 'baseline', gap: 12,
           flexWrap: 'wrap', marginBottom: 4,
         }}>
-          <h2 style={{ fontFamily: 'Bebas Neue, sans-serif', fontSize: 20, letterSpacing: '0.08em', color: 'var(--gold)', margin: 0, fontWeight: 400 }}>
+          <h2 style={{ fontFamily: 'var(--font-heading)', fontSize: 20, letterSpacing: '0.08em', color: 'var(--gold)', margin: 0, fontWeight: 400 }}>
             Incident timeline
           </h2>
           <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>

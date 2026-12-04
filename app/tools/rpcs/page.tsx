@@ -2,7 +2,6 @@
 import { useEffect, useState } from 'react';
 import HexBg from '@/components/HexBg';
 import SiteHeader from '@/components/SiteHeader';
-import TabNav from '@/components/TabNav';
 import { useNetwork } from '@/lib/useNetwork';
 
 interface NetworkInfo {
@@ -147,7 +146,7 @@ function VersionSpread({ hist, target }: { hist: VersionHistogram | null; target
   return (
     <div className="card" style={{ padding: '20px 24px', marginBottom: 16 }}>
       <h2 style={{
-        fontFamily: 'Bebas Neue, sans-serif', fontSize: 20, letterSpacing: '0.08em',
+        fontFamily: 'var(--font-heading)', fontSize: 20, letterSpacing: '0.08em',
         color: 'var(--gold)', margin: 0, marginBottom: 6,
       }}>
         CLIENT VERSIONS ACROSS PUBLIC ENDPOINTS
@@ -234,11 +233,11 @@ export default function ToolsRpcsPage() {
       <div style={{ position: 'relative', zIndex: 1, minHeight: '100vh' }}>
         <SiteHeader network={network} onNetworkChange={setNetwork} liveState="live" lastUpdate={null} />
         <main className="site-main">
-          <TabNav />
+
 
       <div className="card" style={{ padding: '20px 24px', marginBottom: 16 }}>
         <h1 style={{
-          fontFamily: 'Bebas Neue, sans-serif', fontSize: 24, letterSpacing: '0.08em',
+          fontFamily: 'var(--font-heading)', fontSize: 24, letterSpacing: '0.08em',
           color: 'var(--gold)', margin: 0, marginBottom: 6,
         }}>
           PUBLIC RPC ENDPOINTS
@@ -290,7 +289,7 @@ export default function ToolsRpcsPage() {
             }}>
               <div>
                 <h2 style={{
-                  fontFamily: 'Bebas Neue, sans-serif', fontSize: 20, letterSpacing: '0.08em',
+                  fontFamily: 'var(--font-heading)', fontSize: 20, letterSpacing: '0.08em',
                   color: 'var(--gold)', margin: 0,
                 }}>{net.name}</h2>
                 <div style={{ fontSize: 11, color: 'var(--text-muted)', fontFamily: 'DM Mono, monospace', marginTop: 4 }}>

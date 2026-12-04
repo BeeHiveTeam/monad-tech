@@ -30,7 +30,7 @@ export default function EpochCard({ current, blockInEpoch, blocksPerEpoch, block
             Current Epoch
           </div>
           <div style={{
-            fontFamily: 'Bebas Neue, sans-serif',
+            fontFamily: 'var(--font-heading)',
             fontSize: 32, letterSpacing: '0.06em',
             color: 'var(--gold)', lineHeight: 1,
           }}>
@@ -45,7 +45,7 @@ export default function EpochCard({ current, blockInEpoch, blocksPerEpoch, block
             {inEpochDelayPeriod ? 'Epoch transition pending' : 'Next boundary ≈'}
           </div>
           <div style={{
-            fontFamily: 'Bebas Neue, sans-serif',
+            fontFamily: 'var(--font-heading)',
             fontSize: 24, letterSpacing: '0.06em',
             color: 'var(--text)', lineHeight: 1,
           }}>

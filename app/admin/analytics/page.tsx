@@ -3,7 +3,6 @@ import { useState } from 'react';
 import { useExplorerRecord } from '@/lib/useExplorerRecord';
 import HexBg from '@/components/HexBg';
 import SiteHeader from '@/components/SiteHeader';
-import TabNav from '@/components/TabNav';
 import { useNetwork } from '@/lib/useNetwork';
 
 type Range = '24h' | '7d' | '30d';
@@ -77,11 +76,11 @@ export default function AnalyticsPage() {
       <div style={{ position: 'relative', zIndex: 1, minHeight: '100vh' }}>
         <SiteHeader network={network} onNetworkChange={setNetwork} />
         <main className="site-main">
-          <TabNav />
+
 
           <div style={{ marginBottom: 20, display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
             <div>
-              <h1 style={{ fontFamily: 'Bebas Neue, sans-serif', fontSize: 36, letterSpacing: '0.04em', color: 'var(--gold)', marginBottom: 4 }}>
+              <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: 36, letterSpacing: '0.04em', color: 'var(--gold)', marginBottom: 4 }}>
                 Site Analytics
               </h1>
               <div style={{ fontSize: 11, color: 'var(--text-muted)', lineHeight: 1.6 }}>
@@ -98,7 +97,7 @@ export default function AnalyticsPage() {
                     background: range === r.key ? 'var(--gold)' : 'transparent',
                     border: `1px solid ${range === r.key ? 'var(--gold)' : 'rgba(201,168,76,0.25)'}`,
                     color: range === r.key ? '#080808' : 'var(--text)',
-                    fontFamily: 'Bebas Neue, sans-serif', fontSize: 13, letterSpacing: '0.08em',
+                    fontFamily: 'var(--font-heading)', fontSize: 13, letterSpacing: '0.08em',
                     cursor: 'pointer',
                   }}
                 >

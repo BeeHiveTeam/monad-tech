@@ -13,6 +13,9 @@ const nextConfig: NextConfig = {
   // Keep WebSocket's optional native helpers out of the server bundle.
   serverExternalPackages: ['ws'],
   reactStrictMode: true,
+  async redirects() {
+    return [{ source: '/atlas', destination: '/', permanent: true }];
+  },
   async headers() {
     return [{ source: '/(.*)', headers: securityHeaders }];
   },
