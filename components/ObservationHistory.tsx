@@ -50,7 +50,7 @@ export default function ObservationHistory({ scope }: {scope:'beehive'|'network'
       <span>Full {period}-day coverage <b>{possible ? (samples / possible * 100).toFixed(2) + '%' : '—'}</b> · {samples.toLocaleString()} of {possible?.toLocaleString() ?? '—'} possible intervals</span><span>{success.toLocaleString()} successful checks</span><span>SLA target <b>99.9%</b></span></div>}
     {bee && collector && <p className="collector-coverage">
       {collector.firstRecordedSlot == null ? 'No RPC probes have been recorded yet.' : <>
-        First recorded interval began {utcMinute(collector.firstRecordedSlot)}.{' '}
+        First scheduled probe interval began {utcMinute(collector.firstRecordedSlot)}.{' '}
         {collector.expected > 0 && collector.completedFrom != null ? <>
           From {utcMinute(collector.completedFrom)} to {utcMinute(collector.completedUntil)},{' '}
           <strong>{collector.recorded.toLocaleString()} of {collector.expected.toLocaleString()} completed intervals recorded</strong>
@@ -58,6 +58,7 @@ export default function ObservationHistory({ scope }: {scope:'beehive'|'network'
         </> : 'The first monitored interval is still open.'}
       </>}
     </p>}
+    {bee && <p><a className="archive-link" href="#rpc-archive">View RPC checks recovered from before scheduled monitoring</a></p>}
     <label>Metric <select value={metric} onChange={e=>setMetric(e.target.value as Metric)}>{(bee ? beeMetrics : netMetrics).map(k=><option key={k} value={k}>{series[k].label}</option>)}</select></label>
     {error ? <p role="status">Observation history is temporarily unavailable.</p> : !data ? <p role="status">Loading observations…</p> : points.some(p=>p.value!=null) ? <>
       <div className="history-plot"><ResponsiveContainer width="100%" height="100%"><LineChart data={points} margin={{top:8,right:14,left:0,bottom:0}}>

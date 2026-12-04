@@ -23,6 +23,10 @@ function createLoader({ mocks = {}, globals = {} } = {}) {
     const record = { exports: {} };
     cache.set(file, record);
     const source = fs.readFileSync(file, 'utf8');
+    if (path.extname(file) === '.json') {
+      record.exports = JSON.parse(source);
+      return record.exports;
+    }
     const compiled = ts.transpileModule(source, {
       compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022,
         jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true }, fileName: file,

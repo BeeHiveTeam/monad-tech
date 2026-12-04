@@ -501,3 +501,13 @@ body { background:radial-gradient(ellipse at 6% 0%,#20231c85,transparent 38rem),
 .source-windows dl {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin:12px 0;}
 .source-windows dt {color:var(--text);font-weight:600;}
 .source-windows dd {font-variant-numeric:tabular-nums;}
+
+.rpc-archive { scroll-margin-top:9rem; }
+.archive-link { color:var(--gold); text-decoration:underline; text-underline-offset:.18em; }
+.archive-totals { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr)); gap:.8rem; margin:1rem 0; }
+.archive-totals dd { font:600 1.4rem var(--font-heading); font-variant-numeric:tabular-nums; color:var(--text); }
+.rpc-archive strong { color:var(--text); }
+.rpc-archive summary { color:var(--gold); cursor:pointer; padding:.45rem 0; }
+.archive-table { overflow-x:auto; }
+.archive-table :is(td,th) { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.archive-table :is(th,td):first-child { text-align:left; }

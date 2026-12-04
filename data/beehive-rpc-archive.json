@@ -1,0 +1,299 @@
+{
+  "network": "testnet",
+  "fromUtc": "2026-11-04T15:55:00Z",
+  "untilUtc": "2026-12-04T15:55:00Z",
+  "intervalMinutes": 5,
+  "methods": [
+    "eth_blockNumber",
+    "eth_gasPrice"
+  ],
+  "totals": {
+    "intervals": 8640,
+    "heightConfirmed": 129535,
+    "heightAmbiguous": 23,
+    "heightIntervalsConfirmed": 8640,
+    "gasConfirmed": 182113,
+    "gasWithoutResult": 8
+  },
+  "days": [
+    {
+      "date": "2026-11-04",
+      "intervals": 97,
+      "heightConfirmed": 1455,
+      "heightAmbiguous": 0,
+      "heightIntervalsConfirmed": 97,
+      "gasConfirmed": 1970,
+      "gasWithoutResult": 0
+    },
+    {
+      "date": "2026-11-05",
+      "intervals": 288,
+      "heightConfirmed": 4319,
+      "heightAmbiguous": 1,
+      "heightIntervalsConfirmed": 288,
+      "gasConfirmed": 5766,
+      "gasWithoutResult": 1
+    },
+    {
+      "date": "2026-11-06",
+      "intervals": 288,
+      "heightConfirmed": 4320,
+      "heightAmbiguous": 0,
+      "heightIntervalsConfirmed": 288,
+      "gasConfirmed": 6196,
+      "gasWithoutResult": 0
+    },
+    {
+      "date": "2026-11-07",
+      "intervals": 288,
+      "heightConfirmed": 4320,
+      "heightAmbiguous": 0,
+      "heightIntervalsConfirmed": 288,
+      "gasConfirmed": 6148,
+      "gasWithoutResult": 0
+    },
+    {
+      "date": "2026-11-08",
+      "intervals": 288,
+      "heightConfirmed": 4319,
+      "heightAmbiguous": 0,
+      "heightIntervalsConfirmed": 288,
+      "gasConfirmed": 6083,
+      "gasWithoutResult": 0
+    },
+    {
+      "date": "2026-11-09",
+      "intervals": 288,
+      "heightConfirmed": 4320,
+      "heightAmbiguous": 0,
+      "heightIntervalsConfirmed": 288,
+      "gasConfirmed": 5964,
+      "gasWithoutResult": 1
+    },
+    {
+      "date": "2026-11-10",
+      "intervals": 288,
+      "heightConfirmed": 4295,
+      "heightAmbiguous": 2,
+      "heightIntervalsConfirmed": 288,
+      "gasConfirmed": 7152,
+      "gasWithoutResult": 2
+    },
+    {
+      "date": "2026-11-11",
+      "intervals": 288,
+      "heightConfirmed": 4317,
+      "heightAmbiguous": 0,
+      "heightIntervalsConfirmed": 288,
+      "gasConfirmed": 6735,
+      "gasWithoutResult": 0
+    },
+    {
+      "date": "2026-11-12",
+      "intervals": 288,
+      "heightConfirmed": 4310,
+      "heightAmbiguous": 0,
+      "heightIntervalsConfirmed": 288,
+      "gasConfirmed": 5900,
+      "gasWithoutResult": 0
+    },
+    {
+      "date": "2026-11-13",
+      "intervals": 288,
+      "heightConfirmed": 4319,
+      "heightAmbiguous": 0,
+      "heightIntervalsConfirmed": 288,
+      "gasConfirmed": 5760,
+      "gasWithoutResult": 0
+    },
+    {
+      "date": "2026-11-14",
+      "intervals": 288,
+      "heightConfirmed": 4319,
+      "heightAmbiguous": 0,
+      "heightIntervalsConfirmed": 288,
+      "gasConfirmed": 5760,
+      "gasWithoutResult": 0
+    },
+    {
+      "date": "2026-11-15",
+      "intervals": 288,
+      "heightConfirmed": 4319,
+      "heightAmbiguous": 1,
+      "heightIntervalsConfirmed": 288,
+      "gasConfirmed": 5762,
+      "gasWithoutResult": 0
+    },
+    {
+      "date": "2026-11-16",
+      "intervals": 288,
+      "heightConfirmed": 4306,
+      "heightAmbiguous": 14,
+      "heightIntervalsConfirmed": 288,
+      "gasConfirmed": 5760,
+      "gasWithoutResult": 1
+    },
+    {
+      "date": "2026-11-17",
+      "intervals": 288,
+      "heightConfirmed": 4320,
+      "heightAmbiguous": 0,
+      "heightIntervalsConfirmed": 288,
+      "gasConfirmed": 5760,
+      "gasWithoutResult": 0
+    },
+    {
+      "date": "2026-11-18",
+      "intervals": 288,
+      "heightConfirmed": 4315,
+      "heightAmbiguous": 2,
+      "heightIntervalsConfirmed": 288,
+      "gasConfirmed": 5937,
+      "gasWithoutResult": 0
+    },
+    {
+      "date": "2026-11-19",
+      "intervals": 288,
+      "heightConfirmed": 4319,
+      "heightAmbiguous": 1,
+      "heightIntervalsConfirmed": 288,
+      "gasConfirmed": 6041,
+      "gasWithoutResult": 2
+    },
+    {
+      "date": "2026-11-20",
+      "intervals": 288,
+      "heightConfirmed": 4318,
+      "heightAmbiguous": 1,
+      "heightIntervalsConfirmed": 288,
+      "gasConfirmed": 6577,
+      "gasWithoutResult": 0
+    },
+    {
+      "date": "2026-11-21",
+      "intervals": 288,
+      "heightConfirmed": 4320,
+      "heightAmbiguous": 0,
+      "heightIntervalsConfirmed": 288,
+      "gasConfirmed": 7200,
+      "gasWithoutResult": 0
+    },
+    {
+      "date": "2026-11-22",
+      "intervals": 288,
+      "heightConfirmed": 4319,
+      "heightAmbiguous": 0,
+      "heightIntervalsConfirmed": 288,
+      "gasConfirmed": 7190,
+      "gasWithoutResult": 0
+    },
+    {
+      "date": "2026-11-23",
+      "intervals": 288,
+      "heightConfirmed": 4320,
+      "heightAmbiguous": 0,
+      "heightIntervalsConfirmed": 288,
+      "gasConfirmed": 6608,
+      "gasWithoutResult": 0
+    },
+    {
+      "date": "2026-11-24",
+      "intervals": 288,
+      "heightConfirmed": 4320,
+      "heightAmbiguous": 0,
+      "heightIntervalsConfirmed": 288,
+      "gasConfirmed": 5857,
+      "gasWithoutResult": 0
+    },
+    {
+      "date": "2026-11-25",
+      "intervals": 288,
+      "heightConfirmed": 4318,
+      "heightAmbiguous": 1,
+      "heightIntervalsConfirmed": 288,
+      "gasConfirmed": 5774,
+      "gasWithoutResult": 0
+    },
+    {
+      "date": "2026-11-26",
+      "intervals": 288,
+      "heightConfirmed": 4321,
+      "heightAmbiguous": 0,
+      "heightIntervalsConfirmed": 288,
+      "gasConfirmed": 5781,
+      "gasWithoutResult": 0
+    },
+    {
+      "date": "2026-11-27",
+      "intervals": 288,
+      "heightConfirmed": 4320,
+      "heightAmbiguous": 0,
+      "heightIntervalsConfirmed": 288,
+      "gasConfirmed": 5768,
+      "gasWithoutResult": 0
+    },
+    {
+      "date": "2026-11-28",
+      "intervals": 288,
+      "heightConfirmed": 4320,
+      "heightAmbiguous": 0,
+      "heightIntervalsConfirmed": 288,
+      "gasConfirmed": 5763,
+      "gasWithoutResult": 0
+    },
+    {
+      "date": "2026-11-29",
+      "intervals": 288,
+      "heightConfirmed": 4320,
+      "heightAmbiguous": 0,
+      "heightIntervalsConfirmed": 288,
+      "gasConfirmed": 5760,
+      "gasWithoutResult": 0
+    },
+    {
+      "date": "2026-11-30",
+      "intervals": 288,
+      "heightConfirmed": 4319,
+      "heightAmbiguous": 0,
+      "heightIntervalsConfirmed": 288,
+      "gasConfirmed": 5776,
+      "gasWithoutResult": 1
+    },
+    {
+      "date": "2026-12-01",
+      "intervals": 288,
+      "heightConfirmed": 4318,
+      "heightAmbiguous": 0,
+      "heightIntervalsConfirmed": 288,
+      "gasConfirmed": 5759,
+      "gasWithoutResult": 0
+    },
+    {
+      "date": "2026-12-02",
+      "intervals": 288,
+      "heightConfirmed": 4321,
+      "heightAmbiguous": 0,
+      "heightIntervalsConfirmed": 288,
+      "gasConfirmed": 5760,
+      "gasWithoutResult": 0
+    },
+    {
+      "date": "2026-12-03",
+      "intervals": 288,
+      "heightConfirmed": 4324,
+      "heightAmbiguous": 0,
+      "heightIntervalsConfirmed": 288,
+      "gasConfirmed": 5787,
+      "gasWithoutResult": 0
+    },
+    {
+      "date": "2026-12-04",
+      "intervals": 191,
+      "heightConfirmed": 2865,
+      "heightAmbiguous": 0,
+      "heightIntervalsConfirmed": 191,
+      "gasConfirmed": 4059,
+      "gasWithoutResult": 0
+    }
+  ]
+}

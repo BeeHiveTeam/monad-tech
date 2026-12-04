@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import HexBg from '@/components/HexBg';
 import SiteHeader from '@/components/SiteHeader';
 import ObservationHistory from '@/components/ObservationHistory';
+import ArchivedRpcHistory from '@/components/ArchivedRpcHistory';
 import { useExplorerRecord } from '@/lib/useExplorerRecord';
 import { BEEHIVE_TESTNET_ADDRESS } from '@/lib/beehive';
 import NodeVersionCheck from '@/components/NodeVersionCheck';
@@ -227,6 +228,7 @@ function BeeHiveDashboard({ network, setNetwork }: {
             <p className="method-note">Blocks produced by BeeHive as leader: <strong>{!leader.error && !leaderData?.stale && leaderData?.context?.sampleSize && leaderData.stats?.attributionComplete ? leaderData.stats.blocksProduced : '—'}</strong>
               {leaderData?.context?.sampleSize ? ` in ${leaderData.context.sampleSize} sampled blocks (${leaderData.context.windowSeconds} s).` : ' · awaiting attributed block sample.'} The node commit counter also includes blocks proposed by other validators.</p>
             <ObservationHistory scope="beehive" />
+            <ArchivedRpcHistory />
             </>
           ) : (
             <div style={{
