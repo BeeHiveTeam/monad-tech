@@ -48,7 +48,7 @@ function Copyable({ address }: { address: string }) {
       }}
       style={{
         fontFamily: 'DM Mono, monospace',
-        fontSize: 11,
+        fontSize: 12,
         color: copied ? '#4CAF6E' : 'var(--text)',
         cursor: 'pointer',
         transition: 'color 0.15s',
@@ -84,14 +84,14 @@ export default function TopContractsTable({ network }: { network: 'testnet' | 'm
       }}>
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>
           <span style={{ fontFamily: 'var(--font-heading)', fontSize: 18, letterSpacing: '0.08em', color: 'var(--gold)' }}>
-            TOP CONTRACTS BY RETRY RATE
+            Contracts Associated with Retrying Blocks
           </span>
-          <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>
-            parallelism-conflict hotspots
+          <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>
+            contracts seen in blocks with retries
           </span>
         </div>
         <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-          <span style={{ fontSize: 10, color: 'var(--text-muted)', letterSpacing: '0.08em' }}>WINDOW</span>
+          <span style={{ fontSize: 12, color: 'var(--text-muted)', letterSpacing: '0.08em' }}>WINDOW</span>
           <div style={{ display: 'flex', gap: 4 }}>
             {WINDOW_LABELS.map(w => (
               <button
@@ -99,7 +99,7 @@ export default function TopContractsTable({ network }: { network: 'testnet' | 'm
                 onClick={() => { if (w !== win) { setWin(w); setMin(WINDOW_DEFAULT_MIN[w]); } }}
                 style={{
                   padding: '3px 9px',
-                  fontFamily: 'DM Mono, monospace', fontSize: 10, letterSpacing: '0.05em',
+                  fontFamily: 'DM Mono, monospace', fontSize: 12, letterSpacing: '0.05em',
                   background: w === win ? 'var(--gold)' : 'transparent',
                   color: w === win ? '#000' : 'var(--text-muted)',
                   border: `1px solid ${w === win ? 'var(--gold)' : 'var(--border)'}`,
@@ -110,7 +110,7 @@ export default function TopContractsTable({ network }: { network: 'testnet' | 'm
               </button>
             ))}
           </div>
-          <span style={{ fontSize: 10, color: 'var(--text-muted)', letterSpacing: '0.08em', marginLeft: 6 }}>MIN BLOCKS</span>
+          <span style={{ fontSize: 12, color: 'var(--text-muted)', letterSpacing: '0.08em', marginLeft: 6 }}>MIN BLOCKS</span>
           <select aria-label="Minimum blocks"
             value={min}
             onChange={e => setMin(+e.target.value)}
@@ -121,7 +121,7 @@ export default function TopContractsTable({ network }: { network: 'testnet' | 'm
               borderRadius: 4,
               padding: '3px 6px',
               fontFamily: 'DM Mono, monospace',
-              fontSize: 10,
+              fontSize: 12,
               cursor: 'pointer',
             }}
           >
@@ -132,7 +132,7 @@ export default function TopContractsTable({ network }: { network: 'testnet' | 'm
 
       {/* Summary */}
       {data && (
-        <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 10 }}>
+        <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 10 }}>
           {data.blocksAnalyzed.toLocaleString()} blocks · {data.totalTx.toLocaleString()} tx analyzed ·
           {' '}showing top {data.rows.length} contracts
         </div>
@@ -193,7 +193,7 @@ export default function TopContractsTable({ network }: { network: 'testnet' | 'm
                         }} />
                       </div>
                       <span style={{
-                        fontFamily: 'DM Mono, monospace', fontSize: 10,
+                        fontFamily: 'DM Mono, monospace', fontSize: 12,
                         color: shareColor(r.retriedShare), width: 40, textAlign: 'right',
                       }}>
                         {r.retriedShare.toFixed(0)}%
@@ -208,7 +208,7 @@ export default function TopContractsTable({ network }: { network: 'testnet' | 'm
                     <Link
                       href={`${internalAddrBase}/${r.address}?network=${network}`}
                       style={{
-                        fontSize: 10, color: 'var(--gold-dim)', textDecoration: 'none',
+                        fontSize: 12, color: 'var(--gold-dim)', textDecoration: 'none',
                         fontFamily: 'DM Mono, monospace',
                       }}
                       title="view contract details"
@@ -223,7 +223,7 @@ export default function TopContractsTable({ network }: { network: 'testnet' | 'm
         )}
       </div>
 
-      <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 10, lineHeight: 1.5 }}>
+      <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 10, lineHeight: 1.5 }}>
         <strong style={{ color: 'var(--text)' }}>Retried ratio</strong> = % of blocks containing this contract that had at least one re-executed tx.{' '}
         <strong style={{ color: 'var(--text)' }}>Co-occ rtp</strong> = average block-level rtp across those blocks — shared by every contract in the same block, so it&apos;s a co-occurrence signal, not per-contract retry rate. Hot contracts concentrate at the top by correlation. System addresses (precompiles, e.g. <code>0x…1000</code>) are filtered out.
       </div>
@@ -232,7 +232,7 @@ export default function TopContractsTable({ network }: { network: 'testnet' | 'm
 }
 
 const thStyle: React.CSSProperties = {
-  fontSize: 10,
+  fontSize: 12,
   fontWeight: 500,
   letterSpacing: '0.1em',
   color: 'var(--text-muted)',

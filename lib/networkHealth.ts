@@ -74,7 +74,8 @@ export async function fetchReorgsFromInflux(windowSeconds: number): Promise<Reor
       { signal: AbortSignal.timeout(6_000) },
     );
     if (!res.ok) return null;
-    const j = await res.json() as { results: Array<{ series?: Array<{ columns: string[]; values: unknown[][] }> }> };
+    const j = await res.json() as { results: Array<{ error?:string; series?: Array<{ columns: string[]; values: unknown[][] }> }> };
+    if (!j.results?.[0] || j.results[0].error) return null;
     const s = j.results?.[0]?.series?.[0];
     if (!s?.values?.length) return [];
     const idx: Record<string, number> = {};
@@ -122,7 +123,8 @@ export async function fetchSetChangesFromInflux(windowSeconds: number): Promise<
       { signal: AbortSignal.timeout(6_000) },
     );
     if (!res.ok) return null;
-    const j = await res.json() as { results: Array<{ series?: Array<{ columns: string[]; values: unknown[][] }> }> };
+    const j = await res.json() as { results: Array<{ error?:string; series?: Array<{ columns: string[]; values: unknown[][] }> }> };
+    if (!j.results?.[0] || j.results[0].error) return null;
     const s = j.results?.[0]?.series?.[0];
     if (!s?.values?.length) return [];
     const idx: Record<string, number> = {};

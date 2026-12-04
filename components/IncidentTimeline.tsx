@@ -28,10 +28,13 @@ interface ApiResponse {
   range: string;
   fetchedAt: number;
   windowSeconds: number;
+  sources: import('@/lib/incidentBlocks').SourceWindow[];
   counts: Record<Severity, number>;
   byType: Record<IncidentType, number>;
   incidents: Incident[];
 }
+
+function utc(time:number) { return new Date(time).toISOString().slice(0,19).replace('T',' '); }
 
 type Range = '1h' | '6h' | '12h' | '24h' | '7d';
 
@@ -358,13 +361,13 @@ export default function IncidentTimeline({ onStatusChange }: {
         </div>
       )}
 
-      <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 12, lineHeight: 1.5 }}>
-        Sources: <strong>reorgs</strong> + <strong>validator churn</strong> + <strong>node anomalies</strong> (InfluxDB persisted) ·
-        {' '}<strong>retry spikes</strong> + <strong>block stalls</strong> (Loki, last 15min only for wider ranges) ·
-        {' '}<strong>critical logs</strong> (ERROR/FATAL from monad-execution & monad-bft).
-        {' '}Anomaly detectors poll Prometheus every 30s for state-root mismatches, state-sync transitions,
-        TC ratio (consensus stress), vote-delay p99, and local-vs-reference RPC tip lag.
-      </div>
+      {data?.sources && <details className="source-windows" open><summary>Source coverage · UTC</summary>
+        <p>Query ranges and first/last returned records are shown separately. A gap can contain no events or missing telemetry.</p>
+        <dl>{data.sources.map(s => <div key={s.name}><dt>{s.name} · {s.source}</dt>
+          <dd>Queried {utc(s.from)} — {utc(s.to)}<br/>
+          {s.state === 'unavailable' ? 'Source unavailable' : s.first == null || s.last == null ? 'No matching records returned' : `Records ${utc(s.first)} — ${utc(s.last)}`}
+          {s.note && <> · {s.note}</>}</dd></div>)}</dl></details>}
+
     </div>
   );
 }

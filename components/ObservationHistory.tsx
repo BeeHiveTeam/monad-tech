@@ -43,7 +43,7 @@ export default function ObservationHistory({ scope }: {scope:'beehive'|'network'
     <p>{bee ? 'RPC availability measures successful block-height requests to the configured BeeHive endpoint every five minutes. Missing checks are excluded. Stake and consensus commission use the last observed registry snapshot for each UTC day.'
       : 'Daily UTC snapshots. An operator groups all IDs with the same authorization address. Joins and departures count observed changes between consecutive snapshots up to 90 minutes apart.'}</p>
     {bee && data && <div className="metric-summary"><span>RPC availability <b>{samples ? (success/samples*100).toFixed(2)+'%' : '—'}</b></span>
-      <span>{success.toLocaleString()} successful / {samples.toLocaleString()} checks</span><span>{(samples/(period*288)*100).toFixed(2)}% of expected checks</span><span>SLA target <b>99.9%</b></span></div>}
+      <span>Check coverage <b>{(samples/(period*288)*100).toFixed(2)}%</b> · {samples.toLocaleString()} of {(period*288).toLocaleString()} scheduled</span><span>{success.toLocaleString()} successful checks</span><span>SLA target <b>99.9%</b></span></div>}
     <label>Metric <select value={metric} onChange={e=>setMetric(e.target.value as Metric)}>{(bee ? beeMetrics : netMetrics).map(k=><option key={k} value={k}>{series[k].label}</option>)}</select></label>
     {error ? <p role="status">Observation history is temporarily unavailable.</p> : !data ? <p role="status">Loading observations…</p> : points.some(p=>p.value!=null) ? <>
       <div className="history-plot"><ResponsiveContainer width="100%" height="100%"><LineChart data={points} margin={{top:8,right:14,left:0,bottom:0}}>

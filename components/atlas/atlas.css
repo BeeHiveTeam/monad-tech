@@ -46,7 +46,7 @@
   .intro h1 {
     font-size: clamp(2.4rem, 4vw, 3.8rem);
     line-height: 1.05;
-    letter-spacing: -0.067em;
+    letter-spacing: -0.025em;
     margin: 0 0 9px;
     font-weight: 600;
   }
@@ -112,8 +112,8 @@
     font-size: 0.83rem;
   }
   .metric-strip strong {
-    font: 500 clamp(1.5rem, 2.4vw, 2.1rem) / 1.2 var(--mono);
-    letter-spacing: -0.065em;
+    font: 500 clamp(1.5rem, 2.4vw, 2.1rem) / 1.2 var(--font-heading);
+    letter-spacing: -0.025em;
   }
   .metric-strip > div:nth-child(2) strong {
     color: var(--mint);
@@ -458,7 +458,7 @@
     font-size: 0.75rem;
   }
   .results {
-    max-height: 103px;
+    max-height: 320px;
     overflow: auto;
     scrollbar-color: #4c5345 transparent;
     scrollbar-width: thin;
@@ -549,8 +549,9 @@
     margin: 0 0 5px;
   }
   .concentration strong {
-    font: clamp(1.5rem, 2.4vw, 2.1rem) var(--mono);
-    letter-spacing: -0.065em;
+    font: 500 clamp(1.5rem, 2.4vw, 2.1rem) var(--font-heading);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.025em;
   }
   .concentration span {
     font-size: 0.78rem;
@@ -638,7 +639,7 @@
       padding: 10px 12px;
     }
     .results {
-      max-height: 76px;
+      max-height: 256px;
     }
     .distribution {
       margin-top: 12px;
@@ -758,4 +759,12 @@
   .atlas-shell .map-panel:not(.open) .map-tools { display:none; }
   .atlas-shell .map-panel.open .map-tools { display:flex; flex:1 0 100%; }
   .atlas-shell .map-tools select { flex:1; }
+}
+
+.atlas-shell .metric-strip strong {font-variant-numeric:tabular-nums;}
+.atlas-shell .intro p {font-size:16px;}
+.atlas-shell :is(.result-head,.snapshot,.unit,.sub,.status,#coverage-pct) {font-size:12px;}
+@media(max-width:700px) {
+  .atlas-shell .mobile-toggle,.atlas-shell .zoom button,.atlas-shell .tabs button,.atlas-shell .map-tools select {min-height:44px;}
+  .atlas-shell .zoom button {min-width:44px;}
 }

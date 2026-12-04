@@ -3,6 +3,7 @@ import "./fonts.css";
 import "./globals.css";
 import AnalyticsTracker from "@/components/AnalyticsTracker";
 import { NetworkQuerySync } from '@/lib/useNetwork';
+import TableScrollHints from '@/components/TableScrollHints';
 import Footer from "@/components/Footer";
 import { Suspense } from "react";
 
@@ -187,6 +188,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         <Suspense fallback={null}><NetworkQuerySync /><AnalyticsTracker /></Suspense>
+        <TableScrollHints />
         {children}
         <Footer />
         {/* Cloudflare Web Analytics — RUM + Core Web Vitals */}

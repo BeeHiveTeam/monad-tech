@@ -16,7 +16,7 @@
  *   info     = transient or routine (new validator joined)
  */
 
-import { fetchExecStats, fetchExecStatsFromInflux, ExecStat } from './execStats';
+import { incidentBlocks, observedWindow, type IncidentBlock, type SourceWindow } from './incidentBlocks';
 import { getMoniker } from './validator-monikers';
 import {
   getReorgState, getSetChanges,
@@ -49,14 +49,17 @@ export interface Incident {
   meta?: Record<string, unknown>;
 }
 
+type Report = (source:SourceWindow)=>void;
+
 // -- Detectors ----------------------------------------------------------------
 
-export async function collectReorgs(sinceMs: number): Promise<Incident[]> {
+export async function collectReorgs(sinceMs: number, report?:Report): Promise<Incident[]> {
   // Primary source: InfluxDB persistence (survives restarts).
   // Fallback: in-memory ring (only since last boot) if Influx query fails.
   const windowSec = Math.ceil((Date.now() - sinceMs) / 1000);
   const persisted = await fetchReorgsFromInflux(windowSec);
   const events = persisted ?? getReorgState().events.filter(e => e.ts >= sinceMs);
+  report?.(observedWindow('Reorgs',persisted ? 'InfluxDB':'Process memory',persisted ? sinceMs : Math.max(sinceMs, Date.now()-process.uptime()*1000),Date.now(),events));
   return events
     .filter(e => e.ts >= sinceMs)
     .map(e => {
@@ -91,7 +94,7 @@ export async function collectReorgs(sinceMs: number): Promise<Incident[]> {
     });
 }
 
-export async function collectValidatorSetChanges(sinceMs: number): Promise<Incident[]> {
+export async function collectValidatorSetChanges(sinceMs: number, report?:Report): Promise<Incident[]> {
   const windowSec = Math.ceil((Date.now() - sinceMs) / 1000);
   const persisted = await fetchSetChangesFromInflux(windowSec);
   const rawEvents = persisted ?? getSetChanges().events.filter(e => e.ts >= sinceMs);
@@ -100,6 +103,7 @@ export async function collectValidatorSetChanges(sinceMs: number): Promise<Incid
   // /incidents at 6h showed 152 events of which ~140 were canonical -11M MON
   // rotation artifacts (operators cycling in/out of the 200-slot active set).
   // Apply the same filter here so /incidents is signal, not noise.
+  report?.(observedWindow('Validator set changes',persisted ? 'InfluxDB':'Process memory',persisted ? sinceMs : Math.max(sinceMs, Date.now()-process.uptime()*1000),Date.now(),rawEvents));
   const events = rawEvents.filter(e => !isSnapshotRotationArtifact({
     ts: e.ts, type: e.type, address: e.address, moniker: e.moniker,
     oldStake: e.oldStake, newStake: e.newStake, delta: e.delta,
@@ -169,30 +173,12 @@ export async function collectValidatorSetChanges(sinceMs: number): Promise<Incid
     });
 }
 
-// Loki queries for __exec_block time out on ranges wider than ~15min, so for
-// longer windows we query InfluxDB where tickExecWriter has been persisting
-// per-block exec stats. Short ranges keep using Loki for freshest data (the
-// writer polls every 30s so Influx is ~30s behind).
-const LOKI_WINDOW_CAP = 900;
-
-async function getExecStats(rangeSeconds: number): Promise<ExecStat[]> {
-  if (rangeSeconds <= LOKI_WINDOW_CAP) {
-    return fetchExecStats(rangeSeconds, 5000);
-  }
-  const fromInflux = await fetchExecStatsFromInflux(rangeSeconds);
-  // Fallback: if InfluxDB has no data yet (writer just started or reset),
-  // serve whatever the last 15min of Loki has instead of an empty feed.
-  if (fromInflux.length === 0) return fetchExecStats(LOKI_WINDOW_CAP, 5000);
-  return fromInflux;
-}
-
 /**
  * Retry spike = a block with rtp >= 90% AND tx >= 5. Most blocks have some
  * retries so we filter hard to keep signal high. 5+ tx guards against tiny
  * blocks where 3/3 retry looks dramatic but is just 3 tx.
  */
-export async function detectRetrySpikes(rangeSeconds: number): Promise<Incident[]> {
-  const execs = await getExecStats(rangeSeconds);
+export function detectRetrySpikes(execs:IncidentBlock[]): Incident[] {
   return execs
     .filter(e => e.rtp >= 90 && e.tx >= 5)
     .map(e => ({
@@ -218,8 +204,7 @@ export async function detectRetrySpikes(rangeSeconds: number): Promise<Incident[
  * after PM2 restart, etc.) — that's a data-completeness bug, not a chain
  * stall. See [[exec-stall-recurring-2026-04-30]].
  */
-export async function detectBlockStalls(rangeSeconds: number): Promise<Incident[]> {
-  const execs = await getExecStats(rangeSeconds);
+export function detectBlockStalls(execs:IncidentBlock[]): Incident[] {
   const out: Incident[] = [];
   for (let i = 1; i < execs.length; i++) {
     const gapMs = execs[i].ts - execs[i - 1].ts;
@@ -248,7 +233,7 @@ export async function detectBlockStalls(rangeSeconds: number): Promise<Incident[
  */
 const LOG_SEVERE_PATTERNS = /panic|assertion|abort|fatal|oom|chunk.?exhaust|bug/i;
 
-export async function detectCriticalLogs(rangeSeconds: number): Promise<Incident[]> {
+export async function detectCriticalLogs(rangeSeconds: number, report?:Report): Promise<Incident[]> {
   const end = Date.now() * 1_000_000;
   const start = end - rangeSeconds * 1e9;
   // Query explicitly for ERROR/FATAL levels on both services. severity_text
@@ -265,12 +250,15 @@ export async function detectCriticalLogs(rangeSeconds: number): Promise<Incident
   }> } };
   try {
     const r = await fetch(url, { signal: AbortSignal.timeout(8_000), cache: 'no-store' });
-    if (!r.ok) return [];
+    if (!r.ok) throw Error();
     json = await r.json();
+    if (!Array.isArray(json.data?.result)) throw Error();
   } catch {
+    report?.(observedWindow('Critical logs','Loki',start/1e6,end/1e6,null));
     return [];
   }
-
+  const stamps=(json.data?.result ?? []).flatMap(stream=>stream.values.map(([ts])=>({ts:Number(ts)/1e6})));
+  report?.(observedWindow('Critical logs','Loki',start/1e6,end/1e6,stamps,'Latest 500 matching log lines; up to 50 distinct events.'));
   const out: Incident[] = [];
   const seen = new Set<string>();
   for (const stream of json.data?.result ?? []) {
@@ -319,9 +307,10 @@ function truncate(s: string, n: number): string {
  * back here. Types: state_root_mismatch · state_sync_active ·
  * consensus_stress · vote_delay_high · tip_lag.
  */
-export async function collectAnomalies(sinceMs: number): Promise<Incident[]> {
+export async function collectAnomalies(sinceMs: number, report?:Report): Promise<Incident[]> {
   const windowSec = Math.ceil((Date.now() - sinceMs) / 1000);
   const persisted = await fetchAnomaliesFromInflux(windowSec);
+  report?.(observedWindow('Node anomalies','InfluxDB',sinceMs,Date.now(),persisted));
   if (!persisted) return [];
   return persisted
     .filter(e => e.ts >= sinceMs)
@@ -341,6 +330,7 @@ export async function collectAnomalies(sinceMs: number): Promise<Incident[]> {
 export interface IncidentFeed {
   fetchedAt: number;
   windowSeconds: number;
+  sources:SourceWindow[];
   counts: Record<Severity, number>;
   byType: Record<IncidentType, number>;
   incidents: Incident[];
@@ -350,18 +340,17 @@ export async function buildIncidentFeed(
   rangeSeconds: number,
   severityFilter?: Severity,
 ): Promise<IncidentFeed> {
-  const sinceMs = Date.now() - rangeSeconds * 1000;
-
-  const [retries, stalls, logs, reorgs, valset, anomalies] = await Promise.all([
-    detectRetrySpikes(rangeSeconds),
-    detectBlockStalls(rangeSeconds),
-    detectCriticalLogs(rangeSeconds),
-    collectReorgs(sinceMs),
-    collectValidatorSetChanges(sinceMs),
-    collectAnomalies(sinceMs),
+  const now=Date.now();
+  const sinceMs=now-rangeSeconds*1000;
+  const sources:SourceWindow[]=[];
+  const report=(window:SourceWindow)=>{sources.push(window);};
+  const [execution, logs, reorgs, valset, anomalies] = await Promise.all([
+    incidentBlocks(sinceMs,now),detectCriticalLogs(rangeSeconds,report),collectReorgs(sinceMs,report),
+    collectValidatorSetChanges(sinceMs,report),collectAnomalies(sinceMs,report),
   ]);
-
-  let incidents = [...reorgs, ...valset, ...retries, ...stalls, ...logs, ...anomalies];
+  sources.push(execution.window);
+  sources.sort((a,b)=>a.name.localeCompare(b.name));
+  let incidents = [...reorgs,...valset,...detectRetrySpikes(execution.rows),...detectBlockStalls(execution.rows),...logs,...anomalies];
   if (severityFilter) {
     incidents = incidents.filter(i => i.severity === severityFilter);
   }
@@ -382,6 +371,7 @@ export async function buildIncidentFeed(
   return {
     fetchedAt: Date.now(),
     windowSeconds: rangeSeconds,
+    sources,
     counts,
     byType,
     incidents: incidents.slice(0, 300),

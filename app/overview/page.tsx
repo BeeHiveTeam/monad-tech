@@ -207,13 +207,13 @@ export default function Home() {
               icon={<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>}
             />
             <StatCard
-              label="Gas Price"
-              value={stats?.gasPrice != null ? `${stats.gasPrice.toFixed(2)} Gwei` : '—'}
+              label="Gas Price" unit="Gwei"
+              value={stats?.gasPrice != null ? stats.gasPrice.toFixed(2) : '—'}
               icon={<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17"/></svg>}
             />
             <StatCard
-              label="Block Time"
-              value={stats?.avgBlockTime != null ? `${stats.avgBlockTime.toFixed(3)}s` : '—'}
+              label="Block Time" unit="s"
+              value={stats?.avgBlockTime != null ? stats.avgBlockTime.toFixed(3) : '—'}
               sub={`avg last ${stats?.sampleSize ?? 10} blocks`}
               icon={<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>}
             />
@@ -223,8 +223,8 @@ export default function Home() {
               icon={<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 014-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg>}
             />
             <StatCard
-              label="Block Utilization"
-              value={stats?.avgGasUtilization != null ? `${stats.avgGasUtilization.toFixed(1)}%` : '—'}
+              label="Block Utilization" unit="%"
+              value={stats?.avgGasUtilization != null ? stats.avgGasUtilization.toFixed(1) : '—'}
               sub="avg gas used / limit"
               icon={<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>}
             />
@@ -259,7 +259,7 @@ export default function Home() {
           </div>
 
           <p className="data-context" aria-live="polite">
-            {stats ? `${stats.stale ? 'Stale snapshot' : 'Latest chain sample'} · ${net.name} · ${stats.sampleSize ?? '—'} blocks · ${stats.dataAsOf ? new Date(stats.dataAsOf).toLocaleTimeString() : 'time unavailable'}` : 'Loading chain measurements…'}
+            {stats ? `${stats.stale ? 'Stale snapshot' : 'Latest chain sample'} · ${net.name} · ${stats.sampleSize ?? '—'} blocks · ${stats.dataAsOf ? new Date(stats.dataAsOf).toISOString().slice(11,19) + ' UTC' : 'time unavailable'}` : 'Loading chain measurements…'}
           </p>
           {network === 'testnet' ? (
             <>
@@ -489,14 +489,14 @@ function ChainChart({
             <CartesianGrid strokeDasharray="3 3" stroke="rgba(201,168,76,0.07)" vertical={false} />
             <XAxis
               dataKey="time"
-              tick={{ fill: 'var(--text-muted)', fontSize: 9 }}
+              tick={{ fill: 'var(--text-muted)', fontSize: 12 }}
               tickLine={false}
               axisLine={{ stroke: 'rgba(201,168,76,0.1)' }}
               interval="preserveStartEnd"
             />
             <YAxis
               domain={[0, 'auto']}
-              tick={{ fill: 'var(--text-muted)', fontSize: 9 }}
+              tick={{ fill: 'var(--text-muted)', fontSize: 12 }}
               tickLine={false}
               axisLine={false}
               tickFormatter={v => `${v}${meta.unit}`}

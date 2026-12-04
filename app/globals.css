@@ -209,35 +209,9 @@ tr:hover td { background: rgba(201,168,76,0.03); }
     font-size: 16px !important;   /* prevents iOS zoom-on-focus */
     min-height: 40px;
   }
-  /* Horizontal scroll for tables that don't fit — keep them tabular instead
-     of collapsing into unreadable stacks. The right-side fade-mask hints
-     that more columns exist off-screen (audit C4 — without this users on
-     390px viewports didn't realise the SCORE/HEALTH/UPTIME columns were
-     scrollable, only saw ADDRESS and assumed the rest was missing). */
-  .card > div:has(> table),
-  .card > .table-scroll {
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    -webkit-mask-image: linear-gradient(to right, black 90%, transparent 100%);
-            mask-image: linear-gradient(to right, black 90%, transparent 100%);
-  }
-  /* Hint badge: a small "→" emoji floats over the right edge to make the
-     scroll affordance discoverable. Hidden when there's nothing to scroll
-     (handled inside JS would be ideal, but pure CSS sniff via scrollbar
-     pseudo doesn't work; this is good enough). */
-  .card > div:has(> table)::after,
-  .card > .table-scroll::after {
-    content: '› SCROLL ›';
-    position: sticky; right: 0; top: 0;
-    display: block;
-    width: max-content; margin-left: auto;
-    padding: 2px 6px;
-    font-size: 9px; letter-spacing: 0.08em;
-    color: var(--gold-dim);
-    background: rgba(15,15,15,0.85);
-    border-radius: 0 0 0 4px;
-    pointer-events: none;
-    opacity: 0.5;
+  .card > div:has(> table), .card > .table-scroll {
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
   }
   /* Chart heights trimmed on small screens */
   .recharts-responsive-container { max-height: 220px !important; }
@@ -320,8 +294,7 @@ img, video { max-width: 100%; height: auto; }
 
 /* Recharts polish for mobile — denser tick labels overflow at <420px */
 @media (max-width: 720px) {
-  .recharts-cartesian-axis-tick text { font-size: 9px !important; }
-  .recharts-tooltip-wrapper { font-size: 11px !important; }
+  .recharts-tooltip-wrapper { font-size: 12px !important; }
   /* Hide every-other X tick text when width is very tight */
 }
 @media (max-width: 420px) {
@@ -408,10 +381,10 @@ body { background:radial-gradient(ellipse at 6% 0%,#20231c85,transparent 38rem),
 .atlas-ambient { pointer-events:none; position:fixed; inset:0; z-index:0; background:radial-gradient(ellipse at 92% 3%,#23302144,transparent 42rem); }
 .site-main { width:100%; max-width:var(--shell-width); padding:clamp(24px,2.4vw,38px) var(--gutter); }
 .site-main :is(h1,h2,h3) { font-family:var(--font-heading); text-wrap:balance; }
-.site-main:not(.atlas-shell) h1 { font-size:clamp(1.9rem,3.8vw,3.15rem)!important; line-height:1.08; letter-spacing:-.05em!important; font-weight:600!important; }
+.site-main:not(.atlas-shell) h1 { font-size:clamp(1.9rem,3.8vw,3.15rem)!important; line-height:1.08; letter-spacing:-.025em!important; font-weight:600!important; }
 .site-main:not(.atlas-shell) :is(h2,h3) { letter-spacing:-.018em!important; }
 .card { border-radius:11px; }
-.stat-card-value { font-family:'DM Mono',monospace!important; letter-spacing:-.055em!important; }
+.stat-card-value { font-family:var(--font-heading); font-variant-numeric:tabular-nums; }
 .atlas-header { background:#121512f5; border-bottom:1px solid var(--border); position:sticky; top:0; z-index:50; backdrop-filter:blur(12px); }
 .atlas-header-inner { max-width:var(--shell-width); padding:0 var(--gutter); min-height:68px; margin:auto; display:flex; align-items:center; gap:clamp(12px,1.4vw,20px); }
 .atlas-brand { display:inline-flex; align-items:center; gap:8px; color:var(--text); white-space:nowrap; font-size:1.13rem; font-weight:700; letter-spacing:-.04em; }
@@ -481,3 +454,50 @@ body { background:radial-gradient(ellipse at 6% 0%,#20231c85,transparent 38rem),
 @media(max-width:850px) { .beehive-live-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(max-width:720px) { .validator-column-picker { display:none; } }
 @media(max-width:370px) { .stake-waterfall {padding:10px;} }
+
+/* Legible labels and native controls share the same scale on both layouts. */
+.site-main { font-size:16px; }
+.site-main :where(p) { font-size:15px; line-height:1.55; }
+.site-main table { font-size:14px; }
+.site-main table :is(th,td) { font-size:13px; }
+.site-main .recharts-cartesian-axis-tick text { font-size:12px !important; }
+.site-main :is(input:not([type=checkbox],[type=radio]),select,textarea), .section-picker select { border-color:#737d6d !important; }
+:where(a,button,input,textarea,select,summary,[tabindex]):focus-visible {
+  outline:3px solid var(--gold-light) !important; outline-offset:2px;
+}
+.table-sort { font:inherit; color:inherit; cursor:pointer; padding:4px 2px; text-align:inherit; white-space:normal; }
+.table-sort:focus-visible { outline-offset:-2px; }
+[data-scroll-right=true] { border-inline-end:2px solid var(--gold-dim); }
+.stat-unit { font:500 .62em var(--font-heading); margin-inline-start:.26em; }
+.beehive-live-grid, .wallet-balances { font-variant-numeric:tabular-nums; }
+.wallet-balances > div,.wallet-withdrawals,.wallet-empty {min-width:0;overflow-wrap:anywhere;}
+.site-main .stat-card-label,.badge-red,.badge-gold,.badge-green { font-size:12px !important; }
+@media(max-width:720px) {
+  .atlas-networks button,.section-picker select { min-height:44px; }
+  .atlas-networks button { min-width:44px; }
+  .atlas-header-inner { grid-template-columns:minmax(0,1fr) auto; }
+  .atlas-sections { grid-column:1; min-width:0; }
+  .atlas-header-inner:not(:has(.header-status)) .atlas-sections {grid-column:1/-1;}
+  .section-picker select { flex:0 1 auto; min-width:0; max-width:100%; }
+  .header-status { font-family:var(--font-heading); font-size:12px; }
+}
+@media(max-width:375px) {
+  .atlas-header-inner:has(.header-status) .section-picker { display:block; }
+  .atlas-header-inner:has(.header-status) .section-picker label {
+    position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden;
+  }
+}
+.wallet-withdrawals {margin:16px 0;padding:16px;line-height:1.55;}
+.wallet-withdrawals h2 {font-size:20px;}
+.wallet-withdrawals form {display:flex;flex-wrap:wrap;align-items:end;gap:12px;margin:12px 0;}
+.wallet-withdrawals label {display:grid;font-size:13px;}
+.wallet-withdrawals :is(input,button) {border:1px solid var(--border-hover);border-radius:5px;padding:8px;max-width:100%;}
+.wallet-withdrawals input {width:10rem;}
+.wallet-withdrawals button {color:var(--gold);cursor:pointer;}
+.wallet-withdrawals ~ p,.wallet-withdrawals p {color:var(--text-muted);}
+.card:has(+ .wallet-withdrawals) td {white-space:nowrap;padding:8px 12px;}
+.source-windows {padding:16px 0;font-size:13px;color:var(--text-muted);}
+.source-windows summary {color:var(--gold);cursor:pointer;}
+.source-windows dl {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin:12px 0;}
+.source-windows dt {color:var(--text);font-weight:600;}
+.source-windows dd {font-variant-numeric:tabular-nums;}

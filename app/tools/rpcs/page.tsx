@@ -252,7 +252,7 @@ export default function ToolsRpcsPage() {
         </div>
         {data && (
           <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 10, fontFamily: 'DM Mono, monospace' }}>
-            last scan {new Date(data.lastFullScanAt).toLocaleTimeString()} · scan #{data.scanCount}
+            last scan {new Date(data.lastFullScanAt).toISOString().slice(11,19)+' UTC'} · scan #{data.scanCount}
           </div>
         )}
       </div>

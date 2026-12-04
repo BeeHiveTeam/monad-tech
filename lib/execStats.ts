@@ -82,7 +82,7 @@ export async function fetchExecStats(
     + `&start=${Math.floor(start)}&end=${Math.floor(end)}`
     + `&limit=${limit}&direction=forward`;
 
-  const r = await fetch(url, { cache: 'no-store' });
+  const r = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(8000) });
   if (!r.ok) throw new Error(`Loki ${r.status}: ${await r.text()}`);
   const data = await r.json() as {
     data?: { result?: Array<{ values: Array<[string, string]> }> };

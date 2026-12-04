@@ -24,7 +24,7 @@ export default function SiteHeader({ network, onNetworkChange, liveState = 'live
       <TabNav />
       <NetworkSwitch current={network} onChange={onNetworkChange} />
       {showStatus && <span className="header-status" data-state={liveState}
-        title={lastUpdate ? lastUpdate.toLocaleTimeString() : statusLabels[liveState]}>
+        title={lastUpdate ? lastUpdate.toISOString().slice(11,19) + ' UTC' : statusLabels[liveState]}>
         {statusLabels[liveState]}
       </span>}
     </div>

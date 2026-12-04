@@ -1,17 +1,19 @@
 'use client';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import WalletWithdrawals, { formatMON, type WalletWithdrawalsData } from '@/components/WalletWithdrawals';
 import HexBg from '@/components/HexBg';
 import SiteHeader from '@/components/SiteHeader';
 import { useNetwork } from '@/lib/useNetwork';
 
 interface Position {
-  validatorId: number;
-  authAddress: string;
+  validatorId: number | string;
+  stakeWei: string; pendingWei: string;
+  authAddress: string | null;
   moniker: string | null;
   stakeMon: number;
   commissionPct: number | null;
-  isActiveSet: boolean;
+  isActiveSet: boolean | null;
 }
 
 interface Resp {
@@ -19,6 +21,8 @@ interface Resp {
   address: string;
   positionCount: number;
   totalStakeMon: number;
+  withdrawals: WalletWithdrawalsData;
+  discoveryComplete: boolean; blockNumber: string; totalStakeWei: string; totalPendingWei: string;
   validatorsScanned: number;
   validatorsTotal: number;
   validatorsFailed: number;
@@ -33,12 +37,6 @@ interface Resp {
 }
 
 const ADDR_RE = /^0x[a-fA-F0-9]{40}$/;
-
-function fmt(n: number) {
-  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(2)}M`;
-  if (n >= 1_000) return `${(n / 1_000).toFixed(2)}K`;
-  return n.toFixed(4);
-}
 
 export default function MyDelegationsPage() {
   const [network, setNetwork] = useNetwork();
@@ -146,10 +144,9 @@ export default function MyDelegationsPage() {
             <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: 22, color: 'var(--gold)', letterSpacing: '0.06em', margin: 0, fontWeight: 400 }}>
               My delegations
             </h1>
-            <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 6, maxWidth: 760, lineHeight: 1.5 }}>
-              Paste your wallet address — we&apos;ll scan every Monad validator in the registry and
-              return every position you have. Live read from the staking precompile,
-              no third-party indexer. 60-second cache per address.
+            <div style={{ fontSize: 15, color: 'var(--text-muted)', marginTop: 6, maxWidth: 760, lineHeight: 1.5 }}>
+              Enter a wallet address to read its delegated validator IDs directly from the staking contract.
+              Balances on every page refer to the same block. Results are cached for up to 60 seconds.
             </div>
           </div>
 
@@ -161,7 +158,7 @@ export default function MyDelegationsPage() {
               placeholder="0xYourDelegatorAddress..."
               aria-label="Delegator wallet address"
               style={{
-                flex: 1, minWidth: 280,
+                flex: 1, minWidth: 'min(240px, 100%)',
                 padding: '8px 12px',
                 background: 'rgba(255,255,255,0.02)',
                 border: '1px solid var(--gold-dim)',
@@ -188,7 +185,7 @@ export default function MyDelegationsPage() {
               visitors to try the feature without remembering a 0x address.
               Pre-fills the Foundation delegator (~266 positions, fast demo). */}
           {!submitted && !err && (
-            <div className="card" style={{ padding: '12px 16px', marginBottom: 16, fontSize: 11, color: 'var(--text-muted)', lineHeight: 1.6 }}>
+            <div className="card" style={{ padding: '12px 16px', marginBottom: 16, fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.6 }}>
               <strong style={{ color: 'var(--text)' }}>Don&apos;t have an address handy?</strong>{' '}
               Try the Monad Foundation delegator{' '}
               <button
@@ -197,13 +194,13 @@ export default function MyDelegationsPage() {
                 style={{
                   background: 'transparent', border: 'none', padding: 0,
                   color: 'var(--gold-dim)', cursor: 'pointer', textDecoration: 'underline',
-                  fontFamily: 'DM Mono, monospace', fontSize: 11,
+                  fontFamily: 'DM Mono, monospace', fontSize: 12,
                 }}
-                title="Pre-fill with Foundation delegator address (~266 positions / 2.79B MON)"
+                title="Pre-fill with Foundation delegator address "
               >
                 0xf235ab9b…dd61e
               </button>
-              {' '}— it has hundreds of positions across the active set, gives you a feel for the scan output in ~1.5s.
+              {' '}— example wallet with delegations.
             </div>
           )}
 
@@ -214,8 +211,8 @@ export default function MyDelegationsPage() {
           )}
 
           {loading && (
-            <div className="card" style={{ padding: 40, textAlign: 'center', color: 'var(--text-muted)', fontSize: 12 }}>
-              {building ? 'Validator registry is loading. Retrying automatically…' : 'Verifying balances across the validator registry…'}
+            <div className="card wallet-empty" style={{ padding: 40, textAlign: 'center', color: 'var(--text-muted)', fontSize: 12 }}>
+              {building ? 'Validator registry is loading. Retrying automatically…' : 'Reading wallet positions from the staking contract…'}
             </div>
           )}
 
@@ -225,7 +222,7 @@ export default function MyDelegationsPage() {
                 <div className="card" role="status" style={{ padding: '12px 16px', marginBottom: 16, color: '#E8A020', fontSize: 12 }}>
                   Partial scan: verified {visibleData.validatorsScanned} of {visibleData.validatorsTotal} known validator IDs.
                   {' '}{visibleData.validatorsFailed} balance reads failed or were not completed.
-                  {visibleData.registryStale && ' Validator registry data is stale.'}
+                  {!visibleData.discoveryComplete && ' Wallet pagination was incomplete. Additional positions may exist.'}
                   {' '}Balances below are confirmed observations, not your complete portfolio. Retry the scan.
                 </div>
               )}
@@ -234,36 +231,37 @@ export default function MyDelegationsPage() {
                   This scan is over a minute old. Scan again to refresh balances.
                 </div>
               )}
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12, marginBottom: 16 }}>
+              <div className="wallet-balances" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12, marginBottom: 16 }}>
                 <div className="card" style={{ padding: 16 }}>
-                  <div style={{ fontSize: 10, color: 'var(--text-muted)', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 6 }}>Positions</div>
+                  <div style={{ fontSize: 12, color: 'var(--text-muted)', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 6 }}>Positions</div>
                   <div style={{ fontFamily: 'var(--font-heading)', fontSize: 26, color: 'var(--gold)' }}>{visibleData.positionCount}</div>
                 </div>
                 <div className="card" style={{ padding: 16 }}>
-                  <div style={{ fontSize: 10, color: 'var(--text-muted)', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 6 }}>{visibleData.complete ? 'Total Delegated' : 'Verified Delegated (partial)'}</div>
-                  <div style={{ fontFamily: 'var(--font-heading)', fontSize: 26, color: 'var(--gold)' }}>{fmt(visibleData.totalStakeMon)} MON</div>
+                  <div style={{ fontSize: 12, color: 'var(--text-muted)', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 6 }}>{visibleData.complete ? 'Active stake' : 'Verified active stake'}</div>
+                  <div style={{ fontFamily: 'var(--font-heading)', fontSize: 26, color: 'var(--gold)' }}>{formatMON(visibleData.totalStakeWei)}<small className="stat-unit"> MON</small></div>
                 </div>
                 <div className="card" style={{ padding: 16 }}>
-                  <div style={{ fontSize: 10, color: 'var(--text-muted)', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 6 }}>Validators scanned</div>
-                  <div style={{ fontFamily: 'var(--font-heading)', fontSize: 26, color: 'var(--text)' }}>{visibleData.validatorsScanned} / {visibleData.validatorsTotal}</div>
+                  <div style={{ fontSize: 12, color: 'var(--text-muted)', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 6 }}>Pending activation</div>
+                  <div style={{ fontFamily: 'var(--font-heading)', fontSize: 26, color: 'var(--text)' }}>{formatMON(visibleData.totalPendingWei)}<small className="stat-unit"> MON</small></div>
                 </div>
               </div>
 
               {visibleData.positions.length === 0 ? (
-                <div className="card" style={{ padding: 40, textAlign: 'center', color: 'var(--text-muted)' }}>
-                  {visibleData.complete ? 'No delegations found for ' : 'No non-zero delegations verified for '}<span style={{ fontFamily: 'DM Mono, monospace', color: 'var(--text)' }}>{visibleData.address}</span> across {visibleData.validatorsScanned} successfully checked validator IDs{visibleData.complete ? ' in the registry.' : '. The scan is incomplete; other positions may exist.'}
+                <div className="card wallet-empty" style={{ padding: 40, textAlign: 'center', color: 'var(--text-muted)' }}>
+                  {visibleData.complete ? 'No delegations found for ' : 'No non-zero delegations verified for '}<span style={{ fontFamily: 'DM Mono, monospace', color: 'var(--text)' }}>{visibleData.address}</span> across {visibleData.validatorsScanned} successfully checked validator IDs{visibleData.complete ? ' in the wallet’s contract list.' : '. The scan is incomplete; other positions may exist.'}
                 </div>
               ) : (
-                <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
+                <div className="card table-scroll" style={{ padding: 0, overflowX: 'auto' }}>
                   <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
                     <thead>
                       <tr style={{ background: 'rgba(201,168,76,0.06)' }}>
-                        <th style={{ padding: '10px 12px', textAlign: 'left', color: 'var(--text-muted)', fontSize: 10, letterSpacing: '0.06em', textTransform: 'uppercase' }}>Validator</th>
-                        <th style={{ padding: '10px 12px', textAlign: 'left', color: 'var(--text-muted)', fontSize: 10, letterSpacing: '0.06em', textTransform: 'uppercase' }}>VID</th>
-                        <th style={{ padding: '10px 12px', textAlign: 'right', color: 'var(--text-muted)', fontSize: 10, letterSpacing: '0.06em', textTransform: 'uppercase' }}>Your Stake</th>
-                        <th style={{ padding: '10px 12px', textAlign: 'right', color: 'var(--text-muted)', fontSize: 10, letterSpacing: '0.06em', textTransform: 'uppercase' }}>{visibleData.complete ? '% of Total' : '% of Verified'}</th>
-                        <th style={{ padding: '10px 12px', textAlign: 'right', color: 'var(--text-muted)', fontSize: 10, letterSpacing: '0.06em', textTransform: 'uppercase' }}>Commission</th>
-                        <th style={{ padding: '10px 12px', textAlign: 'right', color: 'var(--text-muted)', fontSize: 10, letterSpacing: '0.06em', textTransform: 'uppercase' }}>Status</th>
+                        <th style={{ padding: '10px 12px', textAlign: 'left', color: 'var(--text-muted)', fontSize: 12, letterSpacing: '0.06em', textTransform: 'uppercase' }}>Validator</th>
+                        <th style={{ padding: '10px 12px', textAlign: 'left', color: 'var(--text-muted)', fontSize: 12, letterSpacing: '0.06em', textTransform: 'uppercase' }}>VID</th>
+                        <th style={{ padding: '10px 12px', textAlign: 'right', color: 'var(--text-muted)', fontSize: 12, letterSpacing: '0.06em', textTransform: 'uppercase' }}>Active MON</th>
+                        <th>Pending MON</th>
+                        <th style={{ padding: '10px 12px', textAlign: 'right', color: 'var(--text-muted)', fontSize: 12, letterSpacing: '0.06em', textTransform: 'uppercase' }}>{visibleData.complete ? '% of Total' : '% of Verified'}</th>
+                        <th style={{ padding: '10px 12px', textAlign: 'right', color: 'var(--text-muted)', fontSize: 12, letterSpacing: '0.06em', textTransform: 'uppercase' }}>Commission</th>
+                        <th style={{ padding: '10px 12px', textAlign: 'right', color: 'var(--text-muted)', fontSize: 12, letterSpacing: '0.06em', textTransform: 'uppercase' }}>Status</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -272,22 +270,25 @@ export default function MyDelegationsPage() {
                         return (
                           <tr key={p.validatorId} style={{ borderTop: '1px solid var(--border)' }}>
                             <td style={{ padding: '8px 12px' }}>
-                              <Link href={`/validators/${p.authAddress}?network=${network}`} style={{ color: 'var(--gold)', textDecoration: 'none' }}>
-                                {p.moniker || `${p.authAddress.slice(0, 8)}…${p.authAddress.slice(-4)}`}
-                              </Link>
+                              {p.authAddress ? <Link href={`/validators/${p.authAddress}?network=${network}`} style={{color:'var(--gold)'}}>
+                                {p.moniker || `Validator #${p.validatorId}`}
+                              </Link> : `Validator #${p.validatorId}`}
                             </td>
                             <td style={{ padding: '8px 12px', fontFamily: 'DM Mono, monospace', color: 'var(--text-muted)' }}>#{p.validatorId}</td>
                             <td style={{ padding: '8px 12px', textAlign: 'right', fontFamily: 'DM Mono, monospace', color: 'var(--gold)' }}>
-                              {fmt(p.stakeMon)} MON
+                              {formatMON(p.stakeWei)}
                             </td>
                             <td style={{ padding: '8px 12px', textAlign: 'right', fontFamily: 'DM Mono, monospace', color: 'var(--text-muted)' }}>
+                              {formatMON(p.pendingWei)}
+                            </td>
+                            <td style={{textAlign:'right'}}>
                               {pct.toFixed(1)}%
                             </td>
                             <td style={{ padding: '8px 12px', textAlign: 'right', fontFamily: 'DM Mono, monospace', color: (p.commissionPct ?? 0) > 10 ? '#E8A020' : 'var(--text)' }}>
                               {p.commissionPct != null ? `${p.commissionPct}%` : '—'}
                             </td>
-                            <td style={{ padding: '8px 12px', textAlign: 'right', fontSize: 11, color: p.isActiveSet ? '#4CAF6E' : '#8A8870' }}>
-                              {p.isActiveSet ? 'active' : 'inactive'}
+                            <td style={{ padding: '8px 12px', textAlign: 'right', fontSize: 12, color: p.isActiveSet ? '#4CAF6E' : '#8A8870' }}>
+                              {p.isActiveSet == null ? 'unknown' : p.isActiveSet ? 'active' : 'inactive'}
                             </td>
                           </tr>
                         );
@@ -297,11 +298,8 @@ export default function MyDelegationsPage() {
                 </div>
               )}
 
-              <div className="card" style={{ padding: '14px 18px', marginTop: 16, fontSize: 11, color: 'var(--text-muted)', lineHeight: 1.6 }}>
-                Stake values are read live from the Monad staking precompile (`getDelegator(validatorId, address)`). No reward-claim history here yet — coming in a later release.
-                See <Link href={`/validators?view=delegator&network=${network}`} style={{ color: 'var(--gold-dim)' }}>Delegate</Link> for picking a new validator,
-                or <Link href={`/validators/${visibleData.address}?network=${network}`} style={{ color: 'var(--gold-dim)' }}>your wallet&apos;s validator page</Link> if this address is also an operator auth.
-              </div>
+              <WalletWithdrawals key={network+visibleData.address} data={visibleData.withdrawals} network={network} address={visibleData.address} />
+              <p className="data-context">Balances as of block {visibleData.blockNumber}. Pending activation combines both scheduled stake amounts. Commission and consensus status use the latest available registry metadata.</p>
             </>
           )}
         </main>

@@ -3,20 +3,34 @@ const assert = require('node:assert/strict');
 const { loadTS } = require('./helpers/load-ts.cjs');
 
 const address = '0x' + '1'.repeat(40);
-const encoded = value => '0x' + BigInt(value).toString(16).padStart(64, '0');
+const tuple = (...values) => '0x'+values.map(v=>BigInt(v).toString(16).padStart(64,'0')).join('');
+const encoded = value => tuple(value,0,0,0,0,0,0);
+const page = (done,cursor,ids) => tuple(done,cursor,96,ids.length,...ids);
 const request = (wallet = address, network = 'testnet') => ({ nextUrl: new URL(`http://localhost/api/my-delegations?address=${wallet}&network=${network}`) });
-function setup({ count = 3, batch, registry, clock } = {}) {
+function setup({ count = 3, batch, registry, clock, list, logs, withdraw } = {}) {
   const data = new Map(Array.from({ length: count }, (_, index) => [index + 1, {
     authAddress: '0x' + (index + 2).toString(16).padStart(40, '0'), stakeMon: 11_000_000, commissionPct: 5,
   }]));
   let calls = 0;
   const state = registry || { complete: true, stale: false, fetchedAt: Date.now(), error: null };
   class Clock extends Date { static now() { return clock.value; } }
+  const rpc = {
+    getBlockNumber: async () => 8765n,
+    rpcBatch: async (network,requests) => {
+      if(requests[0].method === 'eth_getLogs') return requests.map((_,i)=>i===0 ? logs??[] : []);
+      assert.ok(requests.every(r=>r.params[1]==='0x223d'),'All contract reads must be pinned');
+      const arg=requests[0].params[0].data;
+      if(arg.startsWith('0x4fd66050')) return [list ? list(BigInt('0x'+arg.slice(-64))) : page(1,0,[...data.keys()])];
+      if(arg.startsWith('0x56fa2045')) return requests.map(()=>withdraw ?? tuple(0,0,0));
+      calls++;
+      return batch ? batch(network, requests, calls) : requests.map(() => encoded(0));
+    }
+  };
   const endpoint = loadTS('app/api/my-delegations/route.ts', {
     globals: clock ? { Date: Clock } : {},
     mocks: {
       'next/server': { NextResponse: { json: (body, options) => Response.json(body, options) } },
-      '@/lib/rpc': { rpcBatch: async (network, requests) => { calls++; return batch ? batch(network, requests, calls) : requests.map(() => encoded(0)); } },
+      '@/lib/rpc': rpc, './rpc':rpc,
       '@/lib/validator-registry': {
         ensureRegistryLoaded: async () => {}, getChainDataById: () => data,
         getConsensusIds: () => new Set([1]), getRegistryStatus: () => ({ ...state }),
@@ -69,29 +83,31 @@ test('all failed reads return unavailable and are retried rather than cached as 
   assert.equal(scan.calls(), 2);
 });
 
-test('stale registry prevents full-portfolio claims and bypasses an earlier complete cache', async () => {
-  const scan = setup();
-  assert.equal((await (await scan.GET(request())).json()).complete, true);
-  scan.state.stale = true;
-  const response = await scan.GET(request());
-  const body = await response.json();
-  assert.equal(body.complete, false);
-  assert.equal(body.partial, true);
-  assert.equal(body.registryStale, true);
-  assert.equal(scan.calls(), 2);
+test('wallet pagination and pending deposits do not depend on registry metadata', async () => {
+  const scan=setup({count:0,registry:{complete:false,stale:true},
+    list:cursor=>cursor===0n ? page(0,2,[279]) : page(1,0,[2]),
+    batch:()=>[tuple(0,0,0,3,7,10,11),encoded(1)]});
+  const body=await (await scan.GET(request())).json();
+  assert.equal(body.complete,true);assert.equal(body.validatorsScanned,2);
+  assert.equal(body.positions.find(p=>p.validatorId===279).authAddress,null);
+  assert.equal(body.totalPendingWei,'10');assert.equal(body.totalStakeWei,'1');
 });
-
-test('cold registry is a building response, distinct from a complete registry with zero IDs', async () => {
-  const scan = setup({ count: 0, registry: { complete: false, stale: true, fetchedAt: null, error: null } });
-  const response = await scan.GET(request());
-  const body = await response.json();
-  assert.equal(response.status, 202);
-  assert.equal(body.building, true);
-  assert.equal(body.complete, false);
-  assert.equal(body.positionCount, 0);
-  assert.equal(scan.calls(), 0);
-  const empty = setup({ count: 0 });
-  assert.equal((await (await empty.GET(request())).json()).complete, true);
+test('failed or cyclic pagination cannot claim completeness and a genuinely empty wallet can',async()=>{
+  for(const list of [()=> '0x',()=>page(0,2,[1]),()=>tuple(1,0,96,2,1)]) {
+    const scan=setup({list});
+    assert.equal((await (await scan.GET(request())).json()).complete,false);
+  }
+  assert.equal((await (await setup({count:0}).GET(request())).json()).complete,true);
+});
+test('withdrawal-only validator is discoverable via indexed events and confirmed by live request',async()=>{
+  const logs=[{address:'0x0000000000000000000000000000000000001000',
+    topics:['0x3e53c8b91747e1b72a44894db10f2a45fa632b161fdcdd3a17bd6be5482bac62',tuple(345),tuple(BigInt(address))],data:tuple(255,12345,100)}];
+  const scan=setup({count:0,logs,withdraw:tuple(12345,1,100)});
+  const body=await (await scan.GET(request())).json();
+  assert.equal(body.totalStakeWei,'0');assert.equal(body.withdrawals.positions[0].amountWei,'12345');
+  assert.equal(body.withdrawals.positions[0].validatorId,'345');assert.equal(body.withdrawals.positions[0].requestId,255);
+  const closed=await (await setup({count:0,logs}).GET(request())).json();
+  assert.equal(closed.withdrawals.positions.length,0);
 });
 
 test('non-zero balances below the previous 0.001 MON threshold are retained', async () => {
