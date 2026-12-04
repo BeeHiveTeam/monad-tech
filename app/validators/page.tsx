@@ -31,6 +31,7 @@ interface Validator {
   stakeMon?: number;
   consensusStakeMon?: number | null;
   commissionPct?: number;
+  consensusCommissionPct?: number | null;
   registered?: boolean;
   aprDelegator?: number | null;
   aprGross?: number | null;
@@ -40,11 +41,14 @@ interface Validator {
 
 interface ValidatorsData {
   source?: 'registry-only' | 'ws-ring' | 'rpc-sample';
+  registryObservedAt?: number | null;
+  activeOperators?: number; consensusSetSize?: number;
+  sampleStart?: number | null; sampleEnd?: number | null;
   sampleSize: number;
   totalValidators: number;
   activeValidators?: number;
   producersInWindow?: number;
-  registeredCount?: number;
+  registeredCount?: number; registeredIds?: number;
   totalActiveStakeMon?: number | null;
   windowSeconds: number;
   expectedGapSeconds: number;
@@ -73,6 +77,12 @@ const COL_KEYS = [
 ] as const;
 type ColKey = typeof COL_KEYS[number];
 
+const COLUMN_LABELS: Record<ColKey, string> = {
+  select: 'Compare', num: 'Rank', moniker: 'Name', address: 'Address', stake: 'Current stake',
+  commission: 'Commission', apr: 'Net APR', pick: 'Pick', score: 'Health score', health: 'Status',
+  uptime: 'Observed participation', blocks: 'Leader blocks', share: 'Block share', txs: 'Transactions', lastBlock: 'Last block',
+};
+
 // Operator-only columns hidden in delegator view (R-merge audit 2026-05-21).
 // pick is the inverse — only shown in delegator view.
 const OPERATOR_ONLY_COLS: ReadonlySet<ColKey> = new Set<ColKey>(['score', 'health', 'blocks', 'txs', 'lastBlock']);
@@ -83,11 +93,11 @@ const DELEGATOR_ONLY_COLS: ReadonlySet<ColKey> = new Set<ColKey>(['pick']);
 //   pick — "84.4"  delegator-composite — small
 const DEFAULT_WIDTHS: Record<ColKey, number> = {
   select: 36,
-  num: 48, moniker: 200, address: 150, stake: 100, commission: 90, apr: 80, pick: 80,
-  score: 80, health: 110, uptime: 90, blocks: 90, share: 80, txs: 100, lastBlock: 96,
+  num: 48, moniker: 200, address: 150, stake: 155, commission: 105, apr: 135, pick: 80,
+  score: 110, health: 110, uptime: 155, blocks: 90, share: 80, txs: 100, lastBlock: 96,
 };
 // Bumped v1 → v2: widths changed; drop any stored v1 values.
-const WIDTHS_STORAGE_KEY = 'monad-stats:validator-col-widths:v2';
+const WIDTHS_STORAGE_KEY = 'monad-stats:validator-col-widths:v3';
 const MIN_COL_WIDTH = 40;
 
 function subscribeSearch(update: () => void) {
@@ -171,6 +181,10 @@ function scoreColor(score: number): string {
   return '#E05252';
 }
 
+function utc(time?: number | null) {
+  return time ? new Date(time).toISOString().slice(0,19).replace('T',' ') + ' UTC' : 'unavailable';
+}
+
 function SortIcon({ active, dir }: { active: boolean; dir: 'asc' | 'desc' }) {
   return (
     <span style={{ marginLeft: 4, opacity: active ? 1 : 0.3, fontSize: 10 }}>
@@ -238,10 +252,13 @@ function ValidatorsPageInner() {
   const [selectedForCompare, setSelectedForCompare] = useState<string[]>([]);
   // Delegator-view filters (used only when view === 'delegator')
   const [maxCommission, setMaxCommission] = useState(15);
+  const [operatorCommission, setOperatorCommission] = useState(100);
+  const commissionLimit = view === 'delegator' ? maxCommission : operatorCommission;
+  const [hiddenCols, setHiddenCols] = useState<ColKey[]>([]);
   const [minStake, setMinStake] = useState(0);
   const [hideWhales, setHideWhales] = useState(true);
 
-  const filters = JSON.stringify([search, view, hideUnregistered, maxCommission, minStake, hideWhales, network]);
+  const filters = JSON.stringify([search, view, hideUnregistered, commissionLimit, minStake, hideWhales, network]);
   const [pagination, setPagination] = useState({ filters, page: 1 });
   if (pagination.filters !== filters) setPagination({ filters, page: 1 });
   const page = pagination.page;
@@ -333,10 +350,10 @@ function ValidatorsPageInner() {
 
     // Delegator-view filters — active set only, commission cap, min stake,
     // optional whale exclusion. These are no-ops in operator view.
+    if (commissionLimit < 100) filtered = filtered.filter(v => v.commissionPct != null && v.commissionPct <= commissionLimit);
+    if (minStake > 0) filtered = filtered.filter(v => (v.currentStakeMon ?? 0) >= minStake);
     if (view === 'delegator') {
       filtered = filtered.filter(v => v.isActiveSet);
-      if (maxCommission < 100) filtered = filtered.filter(v => (v.commissionPct ?? 100) <= maxCommission);
-      if (minStake > 0)        filtered = filtered.filter(v => (v.currentStakeMon ?? 0) >= minStake);
       if (hideWhales)          filtered = filtered.filter(v => {
         if (v.consensusStakeMon == null || totalActiveStake <= 0) return false;
         const share = v.consensusStakeMon / totalActiveStake * 100;
@@ -369,7 +386,7 @@ function ValidatorsPageInner() {
       }
       return sortDir === 'desc' ? -diff : diff;
     });
-  }, [data, search, sortKey, sortDir, hideUnregistered, view, maxCommission, minStake, hideWhales]);
+  }, [data, search, sortKey, sortDir, hideUnregistered, view, commissionLimit, minStake, hideWhales]);
 
   // Tolerant of single transient failures — same pattern as home page.
   const liveState = validatorLiveState(data, loading, failCount);
@@ -403,7 +420,8 @@ function ValidatorsPageInner() {
             <Link href={`/validators/registry?network=${network}`} style={{ color: 'var(--gold)', fontSize: 13 }}>MonadInfra registry →</Link>
             {data && !data.building && (
               <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>
-                {data.source === 'registry-only' ? 'On-chain registry' : `Sampled last ${data.sampleSize.toLocaleString('en-US')} blocks`} · {data.totalValidators} validators
+                Staking precompile · registry read {utc(data.registryObservedAt)} · {data.totalValidators} operator rows (grouped by authorization address).
+                {data.sampleSize > 0 && <> Leader sample: {data.sampleSize} blocks, {utc(data.sampleStart)} to {utc(data.sampleEnd)}.</>}
               </span>
             )}
             {data?.stale && data.ageSeconds !== undefined && (
@@ -418,6 +436,10 @@ function ValidatorsPageInner() {
             {error && <span className="badge-red">Error — {error.slice(0, 60)}</span>}
           </div>
 
+          <details className="method-note" open><summary>Sources and APR methodology</summary>
+            <p>Atlas counts validator IDs in the dated MonadInfra publication. Here the staking contract supplies registered IDs and consensus membership; one operator address can own several IDs. The block sample has its own observation time.</p>
+            <p>APR annualizes observed leader participation over {data?.sampleSize ?? '—'} blocks ({data?.sampleSize ? data.windowSeconds + ' s' : 'window unavailable'}). Gross uses 18 MON per block, a 0.3 s block interval and a participation multiplier capped at 2×. Net applies the consensus commission once. {network === 'testnet' && <strong>Testnet projection only. Mainnet returns cannot be inferred from these values.</strong>}</p>
+          </details>
           <div className="card validator-panel" style={{ padding: '24px' }}>
             {/* Header — title row + controls row. Kept as two visual tiers so the
                 big Bebas Neue count doesn't share baseline with tiny mono chips. */}
@@ -438,9 +460,9 @@ function ValidatorsPageInner() {
                 }}>
                   Validators
                 </h1>
-                <span title="Validators currently in the consensus active set (snapshotStake ≥ threshold)"
+                <span title="Consensus validator IDs with readable chain data; multiple IDs may share one operator."
                   style={{ fontFamily: 'DM Mono, monospace', fontSize: 12, color: 'var(--text)' }}>
-                  active <span style={{ color: 'var(--gold)' }}>{data?.activeValidators ?? '—'}</span>
+                  consensus IDs <span style={{ color: 'var(--gold)' }}>{(data?.consensusSetSize || null) ?? '—'}</span>
                 </span>
                 <span title="Producers seen in the current sample window (may include cross-epoch validators)"
                   style={{ fontFamily: 'DM Mono, monospace', fontSize: 12, color: 'var(--text)' }}>
@@ -448,11 +470,11 @@ function ValidatorsPageInner() {
                 </span>
                 <span title="Validators with on-chain registry metadata (moniker, website, etc.)"
                   style={{ fontFamily: 'DM Mono, monospace', fontSize: 12, color: 'var(--text)' }}>
-                  registered <span style={{ color: 'var(--gold)' }}>{data?.registeredCount ?? '—'}</span>
+                  registered IDs <span style={{ color: 'var(--gold)' }}>{data?.registeredIds ?? '—'}</span> · registered operators {data?.registeredCount ?? '—'}
                 </span>
                 <span title="All rows shown in the table (active + registered + cross-epoch producers)"
                   style={{ fontFamily: 'DM Mono, monospace', fontSize: 12, color: 'var(--text-muted)' }}>
-                  total <span style={{ color: 'var(--text)' }}>{processed.length}{search ? ` / ${data?.validators.length ?? 0}` : ''}</span>
+                  filtered rows <span style={{ color: 'var(--text)' }}>{processed.length}{search ? ` / ${data?.validators.length ?? 0}` : ''}</span>
                 </span>
                 <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>
                   · updates every {POLL_INTERVAL / 1000}s
@@ -610,21 +632,17 @@ function ValidatorsPageInner() {
                 />
               </div>
 
-              {/* Tier 3: delegator-only filters. Hidden in operator view to keep
-                  the operator UI uncluttered. Used to be /delegate page filters;
-                  merged here via the view toggle (audit 2026-05-21). */}
-              {view === 'delegator' && (
                 <div style={{
                   display: 'flex', gap: 18, alignItems: 'center', flexWrap: 'wrap',
                   paddingTop: 12, borderTop: '1px solid var(--border)',
                   fontSize: 12,
                 }}>
                   <span style={{ color: 'var(--gold)', letterSpacing: '0.06em', fontSize: 11 }}>
-                    DELEGATOR PICKER:
+                    {view === 'delegator' ? 'Delegator filters' : 'Operator filters'}
                   </span>
                   <label style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                     <span style={{ color: 'var(--text-muted)' }}>Max commission</span>
-                    <select value={maxCommission} onChange={e => setMaxCommission(Number(e.target.value))}
+                    <select value={commissionLimit} onChange={e => (view === 'delegator' ? setMaxCommission : setOperatorCommission)(Number(e.target.value))}
                       style={{ background: 'transparent', color: 'var(--gold)', border: '1px solid var(--gold-dim)', padding: '3px 8px', borderRadius: 3, fontSize: 12 }}>
                       <option value={5}>5%</option>
                       <option value={10}>10%</option>
@@ -642,15 +660,14 @@ function ValidatorsPageInner() {
                       <option value={25_000_000}>25M MON</option>
                     </select>
                   </label>
-                  <label style={{ display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer' }}>
+                  {view === 'delegator' && <><label style={{ display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer' }}>
                     <input type="checkbox" checked={hideWhales} onChange={e => setHideWhales(e.target.checked)} />
                     <span style={{ color: 'var(--text-muted)' }}>Hide whales (≥5% stake)</span>
                   </label>
                   <span style={{ marginLeft: 'auto', color: 'var(--text-muted)', fontSize: 11 }}>
                     Ranked by <strong style={{ color: 'var(--gold)' }}>PICK</strong> = net APR × health × decentralization-bonus
-                  </span>
+                  </span></>}
                 </div>
-              )}
             </div>
 
             {(loading && !data) || data?.building ? (
@@ -665,11 +682,12 @@ function ValidatorsPageInner() {
                 {search ? `No validators match "${search}"` : 'No validator data available'}
               </div>
             ) : (() => {
-              const visibleCols: readonly ColKey[] = COL_KEYS.filter(k => {
+              const availableCols: readonly ColKey[] = COL_KEYS.filter(k => {
                 if (view === 'delegator' && OPERATOR_ONLY_COLS.has(k)) return false;
                 if (view === 'operator'  && DELEGATOR_ONLY_COLS.has(k)) return false;
                 return true;
               });
+              const visibleCols = availableCols.filter(k => !hiddenCols.includes(k));
               const tableWidth = visibleCols.reduce((a, k) => a + widths[k], 0);
               return (
               <div className="validator-results">
@@ -686,7 +704,7 @@ function ValidatorsPageInner() {
                         <option value="stake">Current stake</option>
                         <option value="commission">Commission</option>
                         <option value="apr">Projected APR</option>
-                        <option value="uptime">Participation</option>
+                        <option value="uptime">Observed participation</option>
                         <option value="share">Block share</option>
                         {view === 'operator' ? <>
                           <option value="score">Health score</option>
@@ -734,9 +752,9 @@ function ValidatorsPageInner() {
                         </div>
                         <dl style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '14px 12px', margin: '16px 0 12px' }}>
                           <MobileValidatorMetric label="Current stake · MON" value={v.currentStakeMon != null ? v.currentStakeMon.toLocaleString('en-US', { maximumFractionDigits: 2 }) : '—'} />
-                          <MobileValidatorMetric label="Participation" value={v.participationPct == null ? '—' : `${Math.min(v.participationPct, 100).toFixed(0)}%`} />
-                          <MobileValidatorMetric label="Projected APR" value={v.aprDelegator == null ? '—' : `${v.aprDelegator.toFixed(1)}%`} />
-                          <MobileValidatorMetric label="Commission" value={v.commissionPct == null ? '—' : `${v.commissionPct.toFixed(0)}%`} />
+                          <MobileValidatorMetric label="Observed participation" value={v.participationPct == null ? '—' : `${v.participationPct.toFixed(1)}%`} />
+                          <MobileValidatorMetric label="Projected net APR" value={v.aprDelegator == null ? '—' : `${v.aprDelegator.toFixed(1)}%`} />
+                          <MobileValidatorMetric label="Commission" value={v.commissionPct == null ? '—' : `${v.commissionPct.toLocaleString('en-US', {maximumFractionDigits: 2})}%`} />
                         </dl>
                         <details style={{ borderTop: '1px solid var(--border)', paddingTop: 4 }}>
                           <summary style={{ minHeight: 40, display: 'list-item', padding: '10px 0', fontSize: 12, color: 'var(--text-muted)', cursor: 'pointer' }}>More metrics</summary>
@@ -755,6 +773,9 @@ function ValidatorsPageInner() {
                     );
                   })}
                 </div>
+                <details className="validator-column-picker method-note"><summary>Table columns</summary><div>
+                  {availableCols.filter(k => k !== 'moniker').map(k => <label key={k}><input type="checkbox" checked={!hiddenCols.includes(k)} onChange={() => setHiddenCols(prev => prev.includes(k) ? prev.filter(v => v !== k) : [...prev, k])} /> {COLUMN_LABELS[k]}</label>)}
+                </div></details>
                 <div className="validator-desktop-table" style={{ overflowX: 'auto' }}>
                 <table
                   className="resizable-table"
@@ -765,80 +786,80 @@ function ValidatorsPageInner() {
                   </colgroup>
                   <thead>
                     <tr>
-                      <th
+                      <th data-column="select" hidden={hiddenCols.includes('select')}
                         title="Tick rows to compare side-by-side (max 5)"
                         style={{ textAlign: 'center', color: 'var(--text-muted)', fontSize: 10 }}
                       >
                         ⇄
                       </th>
-                      <th style={{ textAlign: 'left', color: 'var(--text-muted)' }}>
+                      <th data-column="num" hidden={hiddenCols.includes('num')} style={{ textAlign: 'left', color: 'var(--text-muted)' }}>
                         #
                         <ResizeHandle colKey="num" onMouseDown={startResize('num')} active={resizing === 'num'} />
                       </th>
-                      <th style={{ textAlign: 'left', color: 'var(--text-muted)' }}>
+                      <th data-column="moniker" hidden={hiddenCols.includes('moniker')} style={{ textAlign: 'left', color: 'var(--text-muted)' }}>
                         Moniker
                         <ResizeHandle colKey="moniker" onMouseDown={startResize('moniker')} active={resizing === 'moniker'} />
                       </th>
-                      <th style={{ textAlign: 'left', color: 'var(--text-muted)' }}>
+                      <th data-column="address" hidden={hiddenCols.includes('address')} style={{ textAlign: 'left', color: 'var(--text-muted)' }}>
                         Address
                         <ResizeHandle colKey="address" onMouseDown={startResize('address')} active={resizing === 'address'} />
                       </th>
-                      <th style={thStyle('stake')} onClick={() => handleSort('stake')}>
+                      <th data-column="stake" hidden={hiddenCols.includes('stake')} style={thStyle('stake')} onClick={() => handleSort('stake')}>
                         Current stake (MON) <SortIcon active={sortKey === 'stake'} dir={sortDir} />
                         <ResizeHandle colKey="stake" onMouseDown={startResize('stake')} active={resizing === 'stake'} />
                       </th>
-                      <th style={thStyle('commission')} onClick={() => handleSort('commission')}>
+                      <th data-column="commission" hidden={hiddenCols.includes('commission')} style={thStyle('commission')} onClick={() => handleSort('commission')}>
                         Comm. <SortIcon active={sortKey === 'commission'} dir={sortDir} />
                         <ResizeHandle colKey="commission" onMouseDown={startResize('commission')} active={resizing === 'commission'} />
                       </th>
-                      <th style={thStyle('apr')} onClick={() => handleSort('apr')}
+                      <th data-column="apr" hidden={hiddenCols.includes('apr')} style={thStyle('apr')} onClick={() => handleSort('apr')}
                           title="Projected delegator APR: observed participation, assumed 18 MON reward and 0.3s block time, net of commission. Short samples vary; this is not guaranteed yield.">
-                        Projected APR <SortIcon active={sortKey === 'apr'} dir={sortDir} />
+                        Net APR <SortIcon active={sortKey === 'apr'} dir={sortDir} />
                         <ResizeHandle colKey="apr" onMouseDown={startResize('apr')} active={resizing === 'apr'} />
                       </th>
                       {view === 'delegator' && (
-                        <th style={thStyle('pick')} onClick={() => handleSort('pick')}
+                        <th data-column="pick" hidden={hiddenCols.includes('pick')} style={thStyle('pick')} onClick={() => handleSort('pick')}
                             title="Delegator-facing pick score: net APR × health-factor × decentralization-bonus. Small operators (<0.5% share) get +10%, whales (≥5%) lose 40%. Highest = best pick for a delegator who wants yield + decentralization.">
                           Pick <SortIcon active={sortKey === 'pick'} dir={sortDir} />
                           <ResizeHandle colKey="pick" onMouseDown={startResize('pick')} active={resizing === 'pick'} />
                         </th>
                       )}
                       {view === 'operator' && (
-                        <th style={thStyle('score')} onClick={() => handleSort('score')}
-                            title="3-axis health score (health × uptime × recency, weighted). For the comprehensive 6-axis Composite Score, open the validator detail page.">
+                        <th data-column="score" hidden={hiddenCols.includes('score')} style={thStyle('score')} onClick={() => handleSort('score')}
+                            title="3-axis health score (health × participation × recency, weighted). For the comprehensive 6-axis Composite Score, open the validator detail page.">
                           Health Score <SortIcon active={sortKey === 'score'} dir={sortDir} />
                           <ResizeHandle colKey="score" onMouseDown={startResize('score')} active={resizing === 'score'} />
                         </th>
                       )}
                       {view === 'operator' && (
-                        <th style={thStyle('health')} onClick={() => handleSort('health')}
+                        <th data-column="health" hidden={hiddenCols.includes('health')} style={thStyle('health')} onClick={() => handleSort('health')}
                             title="Status badge: active (producing) / slow (>2× expected gap) / missing (>5× expected gap or zero blocks).">
                           Status <SortIcon active={sortKey === 'health'} dir={sortDir} />
                           <ResizeHandle colKey="health" onMouseDown={startResize('health')} active={resizing === 'health'} />
                         </th>
                       )}
-                      <th style={thStyle('uptime')} onClick={() => handleSort('uptime')}>
-                        Uptime <SortIcon active={sortKey === 'uptime'} dir={sortDir} />
+                      <th data-column="uptime" hidden={hiddenCols.includes('uptime')} style={thStyle('uptime')} onClick={() => handleSort('uptime')}>
+                        Observed participation <SortIcon active={sortKey === 'uptime'} dir={sortDir} />
                         <ResizeHandle colKey="uptime" onMouseDown={startResize('uptime')} active={resizing === 'uptime'} />
                       </th>
                       {view === 'operator' && (
-                        <th style={thStyle('blocks')} onClick={() => handleSort('blocks')}>
+                        <th data-column="blocks" hidden={hiddenCols.includes('blocks')} style={thStyle('blocks')} onClick={() => handleSort('blocks')}>
                           Blocks <SortIcon active={sortKey === 'blocks'} dir={sortDir} />
                           <ResizeHandle colKey="blocks" onMouseDown={startResize('blocks')} active={resizing === 'blocks'} />
                         </th>
                       )}
-                      <th style={thStyle('share')} onClick={() => handleSort('share')}>
+                      <th data-column="share" hidden={hiddenCols.includes('share')} style={thStyle('share')} onClick={() => handleSort('share')}>
                         Share <SortIcon active={sortKey === 'share'} dir={sortDir} />
                         <ResizeHandle colKey="share" onMouseDown={startResize('share')} active={resizing === 'share'} />
                       </th>
                       {view === 'operator' && (
-                        <th style={thStyle('txs')} onClick={() => handleSort('txs')}>
+                        <th data-column="txs" hidden={hiddenCols.includes('txs')} style={thStyle('txs')} onClick={() => handleSort('txs')}>
                           Txs <SortIcon active={sortKey === 'txs'} dir={sortDir} />
                           <ResizeHandle colKey="txs" onMouseDown={startResize('txs')} active={resizing === 'txs'} />
                         </th>
                       )}
                       {view === 'operator' && (
-                        <th style={thStyle('age')} onClick={() => handleSort('age')}>
+                        <th data-column="lastBlock" hidden={hiddenCols.includes('lastBlock')} style={thStyle('age')} onClick={() => handleSort('age')}>
                           Last Block <SortIcon active={sortKey === 'age'} dir={sortDir} />
                           <ResizeHandle colKey="lastBlock" onMouseDown={startResize('lastBlock')} active={resizing === 'lastBlock'} />
                         </th>
@@ -849,7 +870,7 @@ function ValidatorsPageInner() {
                     {processed.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map((v, idx) => {
                       const i = (page - 1) * PAGE_SIZE + idx;   // absolute rank across pages
                       const hs = v.registered && v.isActiveSet === false ? { fg: '#C9A84C', bg: 'rgba(201,168,76,0.1)', label: 'REGISTERED · INACTIVE' } : HEALTH_STYLE[v.health];
-                      const uptimeDisplay = Math.min(v.participationPct ?? 0, 100);
+                      const uptimeDisplay = v.participationPct ?? 0;
                       const uptimeColor =
                         uptimeDisplay < 50 ? '#E05252' :
                         uptimeDisplay < 80 ? '#C9A84C' : '#4CAF6E';
@@ -867,7 +888,7 @@ function ValidatorsPageInner() {
                           onMouseEnter={e => (e.currentTarget.style.background = isSelected ? 'rgba(201,168,76,0.18)' : 'rgba(201,168,76,0.06)')}
                           onMouseLeave={e => (e.currentTarget.style.background = isSelected ? 'rgba(201,168,76,0.12)' : '')}
                         >
-                          <td
+                          <td data-column="select" hidden={hiddenCols.includes('select')}
                             style={{ textAlign: 'center', whiteSpace: 'nowrap' }}
                             onClick={e => { e.stopPropagation(); }}
                           >
@@ -882,10 +903,10 @@ function ValidatorsPageInner() {
                               style={{ accentColor: '#C9A84C', cursor: selectionFull ? 'not-allowed' : 'pointer' }}
                             />
                           </td>
-                          <td style={{ color: 'var(--text-muted)', fontFamily: 'DM Mono, monospace', fontSize: 12, whiteSpace: 'nowrap' }}>
+                          <td data-column="num" hidden={hiddenCols.includes('num')} style={{ color: 'var(--text-muted)', fontFamily: 'DM Mono, monospace', fontSize: 12, whiteSpace: 'nowrap' }}>
                             {i + 1}
                           </td>
-                          <td style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                          <td data-column="moniker" hidden={hiddenCols.includes('moniker')} style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                             {v.moniker ? (
                               <span
                                 title={v.moniker}
@@ -910,7 +931,7 @@ function ValidatorsPageInner() {
                               </span>
                             )}
                           </td>
-                          <td style={{ whiteSpace: 'nowrap' }}>
+                          <td data-column="address" hidden={hiddenCols.includes('address')} style={{ whiteSpace: 'nowrap' }}>
                             <Link
                               href={`/validators/${v.address}?network=${network}`}
                               onClick={e => e.stopPropagation()}
@@ -929,27 +950,27 @@ function ValidatorsPageInner() {
                             </Link>
                           </td>
                           {/* Stake */}
-                          <td style={{ textAlign: 'right', fontFamily: 'DM Mono, monospace', fontSize: 12, whiteSpace: 'nowrap' }}>
+                          <td data-column="stake" hidden={hiddenCols.includes('stake')} style={{ textAlign: 'right', fontFamily: 'DM Mono, monospace', fontSize: 12, whiteSpace: 'nowrap' }}>
                             {v.currentStakeMon != null
                               ? <span title={`Epoch snapshot: ${v.stakeMon?.toLocaleString('en-US')} MON`} style={{ color: 'var(--gold)' }}>{v.currentStakeMon.toLocaleString('en-US', { maximumFractionDigits: 2 })}</span>
                               : <span style={{ color: 'var(--text-muted)' }}>—</span>}
                           </td>
                           {/* Commission */}
-                          <td style={{ textAlign: 'right', fontFamily: 'DM Mono, monospace', fontSize: 12, whiteSpace: 'nowrap' }}>
+                          <td data-column="commission" hidden={hiddenCols.includes('commission')} style={{ textAlign: 'right', fontFamily: 'DM Mono, monospace', fontSize: 12, whiteSpace: 'nowrap' }}>
                             {v.commissionPct != null
-                              ? <span style={{ color: v.commissionPct > 10 ? '#E8A020' : 'var(--text)' }}>{v.commissionPct.toFixed(0)}%</span>
+                              ? <span style={{ color: v.commissionPct > 10 ? '#E8A020' : 'var(--text)' }}>{v.commissionPct.toLocaleString('en-US', {maximumFractionDigits: 2})}%</span>
                               : <span style={{ color: 'var(--text-muted)' }}>—</span>}
                           </td>
                           {/* Projected APR (delegator, net of commission) */}
-                          <td style={{ textAlign: 'right', fontFamily: 'DM Mono, monospace', fontSize: 12, whiteSpace: 'nowrap' }}
-                              title={v.aprGross != null ? `Projected gross ${v.aprGross.toFixed(1)}% · 18 MON/block · assumed 0.3s · Commission ${v.commissionPct ?? 0}%` : undefined}>
+                          <td data-column="apr" hidden={hiddenCols.includes('apr')} style={{ textAlign: 'right', fontFamily: 'DM Mono, monospace', fontSize: 12, whiteSpace: 'nowrap' }}
+                              title={v.aprGross != null ? `Projected gross ${v.aprGross.toFixed(1)}% · 18 MON/block · assumed 0.3s · Consensus commission ${v.consensusCommissionPct?.toFixed(2) ?? "—"}%` : undefined}>
                             {v.aprDelegator != null
                               ? <span style={{ color: 'var(--gold)' }}>{v.aprDelegator.toFixed(1)}%</span>
                               : <span style={{ color: 'var(--text-muted)' }}>—</span>}
                           </td>
                           {/* Pick (delegator-only) */}
                           {view === 'delegator' && (
-                            <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
+                            <td data-column="pick" hidden={hiddenCols.includes('pick')} style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
                               {v.pick != null && v.pick > 0
                                 ? <span style={{ fontFamily: 'var(--font-heading)', fontSize: 16, color: 'var(--gold)', letterSpacing: '0.04em' }}>{v.pick.toFixed(1)}</span>
                                 : <span style={{ color: 'var(--text-muted)' }}>—</span>}
@@ -957,9 +978,9 @@ function ValidatorsPageInner() {
                           )}
                           {/* Health Score (operator-only) */}
                           {view === 'operator' && (
-                            <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
+                            <td data-column="score" hidden={hiddenCols.includes('score')} style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
                               <span
-                                title={`Health ${v.health} · Participation ${v.participationPct == null ? 'unavailable' : `${Math.min(v.participationPct, 100).toFixed(0)}%`}`}
+                                title={`Health ${v.health} · Participation ${v.participationPct == null ? 'unavailable' : `${v.participationPct.toFixed(1)}%`}`}
                                 style={{
                                   fontFamily: 'var(--font-heading)', fontSize: 16,
                                   color: scColor, letterSpacing: '0.04em',
@@ -971,7 +992,7 @@ function ValidatorsPageInner() {
                           )}
                           {/* Status (operator-only) */}
                           {view === 'operator' && (
-                            <td style={{ textAlign: 'center', whiteSpace: 'nowrap' }}>
+                            <td data-column="health" hidden={hiddenCols.includes('health')} style={{ textAlign: 'center', whiteSpace: 'nowrap' }}>
                               <span
                                 title={`Last block ${v.ageSeconds}s ago`}
                                 style={{
@@ -988,33 +1009,33 @@ function ValidatorsPageInner() {
                             </td>
                           )}
                           {/* Uptime */}
-                          <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
+                          <td data-column="uptime" hidden={hiddenCols.includes('uptime')} style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
                             <span
                               title={v.participationPct != null && v.participationPct > 100 ? `raw ${v.participationPct.toFixed(0)}% (high stake)` : undefined}
                               style={{ fontSize: 12, color: uptimeColor, fontFamily: 'DM Mono, monospace' }}
                             >
-                              {v.participationPct == null ? '—' : `${uptimeDisplay.toFixed(0)}%`}
+                              {v.participationPct == null ? '—' : `${uptimeDisplay.toFixed(1)}%`}
                             </span>
                           </td>
                           {/* Blocks (operator-only) */}
                           {view === 'operator' && (
-                            <td style={{ textAlign: 'right', fontFamily: 'DM Mono, monospace', fontSize: 13, whiteSpace: 'nowrap' }}>
+                            <td data-column="blocks" hidden={hiddenCols.includes('blocks')} style={{ textAlign: 'right', fontFamily: 'DM Mono, monospace', fontSize: 13, whiteSpace: 'nowrap' }}>
                               {v.attributionComplete === false ? '—' : v.blocksProduced.toLocaleString('en-US')}
                             </td>
                           )}
                           {/* Share */}
-                          <td style={{ textAlign: 'right', fontFamily: 'DM Mono, monospace', fontSize: 12, color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
+                          <td data-column="share" hidden={hiddenCols.includes('share')} style={{ textAlign: 'right', fontFamily: 'DM Mono, monospace', fontSize: 12, color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
                             {v.attributionComplete === false ? '—' : `${v.sharePct.toFixed(1)}%`}
                           </td>
                           {/* Txs (operator-only) */}
                           {view === 'operator' && (
-                            <td style={{ textAlign: 'right', fontFamily: 'DM Mono, monospace', fontSize: 13, color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
+                            <td data-column="txs" hidden={hiddenCols.includes('txs')} style={{ textAlign: 'right', fontFamily: 'DM Mono, monospace', fontSize: 13, color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
                               {v.attributionComplete === false ? '—' : v.totalTxs.toLocaleString('en-US')}
                             </td>
                           )}
                           {/* Last Block (operator-only) */}
                           {view === 'operator' && (
-                            <td style={{ whiteSpace: 'nowrap', textAlign: 'right', fontFamily: 'DM Mono, monospace', fontSize: 12, color: 'var(--text-muted)' }}>
+                            <td data-column="lastBlock" hidden={hiddenCols.includes('lastBlock')} style={{ whiteSpace: 'nowrap', textAlign: 'right', fontFamily: 'DM Mono, monospace', fontSize: 12, color: 'var(--text-muted)' }}>
                               {v.lastBlockTs
                                 ? <span title={new Date(v.lastBlockTs * 1000).toLocaleString()}>{shortAge(v.ageSeconds)}</span>
                                 : '—'}

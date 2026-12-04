@@ -105,6 +105,7 @@ async function computeValidators(network: NetworkId) {
         consensusStakeMon: auth.consensusStakeMon,
         consensusCommissionPct: auth.consensusCommissionPct,
         validatorIds: auth.validatorIds,           // every ID under this auth (1 for single-ID operators)
+        activeValidatorIds: auth.activeIds,
         activeValidatorIdsCount: auth.activeIds.length,
         commissionPct: info?.commissionPct ?? null,
         // `registered` — entry exists in the on-chain staking precompile
@@ -175,6 +176,9 @@ async function computeValidators(network: NetworkId) {
     registry,
     building: !registry.complete,
     sampleSize,
+    registryObservedAt: registry.fetchedAt,
+    sampleStart: oldestTs ? oldestTs * 1000 : null,
+    sampleEnd: newestTs ? newestTs * 1000 : null,
     activeValidators,
     activeOperators,                                // distinct authAddresses (≤ activeValidators)
     consensusSetSize: consensusIds.size,            // canonical (0 = falling back to stake threshold)
@@ -182,7 +186,8 @@ async function computeValidators(network: NetworkId) {
     consensusSetPartial,                            // true when activeIdsWithData < consensusSetSize (mainnet rollout)
     activeSetSource: useCanonicalSet ? 'consensus-precompile' : 'stake-threshold-fallback',
     producersInWindow,
-    registeredCount,
+    registeredCount,  // distinct registered authorization addresses (legacy API field)
+    registeredIds: chainData.size,
     totalValidators: validators.length,             // legacy / backwards-compat
     totalKnown: validators.length,                  // explicit name
     totalActiveStakeMon: totalActiveStake == null ? null : Math.round(totalActiveStake),

@@ -33,3 +33,18 @@ test('atlas refuses mixed networks, duplicate IDs and invalid stake before displ
     assert.throws(() => validateSnapshot({ ...base, validators }, 'testnet', 3000));
   }
 });
+
+test('country and cluster stake count only consensus members, retaining unknown geography', async () => {
+  const { summarize, clusterCities } = await import('../components/atlas/model.mjs');
+  const coords = {'Canada|Montreal':[45,-73], 'Canada|Laval':[45.1,-73.1]};
+  const rows = [validator(1,{stake:'10'}),validator(2,{city:'Laval',stake:'3'}),
+    validator(3,{member:false,stake:'999'}),validator(4,{country:null,city:null,stake:'2'})];
+  const s = summarize(rows,coords);
+  assert.equal(s.activeStake,15n*10n**18n);
+  assert.equal(s.countryStake.get(''),2n*10n**18n);
+  const cities = [...s.cities.values()];
+  const group = clusterCities(cities,1,'',null,'stake');
+  assert.equal(group.length,1); assert.equal(group[0].count,3); assert.equal(group[0].stake,13n*10n**18n);
+  assert.equal(clusterCities(cities,4,'',null,'count').length,2);
+  assert.equal(clusterCities(cities,1,'Canada|Montreal',null,'count').length,2);
+});

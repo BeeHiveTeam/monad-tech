@@ -17,7 +17,7 @@ export async function generateMetadata(
     title: {
       absolute: `Validator ${short} · Monad Tech`,
     },
-    description: `Stake, commission, uptime, block production, on-chain delegators and composite 6-axis score for Monad validator ${short}. Live from the staking precompile.`,
+    description: `Stake, commission, observed participation, block production, on-chain delegators and composite 6-axis score for Monad validator ${short}. Live from the staking precompile.`,
     alternates: {
       canonical: `https://monad-tech.com/validators/${safeAddr}`,
     },

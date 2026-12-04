@@ -3,6 +3,9 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import HexBg from '@/components/HexBg';
 import SiteHeader from '@/components/SiteHeader';
+import ObservationHistory from '@/components/ObservationHistory';
+import { useExplorerRecord } from '@/lib/useExplorerRecord';
+import { BEEHIVE_TESTNET_ADDRESS } from '@/lib/beehive';
 import NodeVersionCheck from '@/components/NodeVersionCheck';
 import PeerGeoCard from '@/components/PeerGeoCard';
 import { useNetwork } from '@/lib/useNetwork';
@@ -13,7 +16,7 @@ interface BeeHiveData {
   serviceName: string | null;
   clientVersion: string | null;
   ourBlockHeight: number;
-  commits: { totalBlocks: number; totalTxs: number };
+  commits: { totalBlocks: number | null; totalTxs: number | null };
   peers: { active: number; pending: number; upstreamValidators: number };
   lastSeenMs: number;
   configured: {
@@ -73,6 +76,9 @@ function BeeHiveDashboard({ network, setNetwork }: {
     return () => { cancelled = true; clearInterval(t); };
   }, [network]);
 
+  const leader = useExplorerRecord<{stale:boolean; stats:{attributionComplete:boolean; blocksProduced:number}; context:{sampleSize:number; windowSeconds:number}}>(
+    network === 'testnet' ? `/api/validators/${BEEHIVE_TESTNET_ADDRESS}?network=testnet` : null, 30000);
+  const leaderData = leader.data;
   const isInSync = data && netStats
     ? Math.abs(data.ourBlockHeight - netStats.blockNumber) <= 2
     : false;
@@ -184,11 +190,7 @@ function BeeHiveDashboard({ network, setNetwork }: {
                 Lets delegators see operator follows release cadence; matches
                 the panel shown on auth-gated /node so signal is consistent. */}
             <NodeVersionCheck />
-            <div style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))',
-              gap: 12, marginBottom: 20,
-            }}>
+            <div className="beehive-live-grid">
               <Stat label="Current stake" value={data?.validator?.currentStakeMon != null ? `${data.validator.currentStakeMon.toLocaleString('en-US', { maximumFractionDigits: 2 })} MON` : '—'} sub={data?.validator?.stale ? 'stale registry snapshot' : 'on-chain active stake'} accent />
               <Stat label="Epoch snapshot stake" value={data?.validator?.snapshotStakeMon != null ? `${data.validator.snapshotStakeMon.toLocaleString('en-US', { maximumFractionDigits: 2 })} MON` : '—'} sub="separate from current stake" />
               <Stat label="Client version" value={data?.clientVersion ?? '—'} accent />
@@ -199,7 +201,7 @@ function BeeHiveDashboard({ network, setNetwork }: {
                   ? (isInSync ? '✓ in sync' : `Δ ${heightDelta} vs network`)
                   : undefined}
                 accent={isInSync}
-                danger={!!data && !isInSync}
+                danger={!!data && !!netStats && !isInSync}
               />
               <Stat
                 label="Active peers"
@@ -207,14 +209,14 @@ function BeeHiveDashboard({ network, setNetwork }: {
                 sub={data ? `${data.peers.upstreamValidators} upstream validators` : undefined}
               />
               <Stat
-                label="Blocks committed"
-                value={data?.commits.totalBlocks.toLocaleString() ?? '—'}
-                sub="lifetime counter"
+                label="Node blocks committed"
+                value={data?.commits.totalBlocks?.toLocaleString() ?? '—'}
+                sub="node process counter"
               />
               <Stat
-                label="TXs committed"
-                value={data?.commits.totalTxs.toLocaleString() ?? '—'}
-                sub="lifetime counter"
+                label="Node TXs committed"
+                value={data?.commits.totalTxs?.toLocaleString() ?? '—'}
+                sub="node process counter"
               />
               <Stat
                 label="Commission"
@@ -222,6 +224,9 @@ function BeeHiveDashboard({ network, setNetwork }: {
                 sub="on-chain commission"
               />
             </div>
+            <p className="method-note">Blocks produced by BeeHive as leader: <strong>{!leader.error && !leaderData?.stale && leaderData?.context?.sampleSize && leaderData.stats?.attributionComplete ? leaderData.stats.blocksProduced : '—'}</strong>
+              {leaderData?.context?.sampleSize ? ` in ${leaderData.context.sampleSize} sampled blocks (${leaderData.context.windowSeconds} s).` : ' · awaiting attributed block sample.'} The node commit counter also includes blocks proposed by other validators.</p>
+            <ObservationHistory scope="beehive" />
             </>
           ) : (
             <div style={{
@@ -264,7 +269,7 @@ function BeeHiveDashboard({ network, setNetwork }: {
                   { t: 'Full transparency', d: 'This entire monitoring stack is public — every metric you see is real-time.' },
                   { t: 'Monad-native tooling', d: 'We built the parallel-execution, top-contracts and incident-timeline dashboards — unique to our infra.' },
                   { t: '24/7 monitoring', d: 'Loki log aggregation, Prometheus metrics, InfluxDB persistence, Cloudflare edge.' },
-                  { t: '99.9% uptime SLA', d: 'Hardware redundancy, automatic failover, instrumented observability.' },
+                  { t: '99.9% uptime target (SLA)', d: 'Hardware redundancy, automatic failover, instrumented observability.' },
                 ].map((it, i) => (
                   <li key={i} style={{
                     display: 'grid', gridTemplateColumns: '18px 1fr', gap: 10,

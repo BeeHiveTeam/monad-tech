@@ -4,11 +4,11 @@ export const metadata: Metadata = {
   title: "Validators — Health Score, Stake, Commission",
   description:
     "Complete list of Monad validators with health scoring, stake, commission, " +
-    "uptime participation, block production, and transaction volume. Sortable, " +
-    "filterable by registered-only, with composite score (40% health + 40% uptime + 20% recency).",
+    "observed participation, block production, and transaction volume. Sortable, " +
+    "filterable by registered-only, with composite score (40% health + 40% participation + 20% recency).",
   keywords: [
     "Monad validators", "validator list", "validator health", "validator stake",
-    "validator commission", "uptime", "block production", "Nakamoto",
+    "validator commission", "observed participation", "block production", "Nakamoto",
     "staking validators", "delegation candidates",
   ],
   alternates: {

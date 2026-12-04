@@ -135,6 +135,20 @@ export async function GET(req: NextRequest) {
       .sort((a, b) => Math.abs(b.deltaMon) - Math.abs(a.deltaMon))
       .slice(0, 30);
 
+    const sum = (rows: SetMember[], weight: 'consensusStakeMon' | 'snapshotStakeMon') =>
+      rows.reduce((total, row) => total + row[weight], 0);
+    const currentRows = allRows.filter(row => currentIds.has(row.validatorId));
+    const retained = projectedNextSet.filter(row => currentIds.has(row.validatorId));
+    const waterfall = registryStatus.complete && !registryStatus.stale && currentRows.length === currentIds.size
+      && currentRows.every(row => chainData.get(row.validatorId)?.consensusStakeMon != null)
+      ? {
+          current: sum(currentRows, 'consensusStakeMon'),
+          exits: -sum(potentialLeaving, 'consensusStakeMon'),
+          retainedChange: sum(retained, 'snapshotStakeMon') - sum(retained, 'consensusStakeMon'),
+          entrants: sum(joining, 'snapshotStakeMon'),
+          projected: sum(projectedNextSet, 'snapshotStakeMon'),
+        } : null;
+
     const blocksPerEpoch = NETWORKS[network].blocksPerEpoch;
     const [tipResult, epochState] = await Promise.all([
       getTipNumber(network).catch(() => null), getEpochState(network),
@@ -160,6 +174,7 @@ export async function GET(req: NextRequest) {
       phase,
       currentSetSize,
       projectedSetSize: projectedNextSet.length,
+      waterfall,
       joining,
       leaving,
       uncertainLeaving,

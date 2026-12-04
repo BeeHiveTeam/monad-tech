@@ -1,3 +1,4 @@
+import { clusterCities } from './model.mjs';
 const ns = 'http://www.w3.org/2000/svg';
 function svg(tag, attributes) {
   const el = document.createElementNS(ns, tag);
@@ -16,6 +17,7 @@ export function createMap(root, onChoose, signal) {
     cities = [],
     selected = '',
     country = null,
+    mode = 'count',
     drag = null,
     suppressClick = false;
   function paint() {
@@ -26,22 +28,23 @@ export function createMap(root, onChoose, signal) {
     plus.disabled = scale >= 8;
     minus.disabled = scale <= 1;
     const groups = [];
-    const sorted = cities
-      .slice()
+    const sorted = clusterCities(cities, scale, selected, country, mode)
       .sort((a, b) => Number(a.key === selected) - Number(b.key === selected) || a.count - b.count);
     sorted.forEach((city) => {
-      const active = city.key === selected,
+      const active = !!city.key && city.key === selected,
         [lat, lon] = city.coord;
-      const r = 2.3 + Math.min(5, Math.sqrt(city.count) * 0.78);
+      const magnitude = mode === 'stake' ? Number(city.stake) / 1e25 : city.count;
+      const r = 2.3 + Math.min(8, Math.sqrt(magnitude) * 0.78);
       const g = svg('g', {
         class: 'pin' + (active ? ' selected' : ''),
         transform: 'translate(' + (lon + 180) * 2 + ' ' + (83 - lat) * 2 + ') scale(' + 1 / scale + ')',
         role: 'button',
         tabindex: '-1',
-        'aria-label': city.name + ', ' + city.country + ' · ' + city.count + ' validators',
+        'aria-label': city.name + (city.cluster ? ' · zoom in' : ', ' + city.country) + ' · ' + (mode === 'stake' ? (city.stake / 10n**18n).toLocaleString('en-US') + ' MON' : city.count + ' validators'),
         'data-city': city.key,
         opacity: country !== null && country !== city.country ? 0.25 : 1,
       });
+      if (city.cluster) { g.dataset.cluster = city.coord.join(','); g.classList.add('cluster'); }
       const t = svg('title', {});
       t.textContent = g.getAttribute('aria-label');
       g.append(t);
@@ -53,6 +56,7 @@ export function createMap(root, onChoose, signal) {
         );
       }
       g.append(svg('circle', { r, class: 'city-core' }));
+      if (city.cluster) g.append(svg('circle',{r:r+2,class:'ring'}));
       if (active) {
         const right = (lon + 180) * 2 * scale + tx > 590;
         const l = svg('text', {
@@ -71,7 +75,12 @@ export function createMap(root, onChoose, signal) {
   markers.addEventListener(
     'click',
     (e) => {
-      const key = e.target.closest('[data-city]')?.dataset.city;
+      const target = e.target.closest('[data-city]');
+      if (target?.dataset.cluster && !suppressClick) {
+        const [lat,lon] = target.dataset.cluster.split(',').map(Number);
+        scale = Math.min(8,scale*2); tx = 360-(lon+180)*2*scale; ty = 142-(83-lat)*2*scale; paint(); return;
+      }
+      const key = target?.dataset.city;
       if (key && !suppressClick) onChoose(key);
     },
     { signal }
@@ -155,7 +164,8 @@ export function createMap(root, onChoose, signal) {
     return true;
   }
   return {
-    update(list, key, chosenCountry) {
+    update(list, key, chosenCountry, metric = 'count') {
+      mode = metric;
       cities = [...list.values()];
       if (key !== selected) reveal(key);
       selected = key;

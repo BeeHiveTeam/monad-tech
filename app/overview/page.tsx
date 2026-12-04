@@ -1,11 +1,7 @@
 'use client';
-// NB: `export const dynamic = 'force-dynamic'` doesn't work from a 'use client'
-// file — Next.js needs a server component for that. Instead we make the SSR
-// fallback non-alarming (amber "congested" instead of red "offline") so the
-// cached prerender doesn't scream OFFLINE for 200-1000ms before hydration.
 import { useState, useEffect } from 'react';
 import {
-  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
+  LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
 } from 'recharts';
 import MetricTooltip from '@/components/MetricTooltip';
 import { useExplorerRecord } from '@/lib/useExplorerRecord';
@@ -240,12 +236,10 @@ export default function Home() {
             gridTemplateColumns: 'repeat(auto-fit, minmax(min(360px, 100%), 1fr))',
             gap: 12, marginBottom: 24,
           }}>
-            {stats ? (
+            {stats && !error && (stats.sampleSize ?? 0) > 0 && (!stats.stale || stats.health.state === 'offline') ? (
               <HealthBadge state={stats.health.state} reason={stats.health.reason} />
             ) : (
-              // No data yet → show neutral "congested" amber (not alarming red)
-              // to avoid the misleading "OFFLINE / STOPPED" flash on cold load.
-              <HealthBadge state="congested" reason={loading ? 'Connecting to network…' : 'Awaiting data'} />
+              <HealthBadge state={error || stats ? 'unknown' : 'connecting'} reason={error || stats ? 'No current network measurements.' : 'Waiting for the first network measurement.'} />
             )}
             {stats?.epoch ? (
               <EpochCard
@@ -383,7 +377,7 @@ const MODE_META: Record<ChartMode, {
   label: string; title: string; unit: string; dataKey: 'tps' | 'gas' | 'util';
   digits: number; yMaxFloor: number;
 }> = {
-  tps:  { label: 'TPS',  title: 'TRANSACTIONS PER SECOND', unit: '',      dataKey: 'tps',  digits: 2, yMaxFloor: 5 },
+  tps:  { label: 'TPS',  title: 'TRANSACTIONS PER SECOND', unit: ' TPS', dataKey: 'tps',  digits: 2, yMaxFloor: 5 },
   gas:  { label: 'Gas',  title: 'GAS PRICE',               unit: ' gwei', dataKey: 'gas',  digits: 3, yMaxFloor: 5 },
   util: { label: 'Util', title: 'BLOCK UTILIZATION',       unit: '%',     dataKey: 'util', digits: 1, yMaxFloor: 5 },
 };
@@ -406,14 +400,12 @@ function ChainChart({
     mode === 'gas' ? currentGas : currentUtil;
 
   const values = points.map(p => p[meta.dataKey]).filter((v): v is number => v != null);
-  const dataMin = values.length ? Math.min(...values) : 0;
-  const dataMax = values.length ? Math.max(...values) : meta.yMaxFloor;
-  const pad = Math.max((dataMax - dataMin) * 0.15, meta.dataKey === 'util' ? 1 : 0.1);
-  const yMin = Math.max(0, parseFloat((dataMin - pad).toFixed(2)));
-  const yMax = Math.max(meta.yMaxFloor, parseFloat((dataMax + pad).toFixed(2)));
-
-  const color = '#C9A84C';
-
+  const sorted = [...values].sort((a,b) => a-b);
+  const mean = values.length ? values.reduce((a,b) => a+b, 0) / values.length : null;
+  const peak = sorted.at(-1) ?? null;
+  const p95 = sorted[Math.ceil(sorted.length * .95)-1] ?? null;
+  const color = 'var(--gold)';
+  const format = (v: number | null) => v == null ? '—' : v.toFixed(meta.digits) + meta.unit;
 
   return (
     <section className="card home-chain-chart" aria-label="Chain metrics history" style={{ padding: '20px 24px', marginBottom: 24 }}>
@@ -483,7 +475,8 @@ function ChainChart({
         </div>
       </div>
 
-      {points.length < 2 ? (
+      <div className="metric-summary"><span>Mean <b>{format(mean)}</b></span><span>Peak <b>{format(peak)}</b></span><span>p95 <b>{format(p95)}</b></span><span>{values.length} measured buckets · {range} · UTC</span></div>
+      {values.length === 0 ? (
         <div style={{
           height: 185, display: 'flex', alignItems: 'center', justifyContent: 'center',
           color: 'var(--text-muted)', fontSize: 12,
@@ -492,67 +485,26 @@ function ChainChart({
         </div>
       ) : (
         <ResponsiveContainer width="100%" height={210}>
-          <BarChart data={points} margin={{ top: 4, right: 8, left: 4, bottom: 0 }} barCategoryGap={1}>
+          <LineChart data={points} margin={{ top: 4, right: 8, left: 4, bottom: 0 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="rgba(201,168,76,0.07)" vertical={false} />
             <XAxis
               dataKey="time"
-              tick={{ fill: '#8A8870', fontSize: 9 }}
+              tick={{ fill: 'var(--text-muted)', fontSize: 9 }}
               tickLine={false}
               axisLine={{ stroke: 'rgba(201,168,76,0.1)' }}
               interval="preserveStartEnd"
             />
             <YAxis
-              domain={[yMin, yMax]}
-              tick={{ fill: '#8A8870', fontSize: 9 }}
+              domain={[0, 'auto']}
+              tick={{ fill: 'var(--text-muted)', fontSize: 9 }}
               tickLine={false}
               axisLine={false}
               tickFormatter={v => `${v}${meta.unit}`}
               width={56}
             />
             <Tooltip content={<MetricTooltip digits={meta.digits} unit={meta.unit} color={color} />} cursor={{ fill: 'rgba(201,168,76,0.05)' }} />
-            <Bar dataKey={meta.dataKey} isAnimationActive={false} shape={(props: unknown) => {
-              const { x, y, width, height, payload } = props as {
-                x: number; y: number; width: number; height: number;
-                payload?: HistoryPoint;
-              };
-              if (!width || !height || height < 0) return <g />;
-
-              // "Pixelated" bar — stack of visually-distinct squares. Size
-              // adapts to bar width so narrow bars (wide ranges, 600+ points)
-              // still read as squares, not thin stripes.
-              const barW = Math.max(width - 1, 1);
-              const squareSize = Math.min(Math.max(barW, 4), 7);
-              const gap = 2;
-              const step = squareSize + gap;
-              const count = Math.max(1, Math.floor(height / step));
-
-              // Threshold coloring — similar to the RETRY chart the user liked.
-              // TPS/Gas use gold scale; Util adds red at >75% (congestion signal).
-              const v = payload?.[meta.dataKey] ?? 0;
-              let fillColor = color;
-              if (meta.dataKey === 'util') {
-                if (v >= 75)      fillColor = '#E05252';       // congested
-                else if (v >= 45) fillColor = '#E8A020';       // busy
-                else              fillColor = '#C9A84C';       // normal
-              }
-
-              const squares = [];
-              for (let i = 0; i < count; i++) {
-                squares.push(
-                  <rect
-                    key={i}
-                    x={x + (width - barW) / 2}
-                    y={y + height - (i + 1) * step + gap / 2}
-                    width={barW}
-                    height={squareSize}
-                    fill={fillColor}
-                    rx={1}
-                  />
-                );
-              }
-              return <g>{squares}</g>;
-            }} />
-          </BarChart>
+            <Line dataKey={meta.dataKey} stroke={color} strokeWidth={1.6} dot={{r:2, fill:color, strokeWidth:0}} activeDot={{r:4}} type="linear" connectNulls={false} isAnimationActive={false} />
+          </LineChart>
         </ResponsiveContainer>
       )}
     </section>

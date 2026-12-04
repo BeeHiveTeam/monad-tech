@@ -65,6 +65,10 @@ export async function register() {
   // Validator set changes: check every 60s (stake doesn't churn fast)
   setTimeout(() => { tickValidatorSetTracker(); setInterval(tickValidatorSetTracker, 60_000); }, 15_000);
 
+  const { collectObservations, PROBE_INTERVAL } = await import('./lib/observationWriter');
+  const observe = () => collectObservations().catch(() => console.warn('[observations] sample unavailable'));
+  setTimeout(() => { void observe(); setInterval(observe, PROBE_INTERVAL); }, 40_000);
+
   // Peer geo: refresh every 30min (ip-api.com has rate limits; mesh is stable)
   setTimeout(() => { refreshGeoDistribution(); setInterval(refreshGeoDistribution, 30 * 60_000); }, 20_000);
 

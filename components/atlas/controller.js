@@ -95,6 +95,7 @@ export function startAtlas(root, initialNetwork) {
     chosenCity = '';
     chosenCountry = null;
   }
+  let geoMetric = 'count';
   const map = createMap(root, chooseCity, lifetime.signal);
   function chooseCity(key) {
     chosenCity = key;
@@ -227,15 +228,18 @@ export function startAtlas(root, initialNetwork) {
     const countries = [...summary.countries.entries()].sort(
       (a, b) => b[1] - a[1] || a[0].localeCompare(b[0])
     );
-    const dist = countries.filter((x) => x[0]).slice(0, 5);
-    $('country-bars').replaceChildren(
-      ...dist.map(([c, n]) =>
-        bar(c, String(n), (100 * n) / dist[0][1], () => {
-          chooseCountry(c);
-          $('explorer').scrollIntoView({ block: 'nearest' });
-        })
-      )
-    );
+    const weighted = geoMetric === 'stake';
+    const distribution = countries.map(([country,count]) => ({
+      country, count, share: weighted ? percent(summary.countryStake.get(country),summary.activeStake)
+        : count / snap.validators.length * 100
+    })).sort((a,b) => b.share-a.share || a.country.localeCompare(b.country));
+    const unknown = distribution.find(r => !r.country) ?? {country:'',count:0,share:0};
+    const shown = [...distribution.filter(r => r.country).slice(0,5), unknown];
+    $('geo-unit').textContent = weighted ? 'Share of active stake' : 'Share of registered IDs';
+    $('country-bars').replaceChildren(...shown.map(r =>
+      bar(r.country || 'Country unknown', (weighted ? '' : r.count + ' · ') + (weighted && !summary.activeStake ? '—' : r.share.toFixed(1)+'%'), r.share, () => {
+        chooseCountry(r.country); $('explorer').scrollIntoView({block:'nearest'});
+      }, '', r.country || 'unknown')));
     $('country').replaceChildren(
       new Option('All countries', 'all'),
       ...countries
@@ -277,7 +281,7 @@ export function startAtlas(root, initialNetwork) {
     $('fresh').classList.toggle('warn', Boolean(stale));
     const iso = new Date(snap.observedAt).toISOString();
     $('stamp').dateTime = iso;
-    $('stamp').textContent = iso.slice(5, 10) + ' · ' + iso.slice(11, 16) + ' UTC';
+    $('stamp').textContent = iso.slice(0, 10) + ' · ' + iso.slice(11, 19) + ' UTC';
     $('stamp').title = iso;
     $('notice').hidden = !stale;
     if (stale)
@@ -297,7 +301,7 @@ export function startAtlas(root, initialNetwork) {
     $('saved-count').textContent = String(ids.size);
     $('filter').replaceChildren();
     if (!snap) {
-      for (const id of ['total', 'consensus', 'countries', 'coverage', 'share']) $(id).textContent = '—';
+      for (const id of ['total', 'consensus', 'countries', 'coverage', 'coverage-pct', 'share']) $(id).textContent = '—';
       for (const id of [
         'country-bars',
         'stake-bars',
@@ -322,9 +326,10 @@ export function startAtlas(root, initialNetwork) {
     $('consensus').textContent = summary.consensus;
     $('countries').textContent = summary.countries.size - Number(summary.countries.has(''));
     $('coverage').textContent = baseCities || snap.atlasCities ? summary.mapped : '—';
+    $('coverage-pct').textContent = (baseCities || snap.atlasCities) && snap.validators.length ? (summary.mapped / snap.validators.length * 100).toFixed(1) + '% of ' + snap.validators.length + ' IDs' : '—';
     $('geo-note').textContent =
       baseCities || snap.atlasCities
-        ? snap.validators.length - summary.mapped + ' unmapped · City-level locations'
+        ? snap.validators.length - summary.mapped + ' without mapped coordinates · ' + (geoMetric === 'stake' ? 'Circle size: registry stake of consensus members' : 'Circle size: validator count')
         : geoFailed
         ? 'Map coordinates unavailable. Retrying automatically.'
         : 'Loading map coordinates…';
@@ -359,7 +364,7 @@ export function startAtlas(root, initialNetwork) {
     const selected =
       visible.find((v) => v.id === picked) || visible.find((v) => v.id === preferred) || visible[0];
     picked = selected?.id ?? null;
-    map.update(summary.cities, chosenCity || (selected ? cityKey(selected) : ''), chosenCountry);
+    map.update(summary.cities, chosenCity || (selected ? cityKey(selected) : ''), chosenCountry, geoMetric);
     $('card').replaceChildren(...(selected ? [card(selected)] : []));
     $('result-count').textContent =
       fmt.format(visible.length) + ' ' + (visible.length === 1 ? 'match' : 'matches');
@@ -499,6 +504,7 @@ export function startAtlas(root, initialNetwork) {
     updateUrl();
     render();
   };
+  $('geo-metric').onchange = e => { geoMetric = e.target.value; render(true); };
   $('map-toggle').onclick = () => {
     const open = $('map-panel').classList.toggle('open');
     $('map-toggle').setAttribute('aria-expanded', String(open));

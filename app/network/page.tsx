@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import HexBg from '@/components/HexBg';
+import ObservationHistory from '@/components/ObservationHistory';
 import NextSetProjection from '@/components/NextSetProjection';
 import SiteHeader from '@/components/SiteHeader';
 import Pagination from '@/components/Pagination';
@@ -155,10 +156,11 @@ export default function NetworkPage() {
               <NextSetProjection network={network} />
             </div>
 
+            <ObservationHistory scope="network" />
             {/* Decentralization / Nakamoto */}
             <Section
               title="DECENTRALIZATION · NAKAMOTO COEFFICIENT"
-              subtitle="Minimum number of validators whose combined stake exceeds the threshold. BFT-safety requires >2/3, liveness-halt >1/3."
+              subtitle="Minimum number of operators (grouped by authorization address) whose combined consensus stake exceeds the threshold. BFT-safety requires >2/3, liveness-halt >1/3."
             >
               <div style={{ marginBottom: 14, fontSize: 11 }}>
                 <Link

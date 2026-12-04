@@ -33,6 +33,7 @@ interface NextSetData {
   joining: SetMember[];
   leaving: SetMember[];
   uncertainLeaving?: SetMember[];
+  waterfall?: { current: number; exits: number; retainedChange: number; entrants: number; projected: number } | null;
   projectionComplete?: boolean;
   projectionNote?: string;
   movers: SetMember[];
@@ -110,12 +111,16 @@ export default function NextSetProjection({ network }: { network: string }) {
           {data.epoch.inEpochDelayPeriod ? ' · transition pending (consensus round delay)'
             : data.epoch.blocksUntilNext != null ? ` · approximately ${data.epoch.blocksUntilNext.toLocaleString()} blocks to the next boundary` : ''}
 
+          {data.epoch.progressPct != null && <div className="epoch-scale">
+            <progress max={100} value={data.epoch.progressPct} aria-label="Estimated progress to next epoch" />
+            <span>{data.epoch.progressPct}% · estimated toward epoch #{data.epoch.currentEpoch + 1}</span>
+          </div>}
         </div>
       )}
 
       {data.projectionComplete === false && (
         <div role="status" style={{ color: '#E8A020', fontSize: 12, marginBottom: 14 }}>
-          Incomplete projection: {data.uncertainLeaving?.length ?? 0} possible departures are uncertain due to snapshot rotation. They are not counted as confirmed leaving.
+          Provisional snapshot. During rotation, some current IDs can have live stake and a zero snapshot. Those IDs appear under uncertain departures.
         </div>
       )}
 
@@ -124,7 +129,8 @@ export default function NextSetProjection({ network }: { network: string }) {
         <Tile label="Current active set" value={data.currentSetSize.toString()} color="var(--gold)" />
         <Tile label="Projected next set" value={data.projectedSetSize.toString()} color="var(--gold)" />
         <Tile label="Joining" value={data.joining.length.toString()} color="#4CAF6E" />
-        <Tile label="Leaving" value={data.leaving.length.toString()} color="#E05252" />
+        <Tile label="Projected departures" value={data.leaving.length.toString()} color="#E05252" />
+        <Tile label="Uncertain departures" value={String(data.uncertainLeaving?.length ?? 0)} color="var(--gold)" />
         <Tile label="Stake movers" value={data.movers.length.toString()} color="#C9A84C" />
       </div>
 
@@ -146,6 +152,10 @@ export default function NextSetProjection({ network }: { network: string }) {
         />
       </div>
 
+      {!!data.uncertainLeaving?.length && <details className="method-note"><summary>Inspect uncertain departures ({data.uncertainLeaving.length})</summary>
+        <ValidatorList network={network} rows={data.uncertainLeaving} title="CURRENT IDS WITH ZERO SNAPSHOT AND LIVE STAKE" color="var(--gold)" empty="" />
+      </details>}
+      {data.waterfall && <StakeWaterfall values={data.waterfall} />}
       {/* Stake movers */}
       {data.movers.length > 0 && (
         <div>
@@ -186,6 +196,22 @@ export default function NextSetProjection({ network }: { network: string }) {
       )}
     </div>
   );
+}
+
+function StakeWaterfall({ values }: { values: NonNullable<NextSetData['waterfall']> }) {
+  const { current, exits, retainedChange, entrants, projected } = values;
+  const afterExits = current + exits;
+  const afterRetention = afterExits + retainedChange;
+  const rows: [string, number, number][] = [
+    ['Current consensus', 0, current], ['Possible exits', current, afterExits],
+    ['Retained IDs · change', afterExits, afterRetention], ['New IDs', afterRetention, afterRetention + entrants],
+    ['Projected snapshot', 0, projected],
+  ];
+  const limit = Math.max(1, ...rows.flatMap(([, start, end]) => [start, end]));
+  return <section className="stake-waterfall"><h3>Consensus stake bridge</h3>
+    <p>Current voting weight to projected snapshot weight, including uncertain departures. Values are in MON.</p>
+    {rows.map(([name, start, end]) => <div key={name}><span>{name}</span><span className="bridge-track"><i style={{left: Math.min(start,end)/limit*100+'%', width: Math.abs(end-start)/limit*100+'%', background: end < start ? 'var(--text-muted)' : 'var(--gold)'}} /></span><b>{end > start && start > 0 ? '+' : ''}{fmtStake(end-start)}</b></div>)}
+  </section>;
 }
 
 function Tile({ label, value, color }: { label: string; value: string; color: string }) {

@@ -67,8 +67,8 @@ export async function GET(req: NextRequest) {
     // didn't respond (e.g. during a brief network blip).
     const blockNum = rpcHeight > 0 ? rpcHeight : execLedgerHeight;
 
-    const numCommits = findLatest(samples, 'monad_execution_ledger_num_commits')?.value ?? 0;
-    const numTxCommits = findLatest(samples, 'monad_execution_ledger_num_tx_commits')?.value ?? 0;
+    const numCommits = findLatest(samples, 'monad_execution_ledger_num_commits')?.value ?? null;
+    const numTxCommits = findLatest(samples, 'monad_execution_ledger_num_tx_commits')?.value ?? null;
     const peers = findLatest(samples, 'monad_peer_disc_num_peers')?.value ?? 0;
     const pendingPeers = findLatest(samples, 'monad_peer_disc_num_pending_peers')?.value ?? 0;
     const upstreamValidators = findLatest(samples, 'monad_peer_disc_num_upstream_validators')?.value ?? 0;
@@ -117,8 +117,8 @@ export async function GET(req: NextRequest) {
       clientVersion,
       ourBlockHeight: Math.round(blockNum),
       commits: {
-        totalBlocks: Math.round(numCommits),
-        totalTxs: Math.round(numTxCommits),
+        totalBlocks: numCommits == null ? null : Math.round(numCommits),
+        totalTxs: numTxCommits == null ? null : Math.round(numTxCommits),
       },
       peers: {
         active: Math.round(peers),

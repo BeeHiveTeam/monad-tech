@@ -1,15 +1,18 @@
 interface Props {
-  state: 'normal' | 'congested' | 'offline';
+  state: 'normal' | 'congested' | 'offline' | 'connecting' | 'unknown';
   reason: string;
 }
 
+const neutral = { bg: 'var(--surface)', border: 'var(--border)', fg: 'var(--text-muted)', dot: 'var(--text-muted)' };
 const COLORS = {
+  connecting: neutral, unknown: neutral,
   normal: { bg: 'rgba(76,175,110,0.1)', border: 'rgba(76,175,110,0.3)', fg: '#4CAF6E', dot: '#4CAF6E' },
   congested: { bg: 'rgba(201,168,76,0.1)', border: 'rgba(201,168,76,0.3)', fg: '#C9A84C', dot: '#C9A84C' },
   offline: { bg: 'rgba(224,82,82,0.1)', border: 'rgba(224,82,82,0.3)', fg: '#E05252', dot: '#E05252' },
 };
 
 const LABELS = {
+  connecting: 'Connecting', unknown: 'Unknown',
   normal: 'ONLINE — NORMAL',
   congested: 'CONGESTED',
   offline: 'OFFLINE / STOPPED',

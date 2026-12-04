@@ -17,7 +17,7 @@ export interface CompositeScore {
 }
 
 const AXIS_META: Array<{ key: keyof CompositeScore['axes']; label: string; tooltip: string }> = [
-  { key: 'reliability',     label: 'RELIABILITY',     tooltip: 'Health × uptime × recency. 40/40/20 weighted.' },
+  { key: 'reliability',     label: 'RELIABILITY',     tooltip: 'Health × observed participation × recency. 40/40/20 weighted.' },
   { key: 'production',      label: 'PRODUCTION',      tooltip: 'How close blocks-produced is to stake-weighted expected.' },
   { key: 'returns',         label: 'RETURNS',         tooltip: 'Inverse of commission. 0% → 100, 15% → 50, ≥30% → 0.' },
   { key: 'decentralization',label: 'DECENTRALIZATION',tooltip: 'Penalty for whale concentration. Lower stake-share = higher score.' },

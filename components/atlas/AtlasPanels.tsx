@@ -11,6 +11,7 @@ export default function AtlasPanels() {
           <p>Explore the geography and stake of Monad validators.</p>
         </div>
         <div className="snapshot">
+          <span>MonadInfra registry</span>
           <span id="fresh">Connecting</span>
           <time id="stamp"></time>
         </div>
@@ -18,7 +19,7 @@ export default function AtlasPanels() {
       <div className="notice" id="notice" role="status" hidden></div>
       <div className="metric-strip" aria-label="Registry overview">
         <div>
-          <span>Registered validators</span>
+          <span>Registered validator IDs</span>
           <strong id="total">—</strong>
         </div>
         <div>
@@ -31,7 +32,7 @@ export default function AtlasPanels() {
         </div>
         <div>
           <span>Mapped validators</span>
-          <strong id="coverage">—</strong>
+          <strong id="coverage">—</strong><small id="coverage-pct">—</small>
         </div>
       </div>
       <div className="workspace">
@@ -50,6 +51,7 @@ export default function AtlasPanels() {
               Hide map
             </button>
             <div className="map-tools">
+              <label className="sr" htmlFor="geo-metric">Map and country chart metric</label><select id="geo-metric"><option value="count">Validator count</option><option value="stake">Active stake</option></select>
               <label className="sr" htmlFor="place">
                 Choose city
               </label>
@@ -68,7 +70,7 @@ export default function AtlasPanels() {
               >
                 <defs>
                   <pattern id="dots" width="3.7" height="3.7" patternUnits="userSpaceOnUse">
-                    <circle cx="1.85" cy="1.85" r="1" fill="#545d51" />
+                    <circle cx="1.85" cy="1.85" r="1" fill="#828e79" />
                   </pattern>
                   <pattern id="honey" width="16" height="27.72" patternUnits="userSpaceOnUse">
                     <path
@@ -90,7 +92,7 @@ export default function AtlasPanels() {
                     id="land"
                     d={land}
                     fill="url(#dots)"
-                    stroke="#525749"
+                    stroke="#77836d"
                     strokeWidth=".34"
                     fillRule="evenodd"
                   />
@@ -167,7 +169,7 @@ export default function AtlasPanels() {
               <i className="icon" data-icon="globe"></i>
               <h2>Geographic distribution</h2>
             </div>
-            <span className="unit">Validators</span>
+            <span className="unit" id="geo-unit">Share of registered IDs</span>
           </div>
           <div className="inside">
             <div id="country-bars"></div>

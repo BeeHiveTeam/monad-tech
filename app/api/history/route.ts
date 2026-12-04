@@ -46,9 +46,9 @@ export interface HistoryPoint {
 
 function fmtTime(iso: string, range: string): string {
   const d = new Date(iso);
-  const hh = d.getHours().toString().padStart(2, '0');
-  const mm = d.getMinutes().toString().padStart(2, '0');
-  const ss = d.getSeconds().toString().padStart(2, '0');
+  const hh = d.getUTCHours().toString().padStart(2, '0');
+  const mm = d.getUTCMinutes().toString().padStart(2, '0');
+  const ss = d.getUTCSeconds().toString().padStart(2, '0');
   if (range === '5m' || range === '15m' || range === '1h') return `${hh}:${mm}:${ss}`;
   return `${hh}:${mm}`;
 }
@@ -87,7 +87,7 @@ export async function GET(req: NextRequest) {
       ),
       queryInflux(
         `SELECT mean(tps), mean(gas_gwei), mean(block_util_pct) FROM monad_chain ` +
-        `WHERE ${timeWhere} GROUP BY time(${interval}) fill(previous)`
+        `WHERE ${timeWhere} GROUP BY time(${interval}) fill(null)`
       ),
     ]);
 
@@ -118,7 +118,6 @@ export async function GET(req: NextRequest) {
       if (r[3] != null) p.util = parseFloat((r[3] as number).toFixed(2));
     }
     const points = Array.from(byTs.values())
-      .filter(p => p.cpu != null || p.mem != null || p.tps != null || p.gas != null || p.util != null)
       .sort((a, b) => a.ts - b.ts);
 
     return NextResponse.json({ points, range: effectiveRange });

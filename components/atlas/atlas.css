@@ -750,3 +750,12 @@
   font-size: 0.875rem;
   font-weight: 600;
 }
+
+.atlas-shell #coverage-pct { display:block; font-size:.74rem; color:var(--text-muted); font-variant-numeric:tabular-nums; }
+.atlas-shell .map-tools { display:flex; gap:5px; max-width:66%; min-width:0; }
+.atlas-shell .map-tools select { min-width:0; width:auto; }
+@media(max-width:700px) {
+  .atlas-shell .map-panel:not(.open) .map-tools { display:none; }
+  .atlas-shell .map-panel.open .map-tools { display:flex; flex:1 0 100%; }
+  .atlas-shell .map-tools select { flex:1; }
+}
