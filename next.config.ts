@@ -17,7 +17,10 @@ const nextConfig: NextConfig = {
     return [{ source: '/atlas', destination: '/', permanent: true }];
   },
   async headers() {
-    return [{ source: '/(.*)', headers: securityHeaders }];
+    return [
+      { source: '/(.*)', headers: securityHeaders },
+      { source: '/monad-tools-demo.html', headers: [{ key: 'X-Robots-Tag', value: 'noindex, follow' }] },
+    ];
   },
 };
 

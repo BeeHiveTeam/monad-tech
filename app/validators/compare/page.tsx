@@ -68,7 +68,11 @@ function shorten(addr: string): string {
 
 export default function CompareValidatorsPage() {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<main className="site-main" style={{paddingBlock:48}}>
+      <h1>Compare Monad validators</h1>
+      <p>Choose validators on the same network to compare stake, fees and observed participation side by side.</p>
+      <a href="/tools/validator-guide">How to check a Monad validator</a>
+    </main>}>
       <CompareInner />
     </Suspense>
   );

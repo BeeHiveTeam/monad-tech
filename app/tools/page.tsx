@@ -36,5 +36,10 @@ export default function ToolsHub() {
       <Link className="op-card" href={url('monitoring')}><span className="op-label">Observability ↗</span>
         <h2>Monitoring Stack</h2><p>Connect native Monad metrics and Node Exporter to Prometheus and Grafana.</p></Link>
     </div>
+    <Link href="/tools/validator-guide" className="op-card">
+      <span className="op-label">Validator guide ↗</span>
+      <h2>How to check a Monad validator</h2>
+      <p>Follow BeeHive #279 on Testnet and learn how to read stake, consensus status and map coverage.</p>
+    </Link>
   </ToolShell>;
 }

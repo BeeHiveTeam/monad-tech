@@ -12,9 +12,7 @@ const SITE_URL = "https://monad-tech.com";
 const SITE_NAME = "Monad Tech";
 const SITE_TITLE = "Monad Validator Atlas · Monad Tech";
 const SITE_DESCRIPTION =
-  "Explore the Monad mainnet and testnet validator map, registry, stake distribution, " +
-  "validator health, blocks, transactions, " +
-  "reorgs, incident timeline. Operated by BeeHive.";
+  "Explore Monad validators on Mainnet and Testnet. Map validator locations, compare stake and commission, and check network health with BeeHive.";
 const OG_IMAGE = `${SITE_URL}/og-image.svg`;
 
 export const metadata: Metadata = {
@@ -140,7 +138,7 @@ const structuredData = {
       inLanguage: "en-US",
       potentialAction: {
         "@type": "SearchAction",
-        target: `${SITE_URL}/validators?search={search_term_string}`,
+        target: `${SITE_URL}/validators/registry?q={search_term_string}`,
         "query-input": "required name=search_term_string",
       },
     },

@@ -122,5 +122,9 @@ function RegistryPage() {
 }
 
 export default function Page() {
-  return <Suspense fallback={<p>Loading validator registry…</p>}><RegistryPage /></Suspense>;
+  return <Suspense fallback={<main className="site-main" style={{paddingBlock:48}}>
+      <h1>Monad validator registry</h1>
+      <p>Find validators by name or ID in the MonadInfra snapshot. Check consensus membership, self stake and the observation time for the selected network.</p>
+      <a href="/tools/validator-guide">How to check a Monad validator</a>
+    </main>}><RegistryPage /></Suspense>;
 }

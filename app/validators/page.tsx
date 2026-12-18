@@ -200,7 +200,11 @@ function SortIcon({ active, dir }: { active: boolean; dir: 'asc' | 'desc' }) {
 // Wrap the inner page so the build doesn't bail.
 export default function ValidatorsPage() {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<main className="site-main" style={{paddingBlock:48}}>
+      <h1>Monad validators</h1>
+      <p>Explore the validator set on Mainnet or Testnet. Compare active stake, commission and participation in the sampled blocks.</p>
+      <a href="/tools/validator-guide">How to check a Monad validator</a>
+    </main>}>
       <ValidatorsPageInner />
     </Suspense>
   );

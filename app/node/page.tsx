@@ -1,5 +1,6 @@
 'use client';
 import { useState, useEffect } from 'react';
+import StreamHistory from './StreamHistory';
 import MetricTooltip from '@/components/MetricTooltip';
 import { useExplorerRecord } from '@/lib/useExplorerRecord';
 import HexBg from '@/components/HexBg';
@@ -718,6 +719,8 @@ export default function NodePage() {
 
           </>
           )}
+
+          <StreamHistory />
 
           {/* Log panel */}
           <LogPanel range={range} customWindow={customWindow} />

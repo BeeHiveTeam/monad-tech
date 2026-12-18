@@ -37,13 +37,13 @@ function anonId(ip: string, ua: string): string {
 }
 
 function parseBrowser(ua: string): string {
-  if (!ua) return 'unknown';
+  // Some crawlers include a full Chrome user agent before identifying themselves.
+  if (!ua || /bot\b|spider|crawl|slurp|headless|preview|lighthouse|monitor|facebookexternal|wget|curl|python|go-http|puppeteer|playwright|scan|phantom/i.test(ua)) return 'Bot';
   if (/\bEdg\//.test(ua)) return 'Edge';
   if (/\bOPR\/|\bOpera\//.test(ua)) return 'Opera';
   if (/\bFirefox\//.test(ua)) return 'Firefox';
   if (/\bChrome\//.test(ua) && !/\bChromium\//.test(ua)) return 'Chrome';
   if (/\bSafari\//.test(ua) && !/\bChrome\//.test(ua)) return 'Safari';
-  if (/\bbot\b|spider|crawler|slurp/i.test(ua)) return 'Bot';
   return 'Other';
 }
 
@@ -71,6 +71,8 @@ function parseOs(ua: string): string {
 // Known routes are kept as-is; everything else collapses to '/other'.
 // Taken from the actual route directories under app/, not from memory.
 const KNOWN_PATHS = new Set([
+  '/overview', '/validators/registry', '/validators/compare', '/network/concentration',
+  '/tools/monitoring', '/tools/monad-tools', '/tools/rpcs', '/tools/scripts', '/tools/validator-guide',
   '/', '/address', '/admin', '/beehive', '/block', '/delegate', '/incidents',
   '/my-delegations', '/network', '/node', '/tools', '/tx', '/validators',
 ]);
@@ -78,6 +80,7 @@ const KNOWN_PATHS = new Set([
 function normalizePath(p: string): string {
   // Strip query/hash first — they are caller-controlled too.
   const clean = p.split('?')[0].split('#')[0];
+  if (KNOWN_PATHS.has(clean)) return clean;
   // Collapse the WHOLE path under a dynamic prefix, not just its first segment. Matching
   // [^/?#]+ left everything after it intact — /block/1/AAAA became /block/:n/AAAA, which then
   // passed the startsWith() gate below and was written verbatim. 5000 crafted paths produced
@@ -92,7 +95,7 @@ function normalizePath(p: string): string {
       || collapsed.startsWith('/validators/:addr') || collapsed.startsWith('/address/:addr')) {
     return collapsed;
   }
-  return KNOWN_PATHS.has(collapsed) ? collapsed : '/other';
+  return '/other';
 }
 
 // Referrer hostnames are equally caller-controlled. Bound the distinct set: once the cap is hit
@@ -110,9 +113,8 @@ function normalizeReferrer(r: string | null): string {
   if (!r) return 'direct';
   try {
     const u = new URL(r);
-    // Both the old subdomain (monad-tech.bee-hive.work + bee-hive.work) and the
-    // new root domain (monad-tech.com) should count as internal, not external.
-    if (u.hostname.endsWith('bee-hive.work')) return 'internal';
+    if (u.hostname === 'monad-tech.bee-hive.work') return 'internal';
+    if (u.hostname === 'bee-hive.work' || u.hostname === 'www.bee-hive.work') return 'bee-hive.work';
     if (u.hostname === 'monad-tech.com' || u.hostname.endsWith('.monad-tech.com')) return 'internal';
     if (!/^[a-z0-9.-]{1,64}$/i.test(u.hostname)) return 'other';
     return boundReferrer(u.hostname.toLowerCase());
@@ -153,6 +155,10 @@ export async function POST(req: NextRequest) {
   }
 
   // Sanitize inputs
+  if (!body || (body.path != null && typeof body.path !== 'string') ||
+      (body.referrer != null && typeof body.referrer !== 'string')) {
+    return NextResponse.json({ error: 'bad body' }, { status: 400 });
+  }
   const rawPath = (body.path || '/').slice(0, 200);
   const path = normalizePath(rawPath);
   const referrer = normalizeReferrer(body.referrer ?? null).slice(0, 80);
@@ -171,7 +177,8 @@ export async function POST(req: NextRequest) {
     || '0.0.0.0').slice(0, 64);
 
   // CF-IPCountry is set by Cloudflare if the site is proxied through it.
-  const country = (req.headers.get('cf-ipcountry') || 'XX').slice(0, 4).toUpperCase();
+  const code = req.headers.get('cf-ipcountry') || '';
+  const country = /^[A-Z]{2}$/.test(code) ? code : 'XX';
 
   const visitor = anonId(ip, ua);
 

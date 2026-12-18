@@ -22,6 +22,7 @@
 
 import { influxFetch } from './influxFetch';
 import WebSocket from 'ws';
+import { WsHistory, type Failure } from './wsHistory';
 
 // ── Config ────────────────────────────────────────────────────────────────
 import { MONAD_WS_URL as WS_URL, MONAD_RPC_URL as HTTP_RPC, INFLUX_DB } from './config';
@@ -393,12 +394,15 @@ function fresh(now = Date.now()) {
     now - S.lastAdvanceAt <= STALL_MS && freshTimestamp(b.timestamp, now));
 }
 
-function reset(ws: WebSocket, reason: string) {
+let history: WsHistory | undefined;
+
+function reset(ws: WebSocket, reason: Failure) {
   if (S.ws !== ws) return;
   S.ws = null;
   S.connected = false;
   S.subscriptionId = null;
   S.lastError = reason;
+  history?.drop(reason, S.tip, S.reconnectAttempts);
   ws.terminate();
   scheduleReconnect();
 }
@@ -410,6 +414,7 @@ function scheduleReconnect() {
     S.reconnectTimer = null;
     S.reconnectAttempts++;
     S.reconnects++;
+    history?.retry(S.tip, S.reconnectAttempts);
     connect();
   }, delay);
 }
@@ -421,6 +426,7 @@ function connect() {
     ws = new WebSocket(WS_URL, { handshakeTimeout: 8000, maxPayload: 2 ** 20 });
   } catch {
     S.lastError = 'Connection failed';
+    history?.drop('Connection failed', S.tip, S.reconnectAttempts);
     scheduleReconnect();
     return;
   }
@@ -456,6 +462,7 @@ function connect() {
     S.tip = num;
     S.pushCount++;
     S.lastAdvanceAt = now;
+    history?.advance(num, S.reconnectAttempts);
     S.reconnectAttempts = 0;
     S.lastError = null;
     void enrichBlock(block.number);
@@ -479,6 +486,7 @@ export function startWsBlockStream() {
     connect();
     return;
   }
+  history = new WsHistory();
   void hydrateAggregateFromInflux().finally(connect);
   setInterval(() => { void writeAggregateSnapshot(); }, AGGREGATE_WRITE_INTERVAL_MS);
 }
