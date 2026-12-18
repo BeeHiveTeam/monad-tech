@@ -1,3 +1,4 @@
+import Script from "next/script";
 import type { Metadata } from "next";
 import "./fonts.css";
 import "./globals.css";
@@ -187,16 +188,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body>
-        <Suspense fallback={null}><NetworkQuerySync /><AnalyticsTracker /></Suspense>
-        <TableScrollHints />
-        {children}
-        <Footer />
+        <Suspense fallback={null}><NetworkQuerySync /><AnalyticsTracker>
         {/* Cloudflare Web Analytics — RUM + Core Web Vitals */}
-        <script
-          defer
+        <Script
+          strategy="afterInteractive"
           src="https://static.cloudflareinsights.com/beacon.min.js"
           data-cf-beacon='{"token": "786ed0bbe18c4f879856da3c8cf8131d"}'
         />
+        </AnalyticsTracker></Suspense>
+        <TableScrollHints />
+        {children}
+        <Footer />
       </body>
     </html>
   );

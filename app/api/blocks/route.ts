@@ -1,3 +1,5 @@
+import { getValidatorIdForBlock } from '@/lib/beneficiaryMap';
+import { getChainDataById } from '@/lib/validator-registry';
 import { NextRequest, NextResponse } from 'next/server';
 import { getLatestBlocksBatched } from '@/lib/rpc';
 import { NETWORKS, NetworkId } from '@/lib/networks';
@@ -23,9 +25,17 @@ export async function GET(req: NextRequest) {
     // bypass it for mainnet (we'd serve testnet block numbers under the
     // mainnet view otherwise — confusing-looking "stale" data on the
     // Latest Blocks table).
+    const producer = (height: number) => {
+      const validatorId = getValidatorIdForBlock(height, network);
+      const address = validatorId == null ? null : getChainDataById(network).get(validatorId)?.authAddress;
+      return address && /^0x[0-9a-f]{40}$/i.test(address) && !/^0x0+$/i.test(address)
+        ? { validatorId, validatorAddress: address.toLowerCase() }
+        : { validatorId: null, validatorAddress: null };
+    };
     const ring = network === 'testnet' ? getRingBlocks(20) : [];
     if (ring.length >= 20) {
       const blocks = ring.map(b => ({
+        ...producer(b.number),
         number: b.number,
         timestamp: b.timestamp,
         txCount: b.txCount,
@@ -36,7 +46,7 @@ export async function GET(req: NextRequest) {
         size: b.size,
       }));
       return NextResponse.json({ blocks, source: 'ws-ring' }, {
-        headers: { 'Cache-Control': 'public, s-maxage=2, stale-while-revalidate=10' },
+        headers: { 'Cache-Control': 'no-store' },
       });
     }
 
@@ -46,7 +56,9 @@ export async function GET(req: NextRequest) {
       number: string; timestamp: string; transactions: unknown[];
       gasUsed: string; gasLimit: string; miner: string; hash: string; size: string;
     }>;
+    if (!rawBlocks.length) throw new Error('No current blocks');
     const blocks = rawBlocks.map((b) => ({
+      ...producer(Number(b.number)),
       number: parseInt(b.number, 16),
       timestamp: parseInt(b.timestamp, 16),
       txCount: Array.isArray(b.transactions) ? b.transactions.length : null,
@@ -57,9 +69,9 @@ export async function GET(req: NextRequest) {
       size: parseInt(b.size, 16),
     }));
     return NextResponse.json({ blocks, source: 'rpc-fallback' }, {
-      headers: { 'Cache-Control': 'public, s-maxage=10, stale-while-revalidate=30' },
+      headers: { 'Cache-Control': 'no-store' },
     });
   } catch (err) {
-    return apiError(err, 500, 'blocks');
+    return apiError(err, 503, 'blocks');
   }
 }

@@ -21,7 +21,7 @@ interface CacheEntry {
   data: unknown;
 }
 const cache = new Map<NetworkId, CacheEntry>();
-const refreshing = new Map<NetworkId, boolean>();
+const refreshing = new Map<NetworkId, Promise<void>>();
 
 async function computeValidators(network: NetworkId) {
   // Testnet uses our own validator (faster + higher limits) when MONAD_RPC_URL
@@ -224,12 +224,14 @@ function snapshotResponse(raw: unknown) {
 }
 
 function refreshInBackground(network: NetworkId) {
-  if (refreshing.get(network)) return;
-  refreshing.set(network, true);
-  computeValidators(network)
+  const pending = refreshing.get(network);
+  if (pending) return pending;
+  const task = computeValidators(network)
     .then(data => { cache.set(network, { ts: Date.now(), data }); setListResult(network, data); })
     .catch(err => { console.error('[validators] background refresh failed:', err); })
-    .finally(() => { refreshing.set(network, false); });
+    .finally(() => { refreshing.delete(network); });
+  refreshing.set(network, task);
+  return task;
 }
 
 // Warm up cache on server start
@@ -247,17 +249,18 @@ export async function GET(req: NextRequest) {
 
   const cachedSource = (cached?.data as { source?: string } | undefined)?.source;
   const ringReady = hasValidatorRingSample(network);
-  const freshnessTtl = cachedSource === 'ws-ring' || ringReady ? 30_000 : FRESH_TTL_MS;
+  const freshnessTtl = network === 'mainnet' ? FRESH_TTL_MS
+    : (cachedSource === 'ws-ring') !== ringReady ? 0 : 20_000;
   if (cached && age < freshnessTtl) {
     return NextResponse.json(snapshotResponse(cached.data));
   }
 
-  // Kick off a refresh in background regardless; serve whatever we have.
-  refreshInBackground(network);
-
+  const updating = refreshInBackground(network);
   if (cached) {
-    // Serve stale copy while refresh runs.
-    return NextResponse.json(snapshotResponse(cached.data));
+    // A source transition or expired sample must not serve a frozen live window.
+    if (network === 'testnet' && (!freshnessTtl || snapshotResponse(cached.data).stale)) await updating;
+    const latest = cache.get(network) ?? cached;
+    return NextResponse.json(snapshotResponse(latest.data), { headers: { 'Cache-Control': 'no-store' } });
   }
 
   // No cache at all — tell client we're building. Client retries on interval.

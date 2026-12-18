@@ -18,7 +18,7 @@ import {
 
 export const dynamic = 'force-dynamic';
 
-const CACHE_TTL = 60_000;
+const CACHE_TTL = 20_000;
 const cache = new Map<string, { ts: number; data: unknown }>();
 
 function round1(x: number): number {

@@ -8,11 +8,11 @@ import type { NetworkId } from '@/lib/networks';
 interface Props {
   network: NetworkId;
   onNetworkChange: (network: NetworkId) => void;
-  liveState?: 'live' | 'loading' | 'offline' | 'unavailable';
+  liveState?: 'live' | 'loading' | 'offline' | 'unavailable' | 'idle';
   lastUpdate?: Date | null;
   showStatus?: boolean;
 }
-const statusLabels = { live: 'Live', offline: 'Offline', loading: 'Connecting…', unavailable: 'Unavailable' };
+const statusLabels = { idle: 'Enter address', live: 'Live', offline: 'Offline', loading: 'Connecting…', unavailable: 'Unavailable' };
 
 export default function SiteHeader({ network, onNetworkChange, liveState = 'live', lastUpdate, showStatus = true }: Props) {
   return <header className="atlas-header">

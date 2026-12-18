@@ -114,7 +114,7 @@ export default function MyDelegationsPage() {
   const resultMatches = data?.network === network && data.address.toLowerCase() === submitted;
   const visibleData = resultMatches ? data : null;
   const stale = !!visibleData && (!Number.isFinite(visibleData.fetchedAt) || now - visibleData.fetchedAt > 60_000);
-  const liveState = loading ? 'loading'
+  const liveState = !submitted ? 'idle' : loading ? 'loading'
     : err || building || !visibleData?.complete || visibleData.partial || stale ? 'offline' : 'live';
 
   const onSubmit = (e: React.FormEvent) => {

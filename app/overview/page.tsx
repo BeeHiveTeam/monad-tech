@@ -115,7 +115,7 @@ export default function Home() {
           fetch(`/api/blocks?network=${network}`, { signal }),
           fetch(`/api/transactions?network=${network}`, { signal }),
         ]);
-        if (!statsRes.ok) throw new Error('Stats fetch failed');
+        if (!statsRes.ok) throw new Error('Current block source unavailable');
         const [statsData, blocksData, txsData] = await Promise.all([statsRes.json(), blocksRes.json(), txsRes.json()]);
         if (signal.aborted) return;
         const received = new Date();
@@ -124,13 +124,13 @@ export default function Home() {
           const prior = prev?.network === network ? prev : null;
           return { network, stats: statsData.blockNumber ? statsData : prior?.stats ?? null,
             lastUpdate: statsData.blockNumber ? received : prior?.lastUpdate ?? null,
-            blocks: blocksData.blocks ?? prior?.blocks ?? [], txs: txsData.transactions ?? prior?.txs ?? [],
+            blocks: blocksData.blocks ?? [], txs: txsData.transactions ?? [],
             error: null, failCount: 0 };
         });
       } catch (e) {
         if (!signal.aborted) setSnapshot(prev => {
           const prior = prev?.network === network ? prev : null;
-          return { network, stats: prior?.stats ?? null, blocks: prior?.blocks ?? [], txs: prior?.txs ?? [],
+          return { network, stats: null, blocks: [], txs: [],
             lastUpdate: prior?.lastUpdate ?? null, error: String(e), failCount: (prior?.failCount ?? 0) + 1 };
         });
       } finally {
@@ -155,9 +155,9 @@ export default function Home() {
   //   - Last successful update older than 30s → 'offline' (stale data)
   //   - Otherwise → 'live' (ignore flaky single-request errors)
   const timeSinceUpdate = lastUpdate ? now - lastUpdate.getTime() : Infinity;
-  const liveState: 'live' | 'loading' | 'offline' =
+  const liveState: 'live' | 'loading' | 'unavailable' =
     !stats && loading ? 'loading' :
-    failCount >= 3 || timeSinceUpdate > 30_000 ? 'offline' :
+    failCount > 0 || timeSinceUpdate > 30_000 || stats?.stale ? 'unavailable' :
     'live';
 
   return (
@@ -236,7 +236,7 @@ export default function Home() {
             gridTemplateColumns: 'repeat(auto-fit, minmax(min(360px, 100%), 1fr))',
             gap: 12, marginBottom: 24,
           }}>
-            {stats && !error && (stats.sampleSize ?? 0) > 0 && (!stats.stale || stats.health.state === 'offline') ? (
+            {stats && !error && (stats.sampleSize ?? 0) > 0 && !stats.stale ? (
               <HealthBadge state={stats.health.state} reason={stats.health.reason} />
             ) : (
               <HealthBadge state={error || stats ? 'unknown' : 'connecting'} reason={error || stats ? 'No current network measurements.' : 'Waiting for the first network measurement.'} />

@@ -15,7 +15,7 @@ const LABELS = {
   connecting: 'Connecting', unknown: 'Unknown',
   normal: 'ONLINE — NORMAL',
   congested: 'CONGESTED',
-  offline: 'OFFLINE / STOPPED',
+  offline: 'DATA UNAVAILABLE',
 };
 
 export default function HealthBadge({ state, reason }: Props) {

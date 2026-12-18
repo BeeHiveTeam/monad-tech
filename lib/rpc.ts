@@ -1,3 +1,4 @@
+import { recentTestnetBlocks, recentMainnetBlocks } from './recentRpc';
 import { NETWORKS, NetworkId } from './networks';
 import { rpcUrlFor, rotateMainnetRpc, isTransientRpcError } from './mainnetRpcFallback';
 
@@ -115,54 +116,9 @@ export async function getLatestBlocksBatched(
   network: NetworkId,
   count: number,
   fullTx = false,
-  batchSize?: number,
-  pauseMs?: number,
 ) {
-  const local = !!(network === 'testnet' && process.env.MONAD_RPC_URL);
-  const latestHex = await rpcCall<string>(network, 'eth_blockNumber');
-  const latest = parseInt(latestHex, 16);
-
-  if (local) {
-    // Use JSON-RPC batching: one HTTP request per batch. Default batch=500.
-    // Between batches pause `pauseMs` (default 200ms for local) so a long
-    // multi-batch fetch (e.g. 5000-block validators refresh) doesn't saturate
-    // the RPC's triedb_env channel or block the Node.js event loop, which
-    // would in turn cause tpsCollector to skip ticks and burst-catch-up.
-    const _batchSize = batchSize ?? 500;
-    const _pauseMs = pauseMs ?? 200;
-    const all: unknown[] = [];
-    for (let offset = 0; offset < count; offset += _batchSize) {
-      const size = Math.min(_batchSize, count - offset);
-      const requests = Array.from({ length: size }, (_, i) => ({
-        method: 'eth_getBlockByNumber',
-        params: [`0x${(latest - offset - i).toString(16)}`, fullTx],
-      }));
-      const results = await rpcBatch(network, requests);
-      all.push(...results.filter(Boolean));
-      if (_pauseMs > 0 && offset + _batchSize < count) {
-        await new Promise(r => setTimeout(r, _pauseMs));
-      }
-    }
-    return all;
-  }
-
-  // Public RPC: parallel individual requests with rate-limit pauses
-  const _batchSize = batchSize ?? 40;
-  const _pauseMs = pauseMs ?? 1100;
-  const all: unknown[] = [];
-  for (let offset = 0; offset < count; offset += _batchSize) {
-    const size = Math.min(_batchSize, count - offset);
-    const batch = Array.from({ length: size }, (_, i) => {
-      const tag = `0x${(latest - offset - i).toString(16)}`;
-      return rpcCall(network, 'eth_getBlockByNumber', [tag, fullTx]).catch(() => null);
-    });
-    const results = await Promise.all(batch);
-    all.push(...results.filter(Boolean));
-    if (_pauseMs > 0 && offset + _batchSize < count) {
-      await new Promise(r => setTimeout(r, _pauseMs));
-    }
-  }
-  return all;
+  return network === 'testnet' ? recentTestnetBlocks(count, fullTx)
+    : recentMainnetBlocks(count, fullTx, getRpcUrl(network), () => rotateMainnetRpc('Block sample unavailable'));
 }
 
 export async function getChainId(network: NetworkId): Promise<number> {

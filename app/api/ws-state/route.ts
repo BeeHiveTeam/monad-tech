@@ -1,3 +1,4 @@
+import { getBeneficiaryMapState } from '@/lib/beneficiaryMap';
 import { NextResponse } from 'next/server';
 import { getStreamState } from '@/lib/wsBlockStream';
 
@@ -8,7 +9,7 @@ export const dynamic = 'force-dynamic';
 // → push migration to verify the consumer is healthy before refactoring
 // /api/blocks etc. to read from the ring.
 export async function GET() {
-  return NextResponse.json(getStreamState(), {
+  return NextResponse.json({ ...getStreamState(), scanner: getBeneficiaryMapState() }, {
     headers: { 'Cache-Control': 'no-store' },
   });
 }

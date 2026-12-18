@@ -2,7 +2,6 @@ import { influxFetch } from '@/lib/influxFetch';
 import { NextRequest, NextResponse } from 'next/server';
 import { apiError } from '@/lib/apiError';
 import { getGasPrice, getLatestBlocksBatched } from '@/lib/rpc';
-import { getTipNumber } from '@/lib/tipCache';
 import { computeChainStats, SampledBlock } from '@/lib/chainStats';
 import { getEpochState } from '@/lib/epochState';
 import { NETWORKS, NetworkId } from '@/lib/networks';
@@ -67,12 +66,10 @@ export async function GET(req: NextRequest) {
 
     // gasPrice is not in newHeads push; still needs eth_gasPrice. One method
     // per request, plus optional fallback for blocks.
-    const tipPromise = ringSource ? Promise.resolve(latestBlockNum) : getTipNumber(network);
     const blocksPromise = ringSource
       ? Promise.resolve([] as unknown[])
       : getLatestBlocksBatched(network, 10, false);
-    const [blockNumber, gasPrice, recentBlocks, epochResult] = await Promise.allSettled([
-      tipPromise,
+    const [gasPrice, recentBlocks, epochResult] = await Promise.allSettled([
       getGasPrice(network),
       blocksPromise,
       getEpochState(network),
@@ -90,13 +87,19 @@ export async function GET(req: NextRequest) {
         gasUsed: parseInt(b.gasUsed, 16),
         gasLimit: parseInt(b.gasLimit, 16),
       }));
-      latestBlockNum = blockNumber.status === 'fulfilled' ? Number(blockNumber.value) : 0;
+      latestBlockNum = latestBlock ? Number(latestBlock.number) : 0;
       latestBlockTs = latestBlock ? parseInt(latestBlock.timestamp, 16) : 0;
       txInLatest = latestBlock
         ? (Array.isArray(latestBlock.transactions) ? latestBlock.transactions.length : null)
         : null;
     }
 
+    const ageMs = Date.now() - latestBlockTs * 1000;
+    if (!latestBlockNum || !Number.isFinite(ageMs) || ageMs < -5000 || ageMs > 30_000) {
+      return NextResponse.json({ blockNumber: null, latestBlockTimestamp: null, stale: true, source: 'unavailable',
+        health: { state: 'unknown', reason: 'No current block source' } },
+        { status: 503, headers: { 'Cache-Control': 'no-store' } });
+    }
     const measured = computeChainStats(recent);
     const tps = measured.tps;
     const avgBlockTime = measured.avgBlockTime;
@@ -124,15 +127,10 @@ export async function GET(req: NextRequest) {
     // Health analysis
     // Monad has no public mempool (local mempool per validator, not queryable).
     // Congestion signals: block utilization, block time drift, gas price spike.
-    let health: 'normal' | 'congested' | 'offline' = 'normal';
+    let health: 'normal' | 'congested' = 'normal';
     let healthReason = 'Network is running smoothly';
 
-    if (!latestBlockNum || secondsSinceLastBlock > 30) {
-      health = 'offline';
-      healthReason = latestBlockNum
-        ? `No new blocks for ${secondsSinceLastBlock}s`
-        : 'RPC did not return a block';
-    } else {
+    {
       const signals: string[] = [];
       if (avgGasUtilization != null && avgGasUtilization > 85) signals.push(`block utilization ${avgGasUtilization.toFixed(0)}%`);
       if (avgBlockTime != null && avgBlockTime > 3) signals.push(`block time ${avgBlockTime.toFixed(1)}s`);
@@ -146,7 +144,7 @@ export async function GET(req: NextRequest) {
 
     // Never persist missing or stale measurements as real zero readings.
     const fresh = latestBlockNum > 0 && secondsSinceLastBlock <= 30;
-    if (network === 'testnet' && fresh) {
+    if (network === 'testnet' && fresh && process.env.MONAD_BACKGROUND_DISABLED !== '1') {
       const fields = [`block=${latestBlockNum}i`];
       if (txInLatest != null) fields.push(`txs_in_block=${txInLatest}i`);
       if (tps != null) fields.push(`tps=${tps.toFixed(3)}`);
@@ -184,7 +182,7 @@ export async function GET(req: NextRequest) {
         reason: healthReason,
       },
       source: ringSource ? 'ws-ring' : 'rpc-fallback',
-    });
+    }, { headers: { 'Cache-Control': 'no-store' } });
   } catch (err) {
     return apiError(err, 500, 'stats');
   }

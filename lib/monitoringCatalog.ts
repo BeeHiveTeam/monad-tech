@@ -1,16 +1,3 @@
-/**
- * BeeHive monitoring stack catalog (BeeHiveTeam/monad-grafana).
- *
- * Mirrors the pattern of `lib/scriptsCatalog.ts` (single GitHub repo with
- * cached metadata enrichment) but exposes a single stack entry instead of
- * a list of bash scripts. The stack consists of multiple Docker containers
- * (Prometheus + Grafana + RPC exporter + node-exporter) deployed by one
- * install.sh script.
- *
- * Cache: 10 minutes per repo (GitHub unauthenticated rate limit is 60 req/h
- * per IP). Fits well within budget.
- */
-
 const REPO_OWNER = 'BeeHiveTeam';
 const REPO_NAME = 'monad-grafana';
 const REPO_BRANCH = 'main';
@@ -57,55 +44,22 @@ export interface MonitoringCatalogResponse {
   cacheAgeSeconds: number;
 }
 
-const STATIC_STACK: MonitoringStack = {
+export const STATIC_STACK: MonitoringStack = {
   name: 'monad-grafana',
-  purpose: 'Self-hosted Grafana + Prometheus monitoring for a Monad node',
-  description:
-    "Three Docker containers (Prometheus + Grafana + RPC exporter) plus a node-exporter " +
-    "sidecar that scrape Monad's bundled OpenTelemetry collector on :8889. Renders a " +
-    "47-panel dashboard covering sync status, vote delay, consensus events, system " +
-    "resources, disk, network, txpool, raptorcast traffic, and 20+ error categories. " +
-    "Auto-installer handles UFW, chrony, hostmetrics overlay, healthcheck. Loopback-only " +
-    "by default for security; --public flag exposes Grafana :3000 if you want it " +
-    "reachable from outside the host.",
-  highlights: [
-    '47-panel dashboard, datasource-templated — works with multiple Prometheus instances',
-    'Auto-detects otelcol (core) vs otelcol-contrib at runtime',
-    'No hardcoded NVMe/NIC device names — adapts to your host',
-    '~95 MB RAM, ~0.1% CPU — designed not to interfere with the Monad node itself',
-    'Container logs rotated (json-file 10 MB × 3) — won\'t fill disk',
-    'Healthcheck script for cron or CI: `/opt/monad-grafana/scripts/healthcheck.sh`',
-  ],
+  purpose: 'Self-hosted monitoring for Monad nodes',
+  description: 'Prometheus collects native BFT and optional RPC metrics alongside host measurements from Node Exporter. Grafana displays these time series.',
+  highlights: ['Native metrics', 'Separate monitoring host or all-in-one installation'],
   components: [
-    {
-      name: 'prometheus',
-      port: '9090 (loopback)',
-      image: 'prom/prometheus:v2.55.0',
-      purpose: 'Scrapes Monad otelcol :8889 + sidecar RPC exporter. 30 days / 10 GB retention.',
-    },
-    {
-      name: 'grafana',
-      port: '3000 (loopback, or 0.0.0.0 with --public)',
-      image: 'grafana/grafana:11.3.0',
-      purpose: 'Renders the 47-panel dashboard. Prometheus pre-provisioned as default datasource.',
-    },
-    {
-      name: 'monad-rpc-exporter',
-      port: '9101 (loopback)',
-      image: 'python:3.12-alpine',
-      purpose: 'Stdlib-only Python sidecar (no pip deps). Polls JSON-RPC for block height + sync gap, reads /proc for service uptime. Runs as nobody (uid 65534).',
-    },
-    {
-      name: 'node-exporter',
-      port: '9100 (loopback)',
-      image: 'prom/node-exporter:v1.8.2',
-      purpose: 'Standard Prometheus host metrics — CPU, RAM, disk, network. Complements otelcol\'s monad_* metrics.',
-    },
+    {name: 'Monad BFT', port: '9143', image: 'Native', purpose: 'Consensus, peers and ledger activity.'},
+    {name: 'Monad RPC', port: '9144', image: 'Native', purpose: 'Request counts and latency when RPC is installed.'},
+    {name: 'Node Exporter', port: '9100', image: 'Node Exporter', purpose: 'CPU, memory, filesystems, disk I/O and network traffic.'},
+    {name: 'Prometheus', port: '9090', image: 'Prometheus', purpose: 'Collect and store time series from the configured targets.'},
+    {name: 'Grafana', port: '3000', image: 'Grafana', purpose: 'Explore metrics and dashboards through a private connection.'},
   ],
   rawUrl: `https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/${REPO_BRANCH}/install.sh`,
   githubUrl: `https://github.com/${REPO_OWNER}/${REPO_NAME}`,
   readmeUrl: `https://github.com/${REPO_OWNER}/${REPO_NAME}#readme`,
-  installCmd: `curl -fsSL https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/${REPO_BRANCH}/install.sh | sudo bash`,
+  installCmd: 'git clone https://github.com/BeeHiveTeam/monad-grafana.git\ncd monad-grafana\nless install.sh\nsudo bash ./install.sh',
   installCmdManual: `git clone https://github.com/${REPO_OWNER}/${REPO_NAME}.git\ncd ${REPO_NAME}\nless install.sh           # review before running\nsudo ./install.sh`,
   upgradeCmd: 'sudo /opt/monad-grafana/install.sh --upgrade',
   uninstallCmd: 'sudo /opt/monad-grafana/install.sh --uninstall',

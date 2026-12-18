@@ -10,6 +10,8 @@ interface Block {
   gasUsed: number;
   gasLimit: number;
   miner: string;
+  validatorAddress?: string | null;
+  validatorId?: number | null;
   hash: string;
 }
 
@@ -57,7 +59,7 @@ export default function BlocksTable({ blocks, network }: Props) {
             <th style={{ textAlign: 'left', ...nowrap, width: '20%' }}>Age</th>
             <th style={{ textAlign: 'right', ...nowrap, width: '10%' }}>Txns</th>
             <th style={{ textAlign: 'left', ...nowrap, width: '22%' }}>Gas Used</th>
-            <th style={{ textAlign: 'left', ...nowrap, width: '30%' }}>Validator</th>
+            <th style={{ textAlign: 'left', ...nowrap, width: '30%' }}>Producer / beneficiary</th>
           </tr>
         </thead>
         <tbody>
@@ -82,11 +84,11 @@ export default function BlocksTable({ blocks, network }: Props) {
               <td style={nowrap}>{gasBar(b.gasUsed, b.gasLimit)}</td>
               <td style={{ fontFamily: 'DM Mono, monospace', fontSize: 12, ...nowrap }}>
                 <Link
-                  href={`/validators/${b.miner}?network=${network}`}
+                  href={b.validatorAddress ? `/validators/${b.validatorAddress}?network=${network}` : `/address/${b.miner}?network=${network}`}
                   style={{ color: 'var(--gold-dim)', textDecoration: 'none' }}
-                  title={b.miner}
+                  title={b.validatorAddress ? `Validator #${b.validatorId} · ${b.validatorAddress}` : `Beneficiary ${b.miner}`}
                 >
-                  {short(b.miner)}
+                  {b.validatorAddress ? `Validator #${b.validatorId}` : short(b.miner)}
                 </Link>
               </td>
             </tr>

@@ -129,6 +129,10 @@ export default function ValidatorDetailPage() {
         const r = await fetch(`/api/validators/${address}?network=${network}`, { signal: controller.signal });
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
         const d = await r.json();
+        if (!controller.signal.aborted && d.registered === false && d.registry?.complete && !d.registry.stale && !d.info && /^0x[0-9a-f]{40}$/.test(address)) {
+          window.location.replace(`/address/${address}?network=${network}`);
+          return;
+        }
         if (!controller.signal.aborted) { setData(d); setLoading(false); }
       } catch {
         if (!controller.signal.aborted) {
@@ -186,7 +190,7 @@ export default function ValidatorDetailPage() {
 
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: 22, color: 'var(--gold)', letterSpacing: '0.06em', lineHeight: 1.3, margin: 0, fontWeight: 400, overflowWrap: 'anywhere' }}>
-                      {data.info?.moniker ?? 'Unknown Validator'}
+                      {data.info?.moniker ?? 'Validator identity unavailable'}
                     </h1>
                     <div style={{ fontFamily: 'DM Mono, monospace', fontSize: 12, color: 'var(--text-muted)', marginTop: 4, wordBreak: 'break-all' }}>
                       {data.address}
@@ -348,7 +352,7 @@ export default function ValidatorDetailPage() {
                 </div>
               </div>
               {/* Delegation activity — staking-precompile transactions targeting this address */}
-              {network === 'testnet' && <DelegatorsPanel address={data.address} />}
+              {network === 'testnet' && data.registered && <DelegatorsPanel address={data.address} />}
             </>
           ) : null}
 

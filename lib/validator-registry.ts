@@ -202,7 +202,7 @@ export function getChainDataById(network: NetworkId = 'testnet'): Map<number, Ch
   return _chainByIdMap.get(network) ?? new Map();
 }
 
-async function fetchConsensusSet(rpcUrl: string): Promise<Set<number>> {
+export async function fetchConsensusSet(rpcUrl: string, tag = 'latest', signal?: AbortSignal): Promise<Set<number>> {
   const ids = new Set<number>();
   let startIndex = 0;
   // Hard cap at 5 pages = 500 IDs to avoid infinite loop on broken RPC.
@@ -214,29 +214,33 @@ async function fetchConsensusSet(rpcUrl: string): Promise<Set<number>> {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         jsonrpc: '2.0', id: 1, method: 'eth_call',
-        params: [{ to: STAKING_PRECOMPILE, data }, 'latest'],
+        params: [{ to: STAKING_PRECOMPILE, data }, tag],
       }),
-      signal: AbortSignal.timeout(15_000),
+      signal: signal ?? AbortSignal.timeout(15_000),
     });
     if (!res.ok) throw new Error(`getConsensusValidatorSet HTTP ${res.status}`);
     const j = await res.json() as { result?: string; error?: { message: string } };
     if (j.error) throw new Error(j.error.message);
     const raw = j.result ?? '';
-    if (raw.length < 130) break;
+    if (!/^0x[0-9a-f]{256,}$/i.test(raw) || (raw.length-2)%64) throw new Error('Invalid consensus page');
     const hex = raw.slice(2);
     const isDone = parseInt(hex.slice(0, 64), 16) !== 0;
     const nextIndex = parseInt(hex.slice(64, 128), 16);
     const arrOffset = parseInt(hex.slice(128, 192), 16) * 2;
     const arrLen = parseInt(hex.slice(arrOffset, arrOffset + 64), 16);
+    if (arrOffset !== 192 || arrOffset + 64 + arrLen * 64 !== hex.length ||
+        ![0, 1].includes(parseInt(hex.slice(0,64),16))) throw new Error('Invalid consensus tuple');
     for (let i = 0; i < arrLen; i++) {
       const pos = arrOffset + 64 + i * 64;
-      if (pos + 64 > hex.length) break;
-      ids.add(parseInt(hex.slice(pos, pos + 64), 16));
+      const id = parseInt(hex.slice(pos, pos + 64), 16);
+      if (!Number.isSafeInteger(id) || id < 1 || ids.has(id)) throw new Error('Invalid consensus ID');
+      ids.add(id);
     }
-    if (isDone || arrLen === 0) break;
+    if (isDone) return ids;
+    if (!arrLen || nextIndex <= startIndex) throw new Error('Incomplete consensus page');
     startIndex = nextIndex;
   }
-  return ids;
+  throw new Error('Incomplete consensus set');
 }
 
 // Returns the map AND whether any batch actually failed at the transport level. The caller needs

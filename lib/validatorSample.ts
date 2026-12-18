@@ -15,8 +15,9 @@ function scannerHeight(network: NetworkId) {
 }
 
 function ringSample(height: number | null) {
-  return height === null ? [] : getRingBlocks(1000)
+  const rows = height === null ? [] : getRingBlocks(1000)
     .filter(b => b.txs !== null && b.number <= height).slice(0, SAMPLE_BLOCKS);
+  return rows.length && Date.now() - rows[0].timestamp * 1000 < 45_000 ? rows : [];
 }
 
 export function hasValidatorRingSample(network: NetworkId) {
@@ -39,10 +40,11 @@ async function readBlocks(network: NetworkId, reuseBlockCache: boolean) {
     return { source: 'ws-ring' as const, blocks };
   }
 
-  let blocks = reuseBlockCache ? getBlockCache(network) : null;
+  let blocks = reuseBlockCache ? getBlockCache(network, 25_000) : null;
+  if (blocks && Date.now() - Number(blocks[0]?.timestamp) * 1000 > 45_000) blocks = null;
   if (!blocks) {
     // Keep the validator RPC load bounded when list and detail refresh together.
-    pendingRpc ??= getLatestBlocksBatched(network, SAMPLE_BLOCKS, false, 20, 200)
+    pendingRpc ??= getLatestBlocksBatched(network, SAMPLE_BLOCKS, false)
       .then(result => {
         const fetched = result as RawBlock[];
         setBlockCache(network, fetched);
@@ -50,8 +52,10 @@ async function readBlocks(network: NetworkId, reuseBlockCache: boolean) {
       }).finally(() => { pendingRpc = undefined; });
     blocks = await pendingRpc;
   }
-  return { source: 'rpc-sample' as const, blocks: height === null ? blocks
-    : blocks.filter(b => parseInt(b.number, 16) <= height) };
+  const attributed = height === null ? [] : blocks.filter(b => Number(b.number) <= height);
+  return { source: 'rpc-sample' as const,
+    blocks: attributed.length && Date.now() - Number(attributed[0].timestamp) * 1000 <= 45_000
+      ? attributed : blocks };
 }
 
 interface SampleBlock {

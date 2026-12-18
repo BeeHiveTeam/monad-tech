@@ -92,6 +92,13 @@ export interface MinerAggregate {
 }
 
 interface State {
+  started: boolean;
+  tip: number;
+  lastEnriched: number | null;
+  openedAt: number;
+  lastAdvanceAt: number;
+  reconnects: number;
+  stalls: number;
   ws: WebSocket | null;
   ring: Map<number, RingBlock>;
   subscriptionId: string | null;
@@ -115,6 +122,8 @@ interface State {
 const g = globalThis as unknown as { __monadWsStream__?: State };
 if (!g.__monadWsStream__) {
   g.__monadWsStream__ = {
+    started: false, tip: 0, lastEnriched: null, openedAt: 0, lastAdvanceAt: 0,
+    reconnects: 0, stalls: 0,
     ws: null,
     ring: new Map(),
     subscriptionId: null,
@@ -245,6 +254,7 @@ async function enrichBlock(num: number): Promise<void> {
     }));
     block.enrichedAt = Date.now();
     S.enrichedCount++;
+    S.lastEnriched = Math.max(num, S.lastEnriched ?? 0);
 
     // Update miner aggregate with tx count. Header-side already incremented
     // block count; here we add the tx count once we know it.
@@ -369,91 +379,108 @@ async function hydrateAggregateFromInflux(): Promise<void> {
 }
 
 // ── WebSocket lifecycle ───────────────────────────────────────────────────
+const STALL_MS = 15_000;
+const WATCH_MS = 2_000;
+
+function freshTimestamp(seconds: number, now: number) {
+  const age = now - seconds * 1000;
+  return age >= -5_000 && age <= STALL_MS;
+}
+
+function fresh(now = Date.now()) {
+  const b = S.ring.get(S.tip);
+  return !!(S.ws && S.connected && S.subscriptionId && b &&
+    now - S.lastAdvanceAt <= STALL_MS && freshTimestamp(b.timestamp, now));
+}
+
+function reset(ws: WebSocket, reason: string) {
+  if (S.ws !== ws) return;
+  S.ws = null;
+  S.connected = false;
+  S.subscriptionId = null;
+  S.lastError = reason;
+  ws.terminate();
+  scheduleReconnect();
+}
+
 function scheduleReconnect() {
-  if (S.reconnectTimer) return;
-  const delay = Math.min(
-    RECONNECT_MIN_MS * Math.pow(RECONNECT_BACKOFF, S.reconnectAttempts),
-    RECONNECT_MAX_MS,
-  );
+  if (S.reconnectTimer || S.ws) return;
+  const delay = Math.min(RECONNECT_MIN_MS * RECONNECT_BACKOFF ** S.reconnectAttempts, RECONNECT_MAX_MS);
   S.reconnectTimer = setTimeout(() => {
     S.reconnectTimer = null;
     S.reconnectAttempts++;
+    S.reconnects++;
     connect();
   }, delay);
 }
 
 function connect() {
-  if (S.ws) {
-    try { S.ws.close(); } catch { /* ignore */ }
+  if (S.ws || S.reconnectTimer || !WS_URL) return;
+  let ws: WebSocket;
+  try {
+    ws = new WebSocket(WS_URL, { handshakeTimeout: 8000, maxPayload: 2 ** 20 });
+  } catch {
+    S.lastError = 'Connection failed';
+    scheduleReconnect();
+    return;
   }
-  const ws = new WebSocket(WS_URL);
   S.ws = ws;
-
+  S.openedAt = Date.now();
   ws.on('open', () => {
+    if (S.ws !== ws || S.connected) return;
     S.connected = true;
+    ws.send(JSON.stringify({ id: 1, jsonrpc: '2.0', method: 'eth_subscribe', params: ['newHeads'] }));
+  });
+  ws.on('message', raw => {
+    if (S.ws !== ws) return;
+    let msg: { id?: number; result?: string; method?: string; params?: { subscription?: string; result?: NewHeadPush } };
+    try { msg = JSON.parse(raw.toString()); } catch { return; }
+    if (!msg || typeof msg !== 'object') return;
+    if (msg.id === 1) {
+      if (!msg.result || typeof msg.result !== 'string') return reset(ws, 'Subscription rejected');
+      S.subscriptionId ??= msg.result;
+      return;
+    }
+    const header = msg.params?.result;
+    if (!S.subscriptionId || msg.params?.subscription !== S.subscriptionId ||
+        msg.method !== 'eth_subscription' || !header) return;
+    const now = Date.now();
+    S.lastPushAt = now;
+    const num = Number(header.number);
+    if (!Number.isSafeInteger(num) || num <= S.tip || !freshTimestamp(Number(header.timestamp), now)
+        || !/^0x[0-9a-f]{40}$/i.test(header.miner) || !/^0x[0-9a-f]{64}$/i.test(header.hash)
+        || !Number.isFinite(Number(header.gasUsed)) || !(Number(header.gasLimit) > 0)) return;
+    // Keep only a contiguous suffix. Never bridge a gap with pre-outage samples.
+    if (S.tip && (num !== S.tip + 1 || now - S.lastAdvanceAt > STALL_MS)) S.ring.clear();
+    const block = addHeader(header);
+    S.tip = num;
+    S.pushCount++;
+    S.lastAdvanceAt = now;
     S.reconnectAttempts = 0;
     S.lastError = null;
-    ws.send(JSON.stringify({
-      id: 1,
-      jsonrpc: '2.0',
-      method: 'eth_subscribe',
-      params: ['newHeads'],
-    }));
-    console.log('[wsBlockStream] connected, subscribing to newHeads');
+    void enrichBlock(block.number);
   });
-
-  ws.on('message', (raw) => {
-    let msg: { id?: number; result?: string; method?: string; params?: { result?: NewHeadPush } };
-    try {
-      msg = JSON.parse(raw.toString());
-    } catch {
-      return;
-    }
-    // Subscription confirmation
-    if (msg.id === 1 && typeof msg.result === 'string') {
-      S.subscriptionId = msg.result;
-      console.log(`[wsBlockStream] subscribed sub=${msg.result}`);
-      return;
-    }
-    // Block push
-    if (msg.method === 'eth_subscription' && msg.params?.result) {
-      const block = addHeader(msg.params.result);
-      S.pushCount++;
-      S.lastPushAt = Date.now();
-      // Async enrich — single HTTP RPC method per block, no batching, no burst
-      void enrichBlock(block.number);
-    }
-  });
-
-  ws.on('error', (err) => {
-    S.lastError = err.message;
-    console.log(`[wsBlockStream] error: ${err.message}`);
-  });
-
-  ws.on('close', () => {
-    S.connected = false;
-    S.subscriptionId = null;
-    S.ws = null;
-    console.log(`[wsBlockStream] closed, reconnect attempt ${S.reconnectAttempts + 1}`);
-    scheduleReconnect();
-  });
+  ws.on('error', () => reset(ws, 'Transport error'));
+  ws.on('close', () => reset(ws, 'Connection closed'));
 }
 
-// ── Public API ────────────────────────────────────────────────────────────
 export function startWsBlockStream() {
-  if (S.ws || S.reconnectTimer) return; // already running
-  console.log(`[wsBlockStream] starting, ws=${WS_URL} ring=${RING_SIZE}`);
+  if (S.started || !WS_URL) return;
+  S.started = true;
   S.startedAt = Date.now();
-  // Hydrate from InfluxDB FIRST so participationLong is meaningful
-  // immediately after PM2 restart instead of needing 30 min warmup.
-  // hydrate() returns quickly (one query) so we don't block the WS connect.
-  void hydrateAggregateFromInflux().finally(() => connect());
-
-  // Periodically persist the aggregate so future restarts can hydrate.
-  const g2 = globalThis as unknown as { __wsAggregateWriter__?: ReturnType<typeof setInterval> };
-  if (!g2.__wsAggregateWriter__) {
-    g2.__wsAggregateWriter__ = setInterval(() => { void writeAggregateSnapshot(); }, AGGREGATE_WRITE_INTERVAL_MS);
+  setInterval(() => {
+    if (S.ws && Date.now() - Math.max(S.lastAdvanceAt, S.openedAt) > STALL_MS) {
+      S.stalls++;
+      console.warn('[wsBlockStream] no new height, reconnecting', S.tip, S.stalls);
+      reset(S.ws, 'No height progress');
+    }
+  }, WATCH_MS);
+  if (process.env.MONAD_BACKGROUND_DISABLED === '1') {
+    connect();
+    return;
   }
+  void hydrateAggregateFromInflux().finally(connect);
+  setInterval(() => { void writeAggregateSnapshot(); }, AGGREGATE_WRITE_INTERVAL_MS);
 }
 
 /** Force-write a snapshot now (e.g. before clean shutdown). */
@@ -463,28 +490,33 @@ export function writeAggregateNow() {
 
 /** Get last N blocks from the ring (newest first). */
 export function getLatestBlocks(n: number): RingBlock[] {
+  if (!fresh()) return [];
   const keys = [...S.ring.keys()].sort((a, b) => b - a);
   return keys.slice(0, n).map(k => S.ring.get(k)!);
 }
 
 /** Get a specific block by number. */
 export function getBlock(num: number): RingBlock | undefined {
-  return S.ring.get(num);
+  return fresh() ? S.ring.get(num) : undefined;
 }
 
 /** Get current tip block number, or null if ring empty. */
 export function getTipNumber(): number | null {
-  if (S.ring.size === 0) return null;
-  let max = -1;
-  for (const k of S.ring.keys()) if (k > max) max = k;
-  return max;
+  return fresh() ? S.tip : null;
 }
 
 /** Diagnostic info for /api/stats and admin pages. */
 export function getStreamState() {
   return {
     connected: S.connected,
-    subscriptionId: S.subscriptionId,
+    subscribed: !!S.subscriptionId,
+    fresh: fresh(),
+    lastHeight: S.tip || null,
+    lastBlockTime: S.ring.get(S.tip)?.timestamp ?? null,
+    lastEnrichedHeight: S.lastEnriched,
+    lastAdvanceAt: S.lastAdvanceAt || null,
+    reconnects: S.reconnects,
+    stalls: S.stalls,
     ringSize: S.ring.size,
     tipNumber: getTipNumber(),
     pushCount: S.pushCount,

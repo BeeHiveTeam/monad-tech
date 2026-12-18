@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import HexBg from '@/components/HexBg';
 import SiteHeader from '@/components/SiteHeader';
 import ObservationHistory from '@/components/ObservationHistory';
@@ -16,7 +16,7 @@ interface BeeHiveData {
   network: string;
   serviceName: string | null;
   clientVersion: string | null;
-  ourBlockHeight: number;
+  ourBlockHeight: number | null;
   commits: { totalBlocks: number | null; totalTxs: number | null };
   peers: { active: number; pending: number; upstreamValidators: number };
   lastSeenMs: number;
@@ -29,12 +29,12 @@ interface BeeHiveData {
     discordUrl: string | null;
     website: string;
   };
-  validator?: { registered: boolean | null; isActiveSet: boolean | null; currentStakeMon: number | null; snapshotStakeMon: number | null; commissionPct: number | null; stale: boolean; ids: number[] };
+  validator?: { consensusEpoch?: number | null; consensusHeight?: number | null; registered: boolean | null; isActiveSet: boolean | null; currentStakeMon: number | null; snapshotStakeMon: number | null; commissionPct: number | null; stale: boolean; ids: number[] };
   fetchedAt: number;
 }
 
 interface NetworkStats {
-  blockNumber: number;
+  blockNumber: number; stale: boolean; dataAsOf: number;
 }
 
 function fmtAge(dt: number): string {
@@ -42,6 +42,8 @@ function fmtAge(dt: number): string {
   if (dt < 3_600_000) return `${Math.floor(dt / 60_000)}m ago`;
   return `${Math.floor(dt / 3_600_000)}h ago`;
 }
+
+const noSubscription = () => () => {};
 
 export default function BeeHivePage() {
   const [network, setNetwork] = useNetwork();
@@ -51,6 +53,7 @@ export default function BeeHivePage() {
 function BeeHiveDashboard({ network, setNetwork }: {
   network: ReturnType<typeof useNetwork>[0]; setNetwork: ReturnType<typeof useNetwork>[1];
 }) {
+  const ready = useSyncExternalStore(noSubscription, () => true, () => false);
   const [now, setNow] = useState(0);
   const [data, setData] = useState<BeeHiveData | null>(null);
   const [netStats, setNetStats] = useState<NetworkStats | null>(null);
@@ -58,16 +61,16 @@ function BeeHiveDashboard({ network, setNetwork }: {
 
   useEffect(() => {
     let cancelled = false;
-    if (network === 'mainnet') return;
+    if (!ready || network === 'mainnet') return;
     const load = async () => {
       try {
         const [bhRes, statsRes] = await Promise.all([
           fetch(`/api/beehive?network=${network}`, { cache: 'no-store' }),
-          fetch(`/api/stats?network=${network}`, { cache: 'no-store' }),
+          fetch(`/api/stats?network=${network}`, { cache: 'no-store' }).catch(() => null),
         ]);
         if (!bhRes.ok) throw new Error(`HTTP ${bhRes.status}`);
         const bh = await bhRes.json() as BeeHiveData;
-        const st = statsRes.ok ? await statsRes.json() as NetworkStats : null;
+        const st = statsRes?.ok ? await statsRes.json().catch(() => null) as NetworkStats : null;
         if (!cancelled) { setData(bh); setNetStats(st); setErr(null); }
       } catch (e) { if (!cancelled) setErr(String(e)); }
       finally { if (!cancelled) setNow(Date.now()); }
@@ -75,15 +78,15 @@ function BeeHiveDashboard({ network, setNetwork }: {
     load();
     const t = setInterval(load, 10_000);
     return () => { cancelled = true; clearInterval(t); };
-  }, [network]);
+  }, [network, ready]);
 
   const leader = useExplorerRecord<{stale:boolean; stats:{attributionComplete:boolean; blocksProduced:number}; context:{sampleSize:number; windowSeconds:number}}>(
-    network === 'testnet' ? `/api/validators/${BEEHIVE_TESTNET_ADDRESS}?network=testnet` : null, 30000);
+    ready && network === 'testnet' ? `/api/validators/${BEEHIVE_TESTNET_ADDRESS}?network=testnet` : null, 30000);
   const leaderData = leader.data;
-  const isInSync = data && netStats
-    ? Math.abs(data.ourBlockHeight - netStats.blockNumber) <= 2
-    : false;
-  const heightDelta = data && netStats ? data.ourBlockHeight - netStats.blockNumber : 0;
+  const heightDelta = !err && data?.ourBlockHeight != null && netStats?.blockNumber && !netStats.stale &&
+    Math.abs(now - netStats.dataAsOf) < 15_000 && Math.abs(data.fetchedAt - netStats.dataAsOf) < 5000
+    ? data.ourBlockHeight - netStats.blockNumber : null;
+  const isInSync = heightDelta !== null && Math.abs(heightDelta) <= 2;
   const isHealthy = data && (now - data.lastSeenMs) < 30_000;
 
   return (
@@ -176,7 +179,8 @@ function BeeHiveDashboard({ network, setNetwork }: {
               borderRadius: 6, fontSize: 12, color: 'var(--text)',
             }}>
               <strong style={{ color: '#E8A020', textTransform: 'uppercase', letterSpacing: '0.05em', fontSize: 12 }}>
-                {data.validator?.stale ? 'Registry data stale' : data.validator?.registered == null ? 'Registration unknown' : data.validator?.isActiveSet ? 'Active consensus validator' : data.validator?.registered ? 'Registered · outside active set' : 'Not registered'}
+                {data.validator?.stale ? 'Registry data stale' : data.validator?.registered == null ? 'Registration unknown' : !data.validator.registered ? 'Not registered' : data.validator.isActiveSet == null ? 'Consensus status unknown' : data.validator.isActiveSet ? 'Active consensus validator' : 'Registered · outside active set'}
+                {data.validator.consensusEpoch != null && ` · Epoch ${data.validator.consensusEpoch} · #${data.validator.consensusHeight}`}
               </strong>
               <span style={{ marginLeft: 10, color: 'var(--text-muted)' }}>
                 Current stake and epoch snapshot are shown separately. Active-set membership follows the on-chain consensus set.
@@ -190,7 +194,7 @@ function BeeHiveDashboard({ network, setNetwork }: {
             {/* Version compliance panel — installed vs recommended network release.
                 Lets delegators see operator follows release cadence; matches
                 the panel shown on auth-gated /node so signal is consistent. */}
-            <NodeVersionCheck />
+            {ready && <NodeVersionCheck />}
             <div className="beehive-live-grid">
               <Stat label="Current stake" value={data?.validator?.currentStakeMon != null ? `${data.validator.currentStakeMon.toLocaleString('en-US', { maximumFractionDigits: 2 })} MON` : '—'} sub={data?.validator?.stale ? 'stale registry snapshot' : 'on-chain active stake'} accent />
               <Stat label="Epoch snapshot stake" value={data?.validator?.snapshotStakeMon != null ? `${data.validator.snapshotStakeMon.toLocaleString('en-US', { maximumFractionDigits: 2 })} MON` : '—'} sub="separate from current stake" />
@@ -198,16 +202,16 @@ function BeeHiveDashboard({ network, setNetwork }: {
               <Stat
                 label="Our block height"
                 value={data?.ourBlockHeight?.toLocaleString() ?? '—'}
-                sub={data && netStats
+                sub={heightDelta !== null
                   ? (isInSync ? '✓ in sync' : `Δ ${heightDelta} vs network`)
-                  : undefined}
+                  : 'Reference unavailable'}
                 accent={isInSync}
-                danger={!!data && !!netStats && !isInSync}
+                danger={heightDelta !== null && !isInSync}
               />
               <Stat
                 label="Active peers"
-                value={data ? `${data.peers.active}` : '—'}
-                sub={data ? `${data.peers.upstreamValidators} upstream validators` : undefined}
+                value={data?.peers.active != null ? `${data.peers.active}` : '—'}
+                sub={data?.peers.upstreamValidators != null ? `${data.peers.upstreamValidators} upstream validators` : undefined}
               />
               <Stat
                 label="Node blocks committed"
@@ -227,8 +231,8 @@ function BeeHiveDashboard({ network, setNetwork }: {
             </div>
             <p className="method-note">Blocks produced by BeeHive as leader: <strong>{!leader.error && !leaderData?.stale && leaderData?.context?.sampleSize && leaderData.stats?.attributionComplete ? leaderData.stats.blocksProduced : '—'}</strong>
               {leaderData?.context?.sampleSize ? ` in ${leaderData.context.sampleSize} sampled blocks (${leaderData.context.windowSeconds} s).` : ' · awaiting attributed block sample.'} The node commit counter also includes blocks proposed by other validators.</p>
-            <ObservationHistory scope="beehive" />
-            <ArchivedRpcHistory />
+            {ready && <ObservationHistory scope="beehive" />}
+            {ready ? <ArchivedRpcHistory /> : <p>Archived RPC checks</p>}
             </>
           ) : (
             <div style={{
@@ -395,7 +399,7 @@ function BeeHiveDashboard({ network, setNetwork }: {
 
           {/* Peer geo — moved from /network 2026-05-20 because it reflects
               this validator's keepalive log, not the network's full geography. */}
-          {network === 'testnet' && <PeerGeoCard />}
+          {ready && network === 'testnet' && <PeerGeoCard />}
 
           {/* Meta: pointer back to the live dashboard */}
           <div className="card" style={{
