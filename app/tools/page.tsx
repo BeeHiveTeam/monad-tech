@@ -11,7 +11,7 @@ export default function ToolsHub() {
     <h1>Tools</h1>
     <section className="op-feature op-card">
       <div>
-        <span className="op-label">Interactive demo · Russian interface</span>
+        <span className="op-label">Interactive demo · EN / RU</span>
         <h2>Explore Monad Tools</h2>
         <p>Inspect a sample validator, check peer sessions, and try a full node upgrade and recovery. The demo runs in your browser with synthetic data. No wallet, server access or installation is required.</p>
         <div className="op-actions">
