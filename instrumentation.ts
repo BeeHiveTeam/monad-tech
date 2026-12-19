@@ -28,10 +28,13 @@ export async function register() {
     ? 'Basic ' + Buffer.from(`${user}:${pass}`).toString('base64')
     : undefined;
 
+  const headers: Record<string, string> = {};
+  if (process.env.INTERNAL_API_TOKEN) headers['x-internal-token'] = process.env.INTERNAL_API_TOKEN;
+
   const poll = async () => {
     try {
       const res = await fetch(`http://127.0.0.1:${port}/api/node`, {
-        headers: authHeader ? { authorization: authHeader } : {},
+        headers: authHeader ? { ...headers, authorization: authHeader } : headers,
         signal: AbortSignal.timeout(8000),
         cache: 'no-store',
       });
@@ -135,6 +138,7 @@ export async function register() {
   const statsPoll = async () => {
     try {
       await fetch(`http://127.0.0.1:${port}/api/stats?network=testnet`, {
+        headers,
         signal: AbortSignal.timeout(8000),
         cache: 'no-store',
       });

@@ -1,3 +1,4 @@
+import { requireOperator } from '@/lib/operatorAccess';
 import { influxFetch } from '@/lib/influxFetch';
 import { NextResponse } from 'next/server';
 import { getBlockNumber } from '@/lib/rpc';
@@ -246,7 +247,9 @@ async function deltaForWindow(windowMs: number, current: {
 
 // ─── Main handler ─────────────────────────────────────────────────────────────
 
-export async function GET() {
+export async function GET(req: Request) {
+  const denied = requireOperator(req);
+  if (denied) return denied;
   if (cache && Date.now() - cache.ts < CACHE_TTL_MS) {
     return NextResponse.json(cache.data);
   }

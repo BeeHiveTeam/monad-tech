@@ -54,8 +54,6 @@ interface LogLine {
   service: string;
   level: string;
   message: string;
-  raw?: string;
-  traceId: string | null;
 }
 interface LogsResponse {
   logs: LogLine[];
@@ -1010,7 +1008,7 @@ function EventCategoryCard({
   );
 }
 
-// Per-subtype operator guidance. `logQuery` is a regex pattern that matches the
+// Per-subtype operator guidance. `logQuery` is a text filter that matches the
 // corresponding journald log line (when Monad emits one — many counters are
 // metric-only and have no log). `service` filters which systemd unit to search.
 const SUBTYPE_GUIDE: Record<string, {
@@ -1202,7 +1200,6 @@ const LEVEL_COLOR: Record<string, string> = {
 };
 
 function LogRow({ log: l }: { log: LogLine }) {
-  const [open, setOpen] = useState(false);
   const d = new Date(l.ts);
   const time = d.toLocaleTimeString('ru-RU', { hour12: false });
   const date = d.toLocaleDateString('ru-RU', { month: '2-digit', day: '2-digit' });
@@ -1210,32 +1207,23 @@ function LogRow({ log: l }: { log: LogLine }) {
   const annIdx = LOG_ANNOTATIONS.findIndex(a => a.pattern.test(l.message));
   const ann = annIdx >= 0 ? LOG_ANNOTATIONS[annIdx] : null;
   const dimmed = ann?.action === 'none';
-  const hasRaw = !!l.raw && l.raw !== l.message;
   return (
     <div
       style={{
         borderBottom: '1px solid rgba(201,168,76,0.04)',
-        opacity: dimmed && !open ? 0.6 : 1,
+        opacity: dimmed ? 0.6 : 1,
       }}
     >
       <div
-        onClick={hasRaw ? () => setOpen(v => !v) : undefined}
         style={{
           display: 'grid',
-          gridTemplateColumns: '12px 110px 54px 110px 1fr',
+          gridTemplateColumns: '110px 54px 110px 1fr',
           gap: 8, alignItems: 'start',
           padding: '5px 10px',
           fontFamily: 'DM Mono, monospace',
           fontSize: 12, lineHeight: 1.4,
-          cursor: hasRaw ? 'pointer' : 'default',
         }}
       >
-        <span style={{
-          color: 'var(--text-muted)', fontSize: 12,
-          transform: open ? 'rotate(90deg)' : 'none',
-          transition: 'transform 0.1s',
-          visibility: hasRaw ? 'visible' : 'hidden',
-        }}>▸</span>
         <span style={{ color: 'var(--text-muted)' }}>{date} {time}</span>
         <span style={{ color: levelColor, fontWeight: 500 }}>{l.level}</span>
         <span style={{ color: 'rgba(138,136,112,0.7)' }}>{l.service}</span>
@@ -1243,21 +1231,6 @@ function LogRow({ log: l }: { log: LogLine }) {
           {l.message}
         </span>
       </div>
-      {open && hasRaw && (
-        <div style={{
-          padding: '6px 14px 10px 34px',
-          background: 'rgba(0,0,0,0.4)',
-          fontFamily: 'DM Mono, monospace',
-          fontSize: 12, lineHeight: 1.5,
-          color: 'rgba(200,200,180,0.75)',
-          whiteSpace: 'pre-wrap', wordBreak: 'break-all',
-        }}>
-          <div style={{ fontSize: 12, color: 'var(--text-muted)', letterSpacing: '0.08em', marginBottom: 4 }}>
-            RAW JOURNALD LINE
-          </div>
-          {l.raw}
-        </div>
-      )}
     </div>
   );
 }
@@ -1755,7 +1728,7 @@ function LogPanel({ range, customWindow }: { range: RangeKey; customWindow: Time
         >
           <input
             type="text"
-            placeholder="regex filter… (Enter)"
+            placeholder="text filter… (Enter)"
             value={queryInput}
             onChange={e => setQueryInput(e.target.value)}
             style={{

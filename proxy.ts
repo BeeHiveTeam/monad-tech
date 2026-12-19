@@ -1,3 +1,4 @@
+import { clientAddress, internal, requireOperator } from './lib/operatorAccess';
 import { NextRequest, NextResponse } from 'next/server';
 
 // ---------------------------------------------------------------------------
@@ -13,28 +14,25 @@ const RATE_LIMIT_MAX = 300;
 
 const ipLog = new Map<string, number[]>();
 
-// Purge stale entries every 5 minutes to prevent unbounded memory growth.
-setInterval(() => {
-  const cutoff = Date.now() - RATE_LIMIT_WINDOW_MS;
-  for (const [ip, timestamps] of ipLog) {
-    const fresh = timestamps.filter(t => t > cutoff);
-    if (fresh.length === 0) ipLog.delete(ip);
-    else ipLog.set(ip, fresh);
-  }
-}, 5 * 60_000);
+const MAX_CLIENTS = 4096;
 
 function isRateLimited(ip: string): boolean {
   const now = Date.now();
   const cutoff = now - RATE_LIMIT_WINDOW_MS;
+  // Insertion order tracks the last accepted request. Never evict a live quota.
+  for (const [key, values] of ipLog) {
+    if (values[values.length - 1] > cutoff) break;
+    ipLog.delete(key);
+  }
+  if (!ipLog.has(ip) && ipLog.size >= MAX_CLIENTS) return true;
   const hits = (ipLog.get(ip) ?? []).filter(t => t > cutoff);
+  if (hits.length >= RATE_LIMIT_MAX) return true;
   hits.push(now);
+  ipLog.delete(ip);
   ipLog.set(ip, hits);
-  return hits.length > RATE_LIMIT_MAX;
+  return false;
 }
 
-// ---------------------------------------------------------------------------
-// Auth — Basic auth for sensitive internal routes
-// ---------------------------------------------------------------------------
 function requiresAuth(pathname: string): boolean {
   return (
     pathname.startsWith('/node') ||
@@ -62,37 +60,7 @@ export function proxy(req: NextRequest) {
 
   // Rate limit all /api/* routes.
   if (pathname.startsWith('/api/')) {
-    const cfIp = req.headers.get('cf-connecting-ip');
-    const xff = req.headers.get('x-forwarded-for');
-    const xfIp = xff?.split(',')[0].trim();
-    const ip = cfIp ?? xfIp ?? 'unknown';
-
-    // Exempt internal loopback callers (background pollers, server-to-server calls between API
-    // routes). Without this, /api/network-health calling /api/validators from 127.0.0.1, plus
-    // all the background writers, share ONE counter and blow past 300 req/min.
-    //
-    // The previous test derived "internal" from CLIENT-SUPPLIED headers: ip === '127.0.0.1'
-    // (from X-Forwarded-For, which anyone can send) and ip === 'unknown' (no forwarding header
-    // at all). Since the documented nginx config sets no proxy headers, a request straight to
-    // the origin arrived with neither — so it was classified internal and skipped the limiter
-    // entirely. No spoofing even required. Combined with the fan-out on /api/my-delegations,
-    // that is a large unauthenticated amplifier.
-    //
-    // Now: an explicit shared secret if configured, otherwise genuine loopback only — Host is
-    // a loopback address AND no forwarding header is present. 'unknown' is no longer exempt.
-    const internalToken = process.env.INTERNAL_API_TOKEN;
-    const host = req.headers.get('host') ?? '';
-    const hostIsLoopback = host.startsWith('127.0.0.1') || host.startsWith('localhost') || host.startsWith('[::1]');
-    // OR, not a replacement. As a ternary, setting INTERNAL_API_TOKEN REPLACED the loopback
-    // exemption with a header check — and nothing in this codebase sends that header, so the
-    // moment an operator followed the README and set the variable, the instrumentation pollers
-    // and the /api/validators fan-out lost their exemption and started collecting 429s. The
-    // token is meant to ADD a way to be recognised as internal, not remove the existing one.
-    const isInternal =
-      (!!internalToken && req.headers.get('x-internal-token') === internalToken)
-      || (!cfIp && !xff && hostIsLoopback);
-
-    if (!isInternal && isRateLimited(ip)) {
+    if (!internal(req) && isRateLimited(clientAddress(req))) {
       return new NextResponse('Too Many Requests', {
         status: 429,
         headers: {
@@ -106,24 +74,11 @@ export function proxy(req: NextRequest) {
 
   // Basic auth for internal routes.
   if (requiresAuth(pathname)) {
-    const user = process.env.NODE_AUTH_USER;
-    const pass = process.env.NODE_AUTH_PASSWORD;
-
-    // If auth isn't configured, leave routes open (dev/staging).
-    if (!user || !pass) return NextResponse.next();
-
-    const expected = `Basic ${btoa(`${user}:${pass}`)}`;
-    const got = req.headers.get('authorization');
-
-    if (got !== expected) {
-      return new NextResponse('Authentication required', {
-        status: 401,
-        headers: {
-          'WWW-Authenticate': 'Basic realm="BeeHive Node Monitor", charset="UTF-8"',
-        },
-      });
-    }
+    const denied = requireOperator(req);
+    if (denied) return denied;
+    const response = NextResponse.next();
+    response.headers.set('Cache-Control', 'private, no-store');
+    return response;
   }
-
   return NextResponse.next();
 }

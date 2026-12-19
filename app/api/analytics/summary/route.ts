@@ -1,3 +1,4 @@
+import { requireOperator } from '@/lib/operatorAccess';
 import { influxFetch } from '@/lib/influxFetch';
 import { NextRequest, NextResponse } from 'next/server';
 
@@ -36,6 +37,8 @@ async function queryAll(q: string): Promise<Array<{ tags?: Record<string, string
 }
 
 export async function GET(req: NextRequest) {
+  const denied = requireOperator(req);
+  if (denied) return denied;
   const range = req.nextUrl.searchParams.get('range') || '24h';
   const dur = RANGES[range];
   if (!dur) return NextResponse.json({ error: 'range must be 24h/7d/30d' }, { status: 400 });

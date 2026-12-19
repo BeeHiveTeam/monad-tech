@@ -1,3 +1,5 @@
+import { logWindow } from '@/lib/logWindow';
+import { requireOperator } from '@/lib/operatorAccess';
 import { NextRequest, NextResponse } from 'next/server';
 import { LOG_PATTERNS, matchLogLine, type LogAction } from '@/lib/logPatterns';
 
@@ -5,10 +7,6 @@ export const dynamic = 'force-dynamic';
 
 const LOKI_URL = process.env.LOKI_URL || 'http://127.0.0.1:3100';
 
-const RANGE_SECONDS: Record<string, number> = {
-  '5m': 300, '15m': 900, '1h': 3600,
-  '6h': 21600, '12h': 43200, '24h': 86400,
-};
 const SERVICES = ['monad', 'monad-execution', 'monad-bft', 'monad-rpc'];
 
 // In-memory cache — aggregates change slowly; TTL scales with range.
@@ -127,17 +125,12 @@ interface GroupBucket {
 }
 
 export async function GET(req: NextRequest) {
+  const denied = requireOperator(req);
+  if (denied) return denied;
   const { searchParams } = new URL(req.url);
-  const range = searchParams.get('range') ?? '1h';
-  const startMsParam = searchParams.get('start') ? Number(searchParams.get('start')) : null;
-  const endMsParam   = searchParams.get('end')   ? Number(searchParams.get('end'))   : null;
-  const useCustom = startMsParam != null && endMsParam != null && isFinite(startMsParam) && isFinite(endMsParam);
-
-  const windowSec = RANGE_SECONDS[range];
-  if (!windowSec && !useCustom) {
-    return NextResponse.json({ error: 'unknown range' }, { status: 400 });
-  }
-
+  const window = logWindow(searchParams, '1h');
+  if (!window) return NextResponse.json({ error: 'invalid window' }, { status: 400 });
+  const { range, windowSec, startMs: startMsParam, endMs: endMsParam, custom: useCustom } = window;
   const cacheKey = useCustom ? `custom|${startMsParam}|${endMsParam}` : `range|${range}`;
   const ttlMs = useCustom
     ? 60_000
@@ -226,7 +219,7 @@ export async function GET(req: NextRequest) {
         if (!b) continue;
         if (!b.lastSeen || s.ts > b.lastSeen) {
           b.lastSeen = s.ts;
-          b.example  = s.message.slice(0, 200);
+          b.example = null;
         }
       }
     } catch { /* samples are optional — don't fail the count */ }
@@ -255,7 +248,7 @@ export async function GET(req: NextRequest) {
     }
     cacheSet(cacheKey, body, ttlMs);
     return NextResponse.json(body);
-  } catch (e) {
-    return NextResponse.json({ error: String(e) }, { status: 502 });
+  } catch {
+    return NextResponse.json({ error: 'Logs unavailable' }, { status: 502 });
   }
 }

@@ -1,3 +1,4 @@
+import { clientAddress } from '@/lib/operatorAccess';
 import { influxFetch } from '@/lib/influxFetch';
 import { NextRequest, NextResponse } from 'next/server';
 import crypto from 'crypto';
@@ -170,11 +171,7 @@ export async function POST(req: NextRequest) {
   // Bots don't count
   if (browser === 'Bot') return NextResponse.json({ ok: true, skipped: 'bot' });
 
-  // IP: prefer CF-Connecting-IP, then X-Forwarded-For, then direct.
-  const ip = (req.headers.get('cf-connecting-ip')
-    || req.headers.get('x-real-ip')
-    || (req.headers.get('x-forwarded-for') || '').split(',')[0].trim()
-    || '0.0.0.0').slice(0, 64);
+  const ip = clientAddress(req);
 
   // CF-IPCountry is set by Cloudflare if the site is proxied through it.
   const code = req.headers.get('cf-ipcountry') || '';

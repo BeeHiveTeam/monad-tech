@@ -1,3 +1,4 @@
+import { requireOperator } from '@/lib/operatorAccess';
 import { influxFetch } from '@/lib/influxFetch';
 import { NextRequest, NextResponse } from 'next/server';
 import { apiError } from '@/lib/apiError';
@@ -40,6 +41,8 @@ interface TimelineEvent {
 }
 
 export async function GET(req: NextRequest) {
+  const denied = requireOperator(req);
+  if (denied) return denied;
   const { searchParams } = new URL(req.url);
   const field = searchParams.get('field') ?? '';
   const range = searchParams.get('range') ?? '1h';
@@ -48,7 +51,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: 'unknown field' }, { status: 400 });
   }
   const windowSec = RANGE_SECONDS[range];
-  if (!windowSec) {
+  if (!Object.hasOwn(RANGE_SECONDS, range)) {
     return NextResponse.json({ error: 'unknown range' }, { status: 400 });
   }
 
