@@ -485,7 +485,7 @@ export async function GET(req: Request) {
     const data = {
       fetchedAt: nowMs,
       latencyMs: Date.now() - startedAt,
-      source: METRICS_URL,
+      source: 'Monad BFT',
       node: {
         service, version, network,
         block: { latest: blockNum, testnetTip, lagBlocks, synced },
@@ -511,10 +511,8 @@ export async function GET(req: Request) {
 
     cache = { ts: nowMs, data };
     return NextResponse.json(data);
-  } catch (err) {
-    // Log full error server-side so operators can drill in from PM2 logs.
-    // Client gets a generic offline state — no internal paths/URLs leak.
-    console.error('[api/node] metrics fetch failed', err);
+  } catch {
+    console.error('[api/node] metrics fetch failed');
     return NextResponse.json({
       error: 'Metrics endpoint unreachable',
       fetchedAt: Date.now(),

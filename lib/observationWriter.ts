@@ -37,7 +37,8 @@ let previous: { time: number; ids: Set<number> } | null = null;
 async function recordRegistry() {
   const port = Number(process.env.PORT ?? 3001);
   const response = await fetch(`http://127.0.0.1:${port}/api/validators?network=testnet`,
-    {signal: AbortSignal.timeout(10000), cache:'no-store'});
+    {signal: AbortSignal.timeout(10000), cache:'no-store', redirect:'error',
+      headers: process.env.INTERNAL_API_TOKEN ? {'x-internal-token': process.env.INTERNAL_API_TOKEN} : undefined});
   if (!response.ok) return;
   const data = await response.json();
   const time = data.registryObservedAt;

@@ -35,6 +35,7 @@ export async function register() {
     try {
       const res = await fetch(`http://127.0.0.1:${port}/api/node`, {
         headers: authHeader ? { ...headers, authorization: authHeader } : headers,
+        redirect: 'error',
         signal: AbortSignal.timeout(8000),
         cache: 'no-store',
       });
@@ -139,6 +140,7 @@ export async function register() {
     try {
       await fetch(`http://127.0.0.1:${port}/api/stats?network=testnet`, {
         headers,
+        redirect: 'error',
         signal: AbortSignal.timeout(8000),
         cache: 'no-store',
       });

@@ -232,7 +232,7 @@ export default function NodePage() {
   const [eventFilter, setEventFilter] = useState('');
   const [onlyWithEvents, setOnlyWithEvents] = useState(false);
   const historyRange = rangeQuery(range, customWindow);
-  const history = useExplorerRecord<{ points: HistoryPoint[] }>(network === 'testnet' && historyRange ? `/api/history?${historyRange}` : null,
+  const history = useExplorerRecord<{ points: HistoryPoint[] }>(network === 'testnet' && historyRange ? `/api/node/history?${historyRange}` : null,
     range === 'custom' ? 0 : POLL_INTERVAL);
   const historyPoints = history.data?.points ?? [];
 
@@ -730,7 +730,7 @@ export default function NodePage() {
           )}
 
           <div style={{ fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.6, marginBottom: 32 }}>
-            Data from the otelcol Prometheus endpoint on the BeeHive validator ({data?.source || 'no source'}).
+            BeeHive validator · Monad BFT and RPC metrics.
             Refreshed every {POLL_INTERVAL / 1000}s. CPU and memory history is stored in InfluxDB (db &quot;monad&quot;).
             &quot;Node events&quot; counters tally errors for the selected interval (5m–24h); long windows become available as history accumulates.
             Validator logs are shipped via otelcol-contrib journald-receiver → Loki, retained 7 days.

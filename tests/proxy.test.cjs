@@ -5,7 +5,7 @@ const { loadTS } = require('./helpers/load-ts.cjs');
 
 const credentials = { NODE_AUTH_USER: 'test-user', NODE_AUTH_PASSWORD: 'test-password' };
 const protectedPaths = [
-  '/node', '/admin/analytics', '/api/node', '/api/node/logs',
+  '/node', '/admin/analytics', '/api/node', '/api/node/logs', '/api/node/history', '/api/node/ws-history',
   '/api/node/log-events', '/api/node/event-timeline', '/api/analytics/summary',
 ];
 
@@ -48,7 +48,7 @@ test('public API requests pass through the same 300-request rate limit', () => {
 
 test('missing credentials fail closed both before and inside each handler', async () => {
   const {createLoader} = require('./helpers/load-ts.cjs');
-  const endpoints = ['node','node/logs','node/log-events','node/ws-history','node/event-timeline','analytics/summary'];
+  const endpoints = ['node','node/history','node/logs','node/log-events','node/ws-history','node/event-timeline','analytics/summary'];
   for (const env of [{},{NODE_AUTH_USER:'u'},{NODE_AUTH_PASSWORD:'p'},credentials]) {
     const load = createLoader({globals:{process:{env},fetch:()=>assert.fail('no upstream requests')}}).loadTS;
     const {proxy} = load('proxy.ts');
@@ -95,4 +95,33 @@ test('reject unsafe windows before Loki, omit journal data and error details', a
       assert.deepEqual(Object.keys(body.logs[0]).sort(),['level','message','service','ts']);
     }
   }
+});
+
+test('chain history never reads or publishes host data, even when scope is supplied', async () => {
+  const calls = [];
+  const {createLoader} = require('./helpers/load-ts.cjs');
+  const load = createLoader({globals:{process:{env:credentials}}, mocks:{
+    '@/lib/influxFetch': {influxFetch: async url => {
+      calls.push(decodeURIComponent(url));
+      return Response.json({results:[{series:[{values:[['2026-01-01T12:00:00Z',0,1.256,12]]}]}]});
+    }},
+  }}).loadTS;
+  const chain = load('app/api/history/route.ts');
+  const host = load('app/api/node/history/route.ts');
+  const r = await chain.GET(request('/api/history?scope=system&range=15m'));
+  const [p] = (await r.json()).points;
+  assert.equal(p.tps,0);
+  assert.equal(p.gas,1.256);
+  assert.ok(!('cpu' in p || 'mem' in p));
+  assert.equal((await host.GET(request('/api/node/history'))).status,401);
+  assert.equal((await chain.GET(request('/api/history?start=1&end=2'))).status,400);
+  assert.equal(calls.length,1);
+  assert.match(calls[0],/FROM monad_chain/);
+  const authorization='Basic '+Buffer.from(credentials.NODE_AUTH_USER+':'+credentials.NODE_AUTH_PASSWORD).toString('base64');
+  const h=await host.GET(request('/api/node/history',{authorization}));
+  assert.match(h.headers.get('cache-control'), /no-store/);
+  const [v]=(await h.json()).points;
+  assert.equal(v.cpu,0);
+  assert.equal(v.mem,1.26);
+  assert.match(calls[1],/FROM monad_system/);
 });
