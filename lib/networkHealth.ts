@@ -6,7 +6,8 @@
 
 import { parsePrometheus, findLatest } from './prom-parser';
 import { getRpcTargets, NETWORK_VERSIONS_URL } from './rpcTargets';
-import type { NetworkId } from './networks';
+import { NETWORKS, type NetworkId } from './networks';
+import { parseMonadVersion } from './rpcClientVersion';
 import { influxFetch } from './influxFetch';
 import { MONAD_RPC_URL as RPC_URL, LOKI_URL, INFLUX_DB, NODE_METRICS_URL } from './config';
 
@@ -247,7 +248,7 @@ interface ValidatorSnapshot {
 interface NhStore {
   blockHistory: Map<number, BlockRecord>;
   reorgEvents: ReorgEvent[];
-  clientVersion: { value: string; ts: number } | null;
+  clientVersions: Map<NetworkId, { value: string | null; ts: number }>;
   ipCache: Map<string, { country: string; countryCode: string; asn: string; org: string }>;
   geoSummary: GeoSummary | null;
   prevValidatorSet: Map<string, ValidatorSnapshot> | null;
@@ -259,7 +260,7 @@ if (!g.__monadNh__) {
   g.__monadNh__ = {
     blockHistory: new Map(),
     reorgEvents: [],
-    clientVersion: null,
+    clientVersions: new Map(),
     ipCache: new Map(),
     geoSummary: null,
     prevValidatorSet: null,
@@ -279,8 +280,8 @@ const BLOCK_HISTORY_KEEP = 500;
 const REORG_DEPTH_CHECK = 15;
 const REORG_BACKFILL_LIMIT = 50; // safety cap if we fall behind
 
-async function rpc<T>(method: string, params: unknown[] = []): Promise<T> {
-  const res = await fetch(RPC_URL, {
+async function rpc<T>(method: string, params: unknown[] = [], url = RPC_URL): Promise<T> {
+  const res = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
@@ -398,7 +399,7 @@ export function getReorgState() {
 // Pair the installed build and network from the same metric sample.
 // The RPC gateway is observed independently and may run a different build.
 
-export async function getClientVersion(): Promise<{
+export async function getClientVersion(network: NetworkId): Promise<{
   rpc: string | null;          // Public RPC gateway's reported version (may differ from our node)
   installed: string | null;    // OUR validator's actually running version (from otelcol metric label)
   fetchedAt: number | null;
@@ -409,23 +410,18 @@ export async function getClientVersion(): Promise<{
   isUpToDate: boolean | null;  // null when ahead of the target or when the comparison is unavailable
   rpcMatchesInstalled: boolean | null;
 }> {
-  if (!S.clientVersion || Date.now() - S.clientVersion.ts > 5 * 60_000) {
-    try {
-      const v = await rpc<string>('web3_clientVersion');
-      S.clientVersion = { value: v, ts: Date.now() };
-    } catch { /* keep cached value */ }
+  let observation = S.clientVersions.get(network);
+  if (!observation || Date.now() - observation.ts > 5 * 60_000) {
+    const url = network === 'testnet' ? RPC_URL : NETWORKS[network].rpc;
+    const raw = await rpc<unknown>('web3_clientVersion', [], url).catch(() => null);
+    observation = { value: typeof raw === 'string' ? raw : null, ts: Date.now() };
+    S.clientVersions.set(network, observation);
   }
-  const rpcVer = S.clientVersion?.value ?? null;
-
-  const node = await getInstalledVersion();
-  const installed = node?.version ?? null;
-  const latest = node?.network ? await getNetworkRelease(node.network) : null;
-
-  // Compare semver loosely: strip "Monad/" prefix and "v", compare by tuple.
-  // Truth for "up to date" is INSTALLED version (on our validator), not RPC.
-  const stripPrefix = (s: string | null) => s ? s.replace(/^Monad\//, '').replace(/^v/, '') : null;
-  const installedSemver = stripPrefix(installed);
-  const rpcSemver       = stripPrefix(rpcVer);
+  const rpcVer = observation.value;
+  const [node, latest] = await Promise.all([getInstalledVersion(), getNetworkRelease(network)]);
+  const installed = node?.network === network ? node.version : null;
+  const installedSemver = installed ? parseMonadVersion('Monad/' + installed.replace(/^Monad\//i, '')) : null;
+  const rpcSemver = parseMonadVersion(rpcVer);
   const latestSemver    = latest?.tag ? latest.tag.replace(/^v/, '') : null;
 
   let isUpToDate: boolean | null = null;
@@ -442,9 +438,9 @@ export async function getClientVersion(): Promise<{
 
   return {
     rpc: rpcVer,
-    network: node?.network ?? null,
+    network,
     installed,
-    fetchedAt: S.clientVersion?.ts ?? null,
+    fetchedAt: observation.ts,
     latest: latest?.tag ?? null,
     latestUrl: latest?.url ?? null,
     latestFetchedAt: latest?.fetchedAt ?? null,

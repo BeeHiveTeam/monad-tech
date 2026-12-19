@@ -30,6 +30,7 @@ interface RpcStatus {
   history: number[];
   clientVersion: string | null;
   monadVersion: string | null;
+  versionCategory: 'known' | 'proxies' | 'unknown';
   versionCheckedAt: number | null;
 }
 
@@ -137,7 +138,7 @@ function latencyColor(ms: number | null): string {
  * unknown is not a zero.
  */
 function VersionSpread({ hist, target }: { hist: VersionHistogram | null; target: string | null }) {
-  if (!hist || hist.monadEndpoints === 0) return null;
+  if (!hist) return null;
   const max = Math.max(...hist.counts.map(c => c.count), 1);
   const behind = target
     ? hist.counts.filter(c => c.version !== target).reduce((n, c) => n + c.count, 0)
@@ -196,7 +197,7 @@ function VersionSpread({ hist, target }: { hist: VersionHistogram | null; target
             </div>
           )}
           {hist.unknown.length > 0 && (
-            <div>no answer, version unknown: {hist.unknown.join(', ')}</div>
+            <div>Version unknown: {hist.unknown.join(', ')}</div>
           )}
         </div>
       )}
@@ -309,6 +310,7 @@ export default function ToolsRpcsPage() {
                   <tr style={{ borderBottom: '1px solid var(--border)' }}>
                     <th style={th}>STATUS</th>
                     <th style={th}>PROVIDER</th>
+                    <th style={th}>CLIENT VERSION</th>
                     <th style={th}>RPC URL</th>
                     <th style={{ ...th, textAlign: 'right' }}>LATENCY</th>
                     <th style={{ ...th, textAlign: 'right' }}>TIP BLOCK</th>
@@ -343,6 +345,9 @@ export default function ToolsRpcsPage() {
                               {rpc.notes.length > 30 ? rpc.notes.slice(0, 30) + '…' : rpc.notes}
                             </div>
                           )}
+                        </td>
+                        <td style={td} title={st?.clientVersion ?? undefined}>
+                          {st?.versionCategory === 'proxies' ? `Gateway · ${st.clientVersion}` : st?.monadVersion ?? 'Version unknown'}
                         </td>
                         <td style={td}>
                           <code style={{

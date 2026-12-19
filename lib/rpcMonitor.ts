@@ -11,6 +11,8 @@
  * them. Total outbound rate at steady state: ~20 endpoints / 60s = 0.33/s.
  */
 
+import { classifyRpcVersion } from './rpcClientVersion';
+export { parseMonadVersion } from './rpcClientVersion';
 import rpcCatalog from '@/data/monad-rpcs.json';
 
 const PING_INTERVAL_MS = 60_000;     // every minute
@@ -28,7 +30,7 @@ export type RpcEntry = {
   notes: string;
 };
 
-interface RpcStatus {
+type RpcStatus = ReturnType<typeof classifyRpcVersion> & {
   http: string;
   status: 'online' | 'offline' | 'unknown';
   latencyMs: number | null;        // most recent
@@ -37,8 +39,6 @@ interface RpcStatus {
   lastError: string | null;
   lastCheckedAt: number;
   history: number[];               // last N latencies (failed = -1)
-  clientVersion: string | null;    // raw web3_clientVersion, e.g. "Monad/0.16.0"
-  monadVersion: string | null;     // parsed x.y.z, null when the endpoint is not a Monad node
   versionCheckedAt: number | null;
 }
 
@@ -104,20 +104,6 @@ async function fetchClientVersion(http: string): Promise<string | null> {
   }
 }
 
-/**
- * Pull x.y.z out of a client string, but ONLY for a real Monad node.
- *
- * Several catalogued endpoints are gateways, not nodes: dRPC answers "Geth/v10.0.0/drpc",
- * Tenderly "Tenderly/1.0", thirdweb "thirdweb/1.0". Counting those as "an old Monad version"
- * would invent a problem that does not exist, so they parse to null and are reported as
- * proxies instead of being folded into the histogram.
- */
-export function parseMonadVersion(clientVersion: string | null): string | null {
-  if (!clientVersion) return null;
-  const m = /^Monad\/v?(\d+\.\d+\.\d+)/i.exec(clientVersion.trim());
-  return m ? m[1] : null;
-}
-
 export async function tickRpcMonitor(): Promise<void> {
   const entries = (rpcCatalog as { rpcs: RpcEntry[] }).rpcs;
   // Fan out — each ping is to a different host so concurrency is fine.
@@ -155,8 +141,7 @@ export async function tickRpcMonitor(): Promise<void> {
       lastError: result.error,
       lastCheckedAt: Date.now(),
       history,
-      clientVersion,
-      monadVersion: parseMonadVersion(clientVersion),
+      ...classifyRpcVersion(clientVersion),
       // Keep the old stamp when we did not re-ask, so the refresh cadence stays honest.
       versionCheckedAt: versionRefreshed ? Date.now() : (prev?.versionCheckedAt ?? null),
     });
@@ -171,7 +156,7 @@ export type VersionHistogram = {
   counts: { version: string; count: number; providers: string[] }[];
   /** Endpoints that answered but are gateways, not Monad nodes. Not a version problem. */
   proxies: { provider: string; clientVersion: string }[];
-  /** Endpoints that did not answer at all. Reported, not silently dropped. */
+  /** Endpoints without an identifiable version, including Monad/unknown. */
   unknown: string[];
   monadEndpoints: number;
 };
@@ -196,8 +181,11 @@ export function getVersionHistograms(): VersionHistogram[] {
       h = { network: e.network, counts: [], proxies: [], unknown: [], monadEndpoints: 0 };
       byNetwork.set(e.network, h);
     }
-    if (!st || st.clientVersion === null) { h.unknown.push(e.provider); continue; }
-    if (st.monadVersion === null) { h.proxies.push({ provider: e.provider, clientVersion: st.clientVersion }); continue; }
+    if (!st || st.versionCategory === 'unknown') { h.unknown.push(e.provider); continue; }
+    if (st.versionCategory === 'proxies') {
+      h.proxies.push({ provider: e.provider, clientVersion: st.clientVersion });
+      continue;
+    }
     h.monadEndpoints++;
     const row = h.counts.find(c => c.version === st.monadVersion);
     if (row) { row.count++; row.providers.push(e.provider); }

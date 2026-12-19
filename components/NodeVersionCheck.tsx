@@ -1,7 +1,9 @@
 'use client';
 import { useExplorerRecord } from '@/lib/useExplorerRecord';
 
-interface ClientVersionInfo {
+import { parseMonadVersion } from '@/lib/rpcClientVersion';
+
+export interface ClientVersionInfo {
   network?: 'mainnet' | 'testnet' | null;
   rpc: string | null;
   installed: string | null;
@@ -12,9 +14,11 @@ interface ClientVersionInfo {
 }
 
 export default function NodeVersionCheck() {
-  const { data } = useExplorerRecord<{ clientVersion: ClientVersionInfo }>('/api/network-health', 5 * 60_000);
-  const v = data?.clientVersion;
-  if (!v) return null;
+  const { data } = useExplorerRecord<{ clientVersion: ClientVersionInfo }>('/api/network-health?network=testnet', 5 * 60_000);
+  return data?.clientVersion ? <NodeVersionCard version={data.clientVersion} /> : null;
+}
+
+export function NodeVersionCard({ version: v }: { version: ClientVersionInfo }) {
 
   const statusColor = v.isUpToDate === true ? '#4CAF6E'
                     : v.isUpToDate === false ? '#E8A020'
@@ -50,7 +54,7 @@ export default function NodeVersionCheck() {
             fontFamily: 'DM Mono, monospace', fontSize: 14, overflowWrap: 'anywhere',
             color: v.rpcMatchesInstalled === false ? '#E8A020' : 'var(--text-muted)',
           }}>
-            {v.rpc ?? '—'}
+            <span title={v.rpc ?? undefined}>{parseMonadVersion(v.rpc) ? v.rpc : 'Version unknown'}</span>
             {v.rpcMatchesInstalled === false && <span style={{ marginLeft: 6, fontSize: 12 }}>≠</span>}
           </div>
         </div>

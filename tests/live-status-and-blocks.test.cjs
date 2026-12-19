@@ -45,10 +45,11 @@ test('unsupported network and initial BeeHive load do not claim current telemetr
     }});
     return renderToStaticMarkup(React.createElement(Page));
   }
-  for (const file of ['app/network/page.tsx', 'app/beehive/page.tsx']) {
-    assert.match(html(file, 'mainnet'), /<output>unavailable<\/output>/);
-  }
+  const health = html('app/network/page.tsx', 'mainnet');
+  assert.match(health, /<output>loading<\/output>/);
+  assert.match(health, /LOCAL VALIDATOR TELEMETRY/);
   const mainnet = html('app/beehive/page.tsx','mainnet');
+  assert.match(mainnet, /<output>unavailable<\/output>/);
   assert.match(mainnet, /CONTACT BEEHIVE/);
   assert.doesNotMatch(mainnet, /Archived RPC checks/);
   assert.doesNotMatch(mainnet, /DELEGATE TO BEEHIVE|registration pending|when the validator enters/i);

@@ -63,7 +63,7 @@ interface LogsResponse {
 }
 
 
-type ServiceStatus = 'running' | 'stale' | 'stopped';
+type ServiceStatus = 'running' | 'stale' | 'stopped' | 'unobserved';
 interface ServiceInfo {
   key: 'monad' | 'monad-execution' | 'monad-bft' | 'monad-rpc';
   label: string;
@@ -178,13 +178,7 @@ interface NodeData {
     eventWindows: Record<string, EventDelta | null>;
     services?: ServiceInfo[];
   };
-  system: {
-    cpu: { load1: number; load5: number; load15: number; cores: number; loadPct: number };
-    memory: { usedBytes: number; totalBytes: number; usedPct: number };
-    swap: { usedBytes: number; totalBytes: number; usedPct: number };
-    disks: Array<{ mountpoint: string; device: string; fsType: string; usedBytes: number; freeBytes: number; totalBytes: number; usedPct: number }>;
-    network: Array<{ device: string; rxBytes: number; txBytes: number }>;
-  };
+  system: import('@/lib/hostMetrics').HostMetrics;
   health: { state: Health; reason: string };
   error?: string;
 }
@@ -198,9 +192,10 @@ const HEALTH_COLORS: Record<Health, { bg: string; border: string; fg: string; do
   offline:  { bg: 'rgba(224,82,82,0.1)',  border: 'rgba(224,82,82,0.3)',  fg: '#E05252', dot: '#E05252', label: 'OFFLINE' },
 };
 
-function fmtBytes(n: number, digits = 1): string {
-  if (!isFinite(n) || n <= 0) return '0 B';
-  const units = ['B', 'KB', 'MB', 'GB', 'TB', 'PB'];
+function fmtBytes(n: number | null | undefined, digits = 1): string {
+  if (n == null || !Number.isFinite(n)) return '—';
+  if (n === 0) return '0 B';
+  const units = ['B', 'KiB', 'MiB', 'GiB', 'TiB', 'PiB'];
   let i = 0; let v = n;
   while (v >= 1024 && i < units.length - 1) { v /= 1024; i++; }
   return `${v.toFixed(digits)} ${units[i]}`;
@@ -651,7 +646,7 @@ export default function NodePage() {
               fontFamily: 'var(--font-heading)', fontSize: 14, letterSpacing: '0.12em',
               color: 'var(--text-muted)', marginBottom: 12, marginTop: 8,
             }}>
-              HOST SYSTEM · LAST {range.toUpperCase()}
+              HOST SYSTEM · LAST {range.toUpperCase()} · {data.system.source === 'telegraf' ? 'Telegraf' : 'Validator exporter'}
             </div>
 
             <MetricChart
@@ -660,7 +655,7 @@ export default function NodePage() {
               dataKey="cpu"
               points={historyPoints}
               currentValue={data.system.cpu.loadPct}
-              sub={`load1 ${data.system.cpu.load1.toFixed(2)} · load5 ${data.system.cpu.load5.toFixed(2)} · load15 ${data.system.cpu.load15.toFixed(2)} · ${data.system.cpu.cores} cores`}
+              sub={`load1 ${data.system.cpu.load1?.toFixed(2) ?? '—'} · load5 ${data.system.cpu.load5?.toFixed(2) ?? '—'} · load15 ${data.system.cpu.load15?.toFixed(2) ?? '—'} · ${data.system.cpu.cores ?? '—'} cores`}
               thresholdWarn={60}
               thresholdCrit={80}
             />
@@ -670,19 +665,20 @@ export default function NodePage() {
               unit="%"
               dataKey="mem"
               points={historyPoints}
-              currentValue={data.system.memory.usedPct}
-              sub={`${fmtBytes(data.system.memory.usedBytes)} used / ${fmtBytes(data.system.memory.totalBytes)} total`}
+              currentValue={data.system.memory?.usedPct ?? null}
+              sub={`${fmtBytes(data.system.memory?.usedBytes)} used / ${fmtBytes(data.system.memory?.totalBytes)} total`}
               thresholdWarn={75}
               thresholdCrit={90}
             />
 
-            {data.system.swap?.totalBytes > 0 && (
+            {data.system.swap && data.system.swap.totalBytes > 0 && (
               <div style={{ marginBottom: 12 }}>
                 <SwapCard swap={data.system.swap} />
               </div>
             )}
 
 
+            {data.system.disks.length === 0 && <p>Disk usage · No data</p>}
             {data.system.disks.length > 0 && (
               <div className="card" style={{ padding: '20px 24px', marginBottom: 16 }}>
                 <div style={{ fontFamily: 'var(--font-heading)', fontSize: 14, letterSpacing: '0.12em', color: 'var(--gold)', marginBottom: 14 }}>
@@ -696,7 +692,7 @@ export default function NodePage() {
                           {d.mountpoint} <span style={{ color: 'var(--text-muted)' }}>({d.device} · {d.fsType})</span>
                         </span>
                         <span style={{ color: 'var(--text-muted)' }}>
-                          {fmtBytes(d.usedBytes)} / {fmtBytes(d.totalBytes)} · {d.usedPct.toFixed(1)}%
+                          {fmtBytes(d.usedBytes)} / {fmtBytes(d.totalBytes)} · {fmtBytes(d.freeBytes)} free · {d.usedPct.toFixed(1)}%
                         </span>
                       </div>
                       <div style={{ width: '100%', height: 6, background: 'rgba(201,168,76,0.08)', borderRadius: 3, overflow: 'hidden' }}>
@@ -805,12 +801,12 @@ function MetricChart({
   unit: string;
   dataKey: 'cpu' | 'mem';
   points: HistoryPoint[];
-  currentValue: number;
+  currentValue: number | null;
   sub: string;
   thresholdWarn: number;
   thresholdCrit: number;
 }) {
-  const color = currentValue >= thresholdCrit ? '#E05252'
+  const color = currentValue === null ? 'var(--text-muted)' : currentValue >= thresholdCrit ? '#E05252'
     : currentValue >= thresholdWarn ? '#E8A020' : '#C9A84C';
 
   // Auto Y scale: min/max of data with padding
@@ -830,15 +826,15 @@ function MetricChart({
         </span>
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}>
           <span style={{ fontSize: 28, fontFamily: 'var(--font-heading)', letterSpacing: '0.06em', color, lineHeight: 1 }}>
-            {currentValue.toFixed(1)}{unit}
+            {currentValue === null ? 'No data' : `${currentValue.toFixed(1)}${unit}`}
           </span>
           <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>{sub}</span>
         </div>
       </div>
 
-      {points.length < 2 ? (
+      {values.length < 2 ? (
         <div style={{ height: 160, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-muted)', fontSize: 12 }}>
-          Collecting data…
+          No recent samples
         </div>
       ) : (
         <ResponsiveContainer width="100%" height={185}>
@@ -1766,6 +1762,7 @@ function LogPanel({ range, customWindow }: { range: RangeKey; customWindow: Time
 const SERVICE_STATE_COLOR: Record<ServiceStatus, { dot: string; bg: string; fg: string; label: string }> = {
   running: { dot: '#4CAF6E', bg: 'rgba(76,175,110,0.08)', fg: '#4CAF6E', label: 'RUNNING' },
   stale:   { dot: '#C9A84C', bg: 'rgba(201,168,76,0.08)', fg: '#C9A84C', label: 'STALE'   },
+  unobserved: { dot: '#999', bg: 'var(--surface)', fg: 'var(--text-muted)', label: 'NO METRICS' },
   stopped: { dot: '#E05252', bg: 'rgba(224,82,82,0.08)',  fg: '#E05252', label: 'STOPPED' },
 };
 
@@ -1794,8 +1791,8 @@ function ServiceCard({ service }: { service: ServiceInfo }) {
     if (sig.votes) signals.push(['votes', sig.votes.toLocaleString('en-US')]);
     if (sig.commits) signals.push(['commits', sig.commits.toLocaleString('en-US')]);
   } else if (service.key === 'monad-rpc') {
-    signals.push(['active', (sig.activeRequests ?? 0).toLocaleString('en-US')]);
-    if (sig.totalRequests) signals.push(['req total', sig.totalRequests.toLocaleString('en-US')]);
+    signals.push(['active', sig.activeRequests?.toLocaleString('en-US') ?? 'Нет данных']);
+    signals.push(['req total', sig.totalRequests?.toLocaleString('en-US') ?? 'Нет данных']);
   }
   return (
     <div style={{
@@ -1843,7 +1840,7 @@ function ServiceCard({ service }: { service: ServiceInfo }) {
       <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
         {service.metricsCount > 0
           ? `${service.metricsCount} metrics · last sample ${service.ageSec != null ? `${service.ageSec}s ago` : '—'}`
-          : 'no metrics in prefix — service likely not running'}
+          : 'No samples from this service in the configured metrics source'}
       </div>
     </div>
   );

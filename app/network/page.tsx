@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import HexBg from '@/components/HexBg';
 import ObservationHistory from '@/components/ObservationHistory';
@@ -7,6 +7,8 @@ import NextSetProjection from '@/components/NextSetProjection';
 import SiteHeader from '@/components/SiteHeader';
 import Pagination from '@/components/Pagination';
 import { useNetwork } from '@/lib/useNetwork';
+import { useExplorerRecord } from '@/lib/useExplorerRecord';
+import { NodeVersionCard, type ClientVersionInfo } from '@/components/NodeVersionCheck';
 import MainnetSoonCard from '@/components/MainnetSoonCard';
 
 const REORGS_PAGE_SIZE = 10;
@@ -14,6 +16,7 @@ const REORGS_PAGE_SIZE = 10;
 interface NakamotoEntry { n: number; cumPct: number }
 interface TopValidator { address: string; moniker: string | null; stakeMon: number; sharePct: number }
 interface NetworkHealth {
+  network: 'testnet';
   fetchedAt: number;
   decentralization: {
     totalValidators: number;
@@ -23,15 +26,7 @@ interface NetworkHealth {
     top10SharePct: number;
     topValidators: TopValidator[];
   } | null;
-  clientVersion: {
-    rpc: string | null;
-    fetchedAt: number | null;
-    latest: string | null;
-    latestUrl: string | null;
-    latestFetchedAt: number | null;
-    isUpToDate: boolean | null;
-    note: string;
-  };
+  clientVersion: ClientVersionInfo;
   reorgs: {
     recent: Array<{
       ts: number; blockNumber: number; oldHash: string; newHash: string; depth: number;
@@ -83,36 +78,24 @@ function fmtTime(ms: number | null): string {
 
 export default function NetworkPage() {
   const [network, setNetwork] = useNetwork();
-  const [d, setD] = useState<NetworkHealth | null>(null);
-  const [err, setErr] = useState<string | null>(null);
+  const { data, error: err } = useExplorerRecord<NetworkHealth | { network: 'mainnet'; clientVersion: ClientVersionInfo }>(
+    `/api/network-health?network=${network}`, 30_000,
+  );
+  const d = data?.network === 'testnet' ? data : null;
   const [reorgPage, setReorgPage] = useState(1);
-
-  useEffect(() => {
-    if (network === 'mainnet') return;
-    let cancelled = false;
-    const load = async () => {
-      try {
-        const r = await fetch('/api/network-health', { cache: 'no-store' });
-        if (!r.ok) throw new Error(`HTTP ${r.status}`);
-        const j = await r.json() as NetworkHealth;
-        if (!cancelled) { setD(j); setErr(null); }
-      } catch (e) { if (!cancelled) setErr(String(e)); }
-    };
-    load();
-    const t = setInterval(load, 30_000);
-    return () => { cancelled = true; clearInterval(t); };
-  }, [network]);
 
   if (network === 'mainnet') {
     return (
       <>
         <HexBg />
         <div style={{ position: 'relative', zIndex: 1, minHeight: '100vh' }}>
-          <SiteHeader network={network} onNetworkChange={setNetwork} liveState="unavailable" />
+          <SiteHeader network={network} onNetworkChange={setNetwork} liveState={err ? 'offline' : data ? 'live' : 'loading'} />
           <main className="site-main">
 
+            <h1>Network Health</h1>
+            {data ? <NodeVersionCard version={data.clientVersion} /> : <p>{err ?? 'Loading…'}</p>}
             <MainnetSoonCard
-              title="NETWORK HEALTH"
+              title="LOCAL VALIDATOR TELEMETRY"
               description="Reorg detector, peer geo, validator-set churn, and decentralization metrics are computed from our own validator's Prometheus + journald via Loki. We'll bring this online for mainnet once we run a mainnet validator."
             />
           </main>
@@ -151,6 +134,7 @@ export default function NetworkPage() {
 
         {d && (
           <>
+            <NodeVersionCard version={d.clientVersion} />
             {/* Epoch lifecycle + next-set projection */}
             <div style={{ marginBottom: 16 }}>
               <NextSetProjection network={network} />

@@ -2,8 +2,9 @@ import { requireOperator } from '@/lib/operatorAccess';
 import { influxFetch } from '@/lib/influxFetch';
 import { NextResponse } from 'next/server';
 import { getBlockNumber } from '@/lib/rpc';
-import { parsePrometheus, findOne, findAll, sumBy } from '@/lib/prom-parser';
-import { NODE_METRICS_URL } from '@/lib/config';
+import { parsePrometheus, findOne, findAll, sumBy, type PromSample } from '@/lib/prom-parser';
+import { readLegacyHost, readTelegraf, systemHistoryLines } from '@/lib/hostMetrics';
+import { NODE_METRICS_URL, RPC_METRICS_URL } from '@/lib/config';
 
 export const dynamic = 'force-dynamic';
 
@@ -29,8 +30,6 @@ interface ServiceDef {
   description: string;
   // A sample counts as belonging to the service if its name starts with any prefix.
   prefixes: string[];
-  // Optional job label to tighten matching (monad-rpc registers under a different job).
-  jobs?: string[];
 }
 const SERVICES: ServiceDef[] = [
   {
@@ -63,7 +62,6 @@ const SERVICES: ServiceDef[] = [
     label: 'monad-rpc',
     description: 'JSON-RPC server (eth_* endpoints)',
     prefixes: ['monad_rpc_'],
-    jobs: ['BeeHive'],
   },
 ];
 
@@ -247,6 +245,16 @@ async function deltaForWindow(windowMs: number, current: {
 
 // ─── Main handler ─────────────────────────────────────────────────────────────
 
+async function fetchRpcSamples(url: string) {
+  const res = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(3000) });
+  return res.ok ? parsePrometheus(await res.text()) : [];
+}
+
+function sumReported(samples: PromSample[], name: string) {
+  const series = findAll(samples, name);
+  return series.length ? series.reduce((total, sample) => total + sample.value, 0) : null;
+}
+
 export async function GET(req: Request) {
   const denied = requireOperator(req);
   if (denied) return denied;
@@ -257,9 +265,12 @@ export async function GET(req: Request) {
   const startedAt = Date.now();
 
   try {
-    const [metricsRes, tipNum] = await Promise.allSettled([
+    const host = process.env.BEEHIVE_TELEGRAF_HOST;
+    const [metricsRes, tipNum, hostResult, rpcResult] = await Promise.allSettled([
       fetch(METRICS_URL, { signal: AbortSignal.timeout(6000) }),
       getBlockNumber('testnet'),
+      host ? readTelegraf(host) : null,
+      RPC_METRICS_URL ? fetchRpcSamples(RPC_METRICS_URL) : null,
     ]);
 
     if (metricsRes.status !== 'fulfilled' || !metricsRes.value.ok) {
@@ -316,64 +327,26 @@ export async function GET(req: Request) {
     const validationErrors    = catTotals.validation;
     const networkDrops        = catTotals.network;
 
-    // ───── system: CPU ─────
-    const load1 = findOne(samples, 'system_cpu_load_average_1m')?.value ?? 0;
-    const load5 = findOne(samples, 'system_cpu_load_average_5m')?.value ?? 0;
-    const load15 = findOne(samples, 'system_cpu_load_average_15m')?.value ?? 0;
-
-    const cpuSet = new Set<string>();
-    for (const s of findAll(samples, 'system_cpu_time_seconds_total')) {
-      if (s.labels.cpu) cpuSet.add(s.labels.cpu);
-    }
-    const cpuCount = cpuSet.size || 1;
-    const cpuLoadPct = Math.min(100, (load1 / cpuCount) * 100);
-
-    // ───── system: memory ─────
-    const memUsedBytes = findOne(samples, 'system_memory_usage_bytes', l => l.state === 'used')?.value ?? 0;
-    const memTotalBytes = sumBy(samples, 'system_memory_usage_bytes');
-    const memUsedPct = memTotalBytes > 0 ? (memUsedBytes / memTotalBytes) * 100 : 0;
-
-    // ───── system: swap ─────
-    const swapUsedBytes = findAll(samples, 'system_paging_usage_bytes')
-      .filter(s => s.labels.state === 'used')
-      .reduce((acc, s) => acc + s.value, 0);
-    const swapFreeBytes = findAll(samples, 'system_paging_usage_bytes')
-      .filter(s => s.labels.state === 'free')
-      .reduce((acc, s) => acc + s.value, 0);
-    const swapTotalBytes = swapUsedBytes + swapFreeBytes;
-    const swapUsedPct = swapTotalBytes > 0 ? (swapUsedBytes / swapTotalBytes) * 100 : 0;
-
-    // ───── system: disks ─────
-    const fsSamples = findAll(samples, 'system_filesystem_usage_bytes');
-    const fsByMount = new Map<string, { device: string; type: string; used: number; free: number; reserved: number }>();
-    for (const s of fsSamples) {
-      const mp = s.labels.mountpoint;
-      if (!mp) continue;
-      const entry = fsByMount.get(mp) ?? { device: s.labels.device ?? '', type: s.labels.type ?? '', used: 0, free: 0, reserved: 0 };
-      if (s.labels.state === 'used') entry.used = s.value;
-      else if (s.labels.state === 'free') entry.free = s.value;
-      else if (s.labels.state === 'reserved') entry.reserved = s.value;
-      fsByMount.set(mp, entry);
-    }
-    const disks = Array.from(fsByMount.entries()).map(([mountpoint, e]) => {
-      const total = e.used + e.free + e.reserved;
-      return { mountpoint, device: e.device, fsType: e.type, usedBytes: e.used, freeBytes: e.free, totalBytes: total, usedPct: total > 0 ? Math.round((e.used / total) * 1000) / 10 : 0 };
-    }).sort((a, b) => b.totalBytes - a.totalBytes);
+    const system = hostResult.status === 'fulfilled' && hostResult.value
+      ? hostResult.value : readLegacyHost(host ? [] : samples, Date.now());
+    const cpuLoadPct = system.cpu.loadPct, memUsedPct = system.memory?.usedPct;
 
     // ───── services: derive status from metric prefix presence + freshness ─────
     const FRESH_MS = 30_000; // sample newer than this = service is live
     const nowForFreshness = Date.now();
+    // A configured RPC source is authoritative even when that scrape fails.
+    const rpcSamples = rpcResult.status === 'fulfilled' ? rpcResult.value ?? samples : [];
     const services = SERVICES.map(sv => {
+      const serviceSamples = sv.key === 'monad-rpc' ? rpcSamples : samples;
       let matched = 0;
       let latestTs = 0;
-      for (const s of samples) {
-        if (sv.jobs && !sv.jobs.includes(s.labels.job ?? '')) continue;
+      for (const s of serviceSamples) {
         if (!sv.prefixes.some(p => s.name.startsWith(p))) continue;
         matched++;
         if (s.timestampMs && s.timestampMs > latestTs) latestTs = s.timestampMs;
       }
-      let status: 'running' | 'stale' | 'stopped';
-      if (matched === 0) status = 'stopped';
+      let status: 'running' | 'stale' | 'unobserved';
+      if (matched === 0) status = 'unobserved';
       else if (latestTs === 0 || nowForFreshness - latestTs < FRESH_MS) status = 'running';
       else status = 'stale';
       const ageSec = latestTs ? Math.round((nowForFreshness - latestTs) / 1000) : null;
@@ -396,12 +369,8 @@ export async function GET(req: Request) {
         signals.votes = votes || null;
         signals.rounds = (roundsQc + roundsTc) || null;
       } else if (sv.key === 'monad-rpc') {
-        const active = findAll(samples, 'monad_rpc_active_requests')
-          .reduce((a, s) => a + s.value, 0);
-        const reqCount = findAll(samples, 'monad_rpc_request_duration_seconds_count')
-          .reduce((a, s) => a + s.value, 0);
-        signals.activeRequests = active;
-        signals.totalRequests = reqCount || null;
+        signals.activeRequests = sumReported(serviceSamples, 'monad_rpc_active_requests');
+        signals.totalRequests = sumReported(serviceSamples, 'monad_rpc_request_duration_seconds_count');
       }
 
       return {
@@ -415,27 +384,7 @@ export async function GET(req: Request) {
       };
     });
 
-    // ───── system: network interfaces ─────
-    const netByDevice = new Map<string, { rx: number; tx: number }>();
-    for (const s of findAll(samples, 'system_network_io_bytes_total')) {
-      const dev = s.labels.device;
-      if (!dev) continue;
-      const entry = netByDevice.get(dev) ?? { rx: 0, tx: 0 };
-      if (s.labels.direction === 'receive') entry.rx = s.value;
-      else if (s.labels.direction === 'transmit') entry.tx = s.value;
-      netByDevice.set(dev, entry);
-    }
-    const networkIfaces = Array.from(netByDevice.entries())
-      .filter(([, v]) => v.rx > 0 || v.tx > 0)
-      .map(([device, v]) => ({ device, rxBytes: v.rx, txBytes: v.tx }))
-      .sort((a, b) => (b.rxBytes + b.txBytes) - (a.rxBytes + a.txBytes));
-
-    // ───── write to InfluxDB (fire-and-forget) ─────
     const nowMs = Date.now();
-    const systemLine =
-      `monad_system cpu_load_pct=${cpuLoadPct},cpu_load1=${load1},cpu_load5=${load5},cpu_load15=${load15},` +
-      `mem_used_pct=${memUsedPct},mem_used_bytes=${memUsedBytes}i,mem_total_bytes=${memTotalBytes}i,` +
-      `swap_used_pct=${swapUsedPct},swap_used_bytes=${swapUsedBytes}i,swap_total_bytes=${swapTotalBytes}i ${nowMs}`;
     const subtypeFields = Object.entries(subtypeValues)
       .map(([k, v]) => `${k}=${v}i`)
       .join(',');
@@ -447,7 +396,7 @@ export async function GET(req: Request) {
       `commits=${totalCommits}i,tx_commits=${totalTxCommits}i ${nowMs}`;
 
     // don't await — write in background
-    influxWrite([systemLine, eventsLine, nodeLine].join('\n'));
+    if (process.env.MONAD_BACKGROUND_DISABLED !== '1') void influxWrite([...systemHistoryLines(system), eventsLine, nodeLine].join('\n'));
 
     // ───── compute event windows from InfluxDB ─────
     const currentEvents = {
@@ -471,9 +420,9 @@ export async function GET(req: Request) {
     } else if (peers < 10) {
       health = 'degraded';
       healthReason = `Low peer count: ${peers}`;
-    } else if (cpuLoadPct > 90 || memUsedPct > 95) {
+    } else if ((cpuLoadPct != null && cpuLoadPct > 90) || (memUsedPct != null && memUsedPct > 95)) {
       health = 'degraded';
-      healthReason = `High resource usage — CPU ${cpuLoadPct.toFixed(0)}% mem ${memUsedPct.toFixed(0)}%`;
+      healthReason = `High resource usage — CPU ${cpuLoadPct?.toFixed(0) ?? '—'}% mem ${memUsedPct?.toFixed(0) ?? '—'}%`;
     } else if (!tipKnown) {
       health = 'healthy';
       healthReason = 'Validator operating normally (public tip unavailable for comparison)';
@@ -500,12 +449,7 @@ export async function GET(req: Request) {
         eventWindows,
         services,
       },
-      system: {
-        cpu: { load1, load5, load15, cores: cpuCount, loadPct: cpuLoadPct },
-        memory: { usedBytes: memUsedBytes, totalBytes: memTotalBytes, usedPct: memUsedPct },
-        swap: { usedBytes: swapUsedBytes, totalBytes: swapTotalBytes, usedPct: swapUsedPct },
-        disks, network: networkIfaces,
-      },
+      system,
       health: { state: health, reason: healthReason },
     };
 

@@ -13,7 +13,16 @@ import { cadenceFromArrivals, cadenceFromChainSeconds } from '@/lib/blockCadence
 
 export const dynamic = 'force-dynamic';
 
-export async function GET() {
+export async function GET(request: Request) {
+  const network = new URL(request.url).searchParams.get('network') === 'mainnet' ? 'mainnet' : 'testnet';
+  const clientVersion = {
+    ...await getClientVersion(network),
+    note: 'Installed is the BeeHive BFT build observed on this network. RPC is the raw gateway response. Latest is the Monad Foundation recommendation.',
+  };
+  if (network === 'mainnet') {
+    // The local reorg, peer and validator-set collectors below monitor testnet only.
+    return NextResponse.json({ network, fetchedAt: Date.now(), clientVersion });
+  }
   // Source stake-distribution data DIRECTLY from the registry so we share the
   // canonical operator-rollup math with /api/network/concentration. Pre-fix
   // [[feedback_nakamoto_two_denominators]]: network-health computed Nakamoto
@@ -55,7 +64,6 @@ export async function GET() {
   const activeOperatorCount = operators.length;
   const totalChainIds = chainData.size;
 
-  const version = await getClientVersion();
   const reorg = getReorgState();
   const geo = getGeoSummary();
   const setChanges = getSetChanges();
@@ -162,18 +170,8 @@ export async function GET() {
       topValidators,
       methodologyNote: 'Operator-based metrics: validator IDs sharing an authAddress are rolled up into a single operator. Stake counted only for IDs in the canonical consensus set, using the current consensus weight.',
     } : null,
-    clientVersion: {
-      network: version.network,
-      rpc: version.rpc,                // public RPC gateway version
-      installed: version.installed,    // our validator's actual running binary (from otelcol metric label)
-      fetchedAt: version.fetchedAt,
-      latest: version.latest,
-      latestUrl: version.latestUrl,
-      latestFetchedAt: version.latestFetchedAt,
-      isUpToDate: version.isUpToDate,
-      rpcMatchesInstalled: version.rpcMatchesInstalled,
-      note: '"installed" is our validator\'s actually running binary (scraped from otelcol metrics). "rpc" is the public gateway — may differ. "latest" is the Foundation recommendation for the network observed in those metrics.',
-    },
+    network,
+    clientVersion,
     reorgs: {
       recent: merged,                     // up to 50, newest first, in-memory ∪ InfluxDB
       totalDetected: totalDetectedAllTime,

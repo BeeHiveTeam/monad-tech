@@ -24,7 +24,10 @@ export const MONAD_WS_URL     = process.env.MONAD_WS_URL
 // Our own node's metrics have no public equivalent, so without a host there is nothing to
 // scrape. Callers must treat an empty string as "not configured", not as "empty result".
 export const NODE_METRICS_URL = process.env.NODE_METRICS_URL
-  || (VALIDATOR_HOST ? `http://${VALIDATOR_HOST}:8889/metrics` : '');
+  || (VALIDATOR_HOST ? `http://${VALIDATOR_HOST}:9143/metrics` : '');
+
+// Deployments with a combined exporter can omit the separate RPC scrape.
+export const RPC_METRICS_URL = process.env.MONAD_RPC_METRICS_URL || '';
 
 // Reference RPC for tip-lag comparisons (public Monad testnet RPC)
 export const MONAD_REFERENCE_RPC = process.env.MONAD_REFERENCE_RPC || 'https://testnet-rpc.monad.xyz';
